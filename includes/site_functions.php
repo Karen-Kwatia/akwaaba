@@ -1,7 +1,11 @@
-
 <?php
 
-// Load the existing database connection.
+// =====================================================
+// AKWAABA 360
+// SHARED DESTINATION FUNCTIONS
+// =====================================================
+
+// Load the existing PDO database connection.
 require_once __DIR__ . '/db.php';
 
 /**
@@ -50,8 +54,10 @@ function getSiteById($siteId)
     global $pdo;
 
     // Retrieve the selected active destination.
-    $sql = "SELECT * FROM sites
-            WHERE id = :id AND status = 'active'
+    $sql = "SELECT *
+            FROM sites
+            WHERE id = :id
+            AND status = 'active'
             LIMIT 1";
 
     // Prepare and execute the query securely.
@@ -70,7 +76,8 @@ function getSiteImages($siteId)
     global $pdo;
 
     // Retrieve images in their intended display order.
-    $sql = "SELECT * FROM site_images
+    $sql = "SELECT *
+            FROM site_images
             WHERE site_id = :site_id
             ORDER BY sort_order ASC, id ASC";
 
@@ -87,8 +94,9 @@ function getSitePrices($siteId)
 {
     global $pdo;
 
-    // Retrieve the available visitor ticket categories and prices.
-    $sql = "SELECT * FROM site_prices
+    // Retrieve visitor ticket categories and their prices.
+    $sql = "SELECT *
+            FROM site_prices
             WHERE site_id = :site_id
             ORDER BY price_ghs ASC";
 
@@ -106,7 +114,8 @@ function getSiteVideos($siteId)
     global $pdo;
 
     // Retrieve only videos approved for display.
-    $sql = "SELECT * FROM site_videos
+    $sql = "SELECT *
+            FROM site_videos
             WHERE site_id = :site_id
             AND status = 'active'
             ORDER BY created_at DESC";
@@ -125,7 +134,7 @@ function getSiteGuides($siteId)
 {
     global $pdo;
 
-    // Retrieve guide profiles and their corresponding user names.
+    // Retrieve guide profiles, user names, and spoken languages.
     $sql = "SELECT
                 guides.id AS guide_id,
                 guides.bio,
@@ -137,24 +146,20 @@ function getSiteGuides($siteId)
                     ORDER BY languages.name
                     SEPARATOR ', '
                 ) AS languages_spoken
+
             FROM guides
 
-            // Connect each guide profile to its user account.
             INNER JOIN users
                 ON guides.user_id = users.id
 
-            // Retrieve languages assigned to each guide.
             LEFT JOIN guide_languages
                 ON guides.id = guide_languages.guide_id
 
-            // Retrieve the actual language names.
             LEFT JOIN languages
                 ON guide_languages.language_id = languages.id
 
-            // Filter guides by the selected destination.
             WHERE guides.site_id = :site_id
 
-            // Group language records under each guide.
             GROUP BY
                 guides.id,
                 guides.bio,
@@ -162,7 +167,6 @@ function getSiteGuides($siteId)
                 guides.years_experience,
                 users.name
 
-            // Display guides alphabetically.
             ORDER BY users.name ASC";
 
     // Prepare and execute the database query.
@@ -210,3 +214,5 @@ function getSiteCategories()
 
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
+
+?>

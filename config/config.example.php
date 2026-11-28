@@ -1,27 +1,46 @@
-
 <?php
-// Store the database server address.
+// =====================================================
+// AKWAABA 360
+// DATABASE CONFIGURATION TEMPLATE
+// PDO CONNECTION
+// =====================================================
+
+// Database server address.
 $host = "localhost";
 
-// Store the database username used by XAMPP.
+// Database username.
 $username = "root";
 
-// Store the database password.
-// XAMPP commonly uses an empty password by default.
+// Database password.
+// Set this to the password configured on your own computer.
 $password = "";
 
-// Store the name of the Akwaaba 360 database.
+// Database name.
 $database = "akwaaba360";
 
-// Create a connection to the MySQL database.
-$conn = new mysqli($host, $username, $password, $database);
+// Create the PDO connection.
+try {
+    $pdo = new PDO(
+        "mysql:host=$host;dbname=$database;charset=utf8mb4",
+        $username,
+        $password,
+        [
+            // Return database errors as exceptions.
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 
-// Check whether the database connection failed.
-if ($conn->connect_error) {
-    // Stop execution and display the connection error.
-    die("Database connection failed: " . $conn->connect_error);
+            // Return database records as associative arrays.
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+
+            // Use real prepared statements.
+            PDO::ATTR_EMULATE_PREPARES => false
+        ]
+    );
+
+} catch (PDOException $e) {
+    // Log the technical error without exposing credentials.
+    error_log("Database connection failed: " . $e->getMessage());
+
+    // Display a safe message to the user.
+    die("Database connection failed. Please check your configuration.");
 }
-
-// Set the character encoding to support multilingual text.
-$conn->set_charset("utf8mb4");
 ?>

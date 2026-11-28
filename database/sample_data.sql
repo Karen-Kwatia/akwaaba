@@ -387,3 +387,61 @@ WHERE name = 'Mole National Park';
 SELECT id, name, category, status
 FROM sites
 ORDER BY id;
+
+
+-- Cape Coast Castle images
+UPDATE site_images
+SET image_path = 'images/destinations/cape-coast-castle/aerial-view.jpg.jpeg'
+WHERE id = 1;
+
+UPDATE site_images
+SET image_path = 'images/destinations/cape-coast-castle/left-sided-view.jpg.jpeg'
+WHERE id = 2;
+
+UPDATE site_images
+SET image_path = 'images/destinations/cape-coast-castle/right-sided-view.jpg.jpeg'
+WHERE id = 3;
+
+
+-- Kakum National Park images
+UPDATE site_images
+SET image_path = 'images/destinations/kakum-national-park/canopy-walk-1.jpg.jpeg'
+WHERE id = 4;
+
+UPDATE site_images
+SET image_path = 'images/destinations/kakum-national-park/canopy-walk-2.jpeg'
+WHERE id = 5;
+
+UPDATE site_images
+SET image_path = 'images/destinations/kakum-national-park/treehouse.jpg.jpeg'
+WHERE id = 6;
+
+
+-- Mole National Park images
+UPDATE site_images
+SET image_path = 'images/destinations/mole-national-park/animals.jpg.jpeg'
+WHERE id = 7;
+
+UPDATE site_images
+SET image_path = 'images/destinations/mole-national-park/aerial-view.jpg(1).jpeg'
+WHERE id = 8;
+
+UPDATE site_images
+SET image_path = 'images/destinations/mole-national-park/mole-park-entrance.jpg.jpeg'
+WHERE id = 9;
+
+UPDATE site_images
+SET image_path = 'images/destinations/mole-national-park/aerial-view.jpg.jpeg'
+WHERE id = 8;
+
+
+
+-- Save the 360° panorama for Kakum National Park.
+UPDATE sites
+SET tour_embed_url = 'https://www.google.com/maps/embed?pb=!4v1795908217697!6m8!1m7!1sNVFQSd1PN8qVeeDLDWpHqQ!2m2!1d5.348870741244803!2d-1.383683880293737!3f69.53673709449156!4f-4.0190549186996805!5f0.5519044920579635'
+WHERE id = 2;
+
+-- Save the 360° panorama for Cape Coast Castle.
+UPDATE sites
+SET tour_embed_url = 'https://www.google.com/maps/embed?pb=!4v1795908306576!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ3NtYl9EdHdF!2m2!1d5.103602568601501!2d-1.240942743270341!3f164.68916019007924!4f-6.479506051426156!5f0.7820865974627469'
+WHERE id = 1;
