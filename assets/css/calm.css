@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap');
+
+/* Calm Premium look for the shared header, footer and page frame.
+   Load AFTER style.css:  <link rel="stylesheet" href="/akwaaba/assets/css/calm.css"> */
+
+:root {
+    --night: #12100c;
+    --paper: #f4ede1;
+    --gold: #d9a227;
+    --clay: #b5482a;
+    --forest: #1f4a35;
+}
+body { background: var(--paper); font-family: 'Jost', system-ui, sans-serif; overflow-x: hidden; }
+
+/* Let the homepage run edge to edge. */
+main.container:has(> .calm) { max-width: none; width: 100%; padding: 0; margin: 0; }
+
+/* ----- Header ----- */
+.site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--night); color: var(--paper);
+    box-shadow: none; border: 0;
+    padding: 0;                 /* style.css adds 5% side padding; .nav-container handles it now */
+}
+.site-header::after { display: none; }   /* remove the old rainbow bar */
+.site-header .nav-container {
+    max-width: none;
+    padding: 20px clamp(16px, 4vw, 48px);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+}
+.site-header .logo {
+    font-family: 'Jost', system-ui, sans-serif;
+    font-size: 15px; font-weight: 500;
+    letter-spacing: .38em; text-transform: uppercase;
+    color: var(--paper); text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+}
+.site-header .logo::before {
+    content: ''; width: 12px; height: 22px; display: inline-block;
+    background: repeating-linear-gradient(180deg, var(--gold) 0 4px, var(--forest) 4px 8px, var(--clay) 8px 11px, #111 11px 12px);
+}
+.site-header .nav-links {
+    display: flex; align-items: center; gap: clamp(12px, 2vw, 28px);
+    list-style: none; margin: 0; padding: 0;
+}
+.site-header .nav-links a {
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--paper); text-decoration: none; background: none;
+    opacity: .85; padding: 6px 0; border-radius: 0; font-weight: 500;
+    border-bottom: 1px solid transparent;
+}
+.site-header .nav-links a:hover { opacity: 1; background: none; color: var(--paper); border-bottom-color: var(--gold); transform: none; }
+.site-header .nav-toggle:hover { background: transparent; border-color: var(--gold); color: var(--gold); }
+
+@media (max-width: 768px) {
+    .site-header .nav-links { align-items: stretch; gap: 0; background: var(--night); }
+    .site-header .nav-links a { padding: 12px 4px; border-bottom: 1px solid rgba(244,237,225,.12); }
+}
+
+/* ----- Footer ----- */
+.site-footer {
+    position: relative;
+    background: var(--night); color: #cfc6b6;
+    text-align: center; padding: 64px clamp(16px, 4vw, 48px) 40px;
+    font-size: 14px; font-weight: 300; margin: 0; border-top: 0;
+}
+.site-footer::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px;
+    background: repeating-linear-gradient(90deg, var(--gold) 0 26px, var(--forest) 26px 40px, var(--clay) 40px 48px, #000 48px 52px, var(--gold) 52px 60px);
+}
+.site-footer p { margin: 0 0 10px; }
+.site-footer strong {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 400; font-size: 30px; color: var(--paper); letter-spacing: .02em;
+}
+.site-footer p:last-child { font-size: 12px; opacity: .6; margin-top: 22px; }
