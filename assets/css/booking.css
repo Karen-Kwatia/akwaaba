@@ -1,0 +1,476 @@
+/* =====================================================
+   assets/css/booking.css - BOOKING PAGE STYLES
+   Owner: Yayra (booking system)
+   Only loaded on booking pages. Uses the shared colours
+   from style.css (for example var(--primary-green)).
+   Basic layout for now - we will polish the design later.
+   ===================================================== */
+
+/* Small grey line under the site name (region and opening hours). */
+.site-meta {
+    color: #5c6b63;
+}
+
+/* Messages such as "Loading..." or "No tours available". */
+.booking-message {
+    color: var(--primary-green);
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+/* ---------- Site list (when no site is chosen) ---------- */
+
+/* Remove bullet points and stack the site links with a gap. */
+.site-choice-list {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+}
+
+/* Each site link looks like a clickable card. */
+.site-choice {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #fff;
+}
+
+/* Highlight a site card when the mouse is over it. */
+.site-choice:hover {
+    border-color: var(--secondary-green);
+}
+
+/* ---------- Ticket prices ---------- */
+
+/* Show the prices as a neat list without bullet points. */
+.price-list {
+    list-style: none;
+    max-width: 360px;
+}
+
+/* Ticket type on the left, price on the right. */
+.price-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* ---------- The slot picker form ---------- */
+
+/* Labels for each step. */
+#slot-form label,
+.step-label {
+    display: block;
+    font-weight: 700;
+    color: var(--primary-green);
+    margin: 20px 0 8px;
+}
+
+/* Make the language dropdown easy to tap on phones. */
+#language {
+    width: 100%;
+    max-width: 360px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+/* Lay out date and time buttons in rows that wrap on small screens. */
+.option-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* A date or time button. */
+.option-button {
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 15px;
+    text-align: left;
+}
+
+/* Highlight a button when the mouse is over it. */
+.option-button:hover {
+    border-color: var(--secondary-green);
+}
+
+/* The chosen date or time: green background, white text. */
+.option-button.selected {
+    background: var(--secondary-green);
+    border-color: var(--secondary-green);
+    color: #fff;
+}
+
+/* Time buttons show two lines: the time, then spaces and guide. */
+.time-button strong,
+.time-button span {
+    display: block;
+}
+
+/* Make the second line (spaces left and guide) smaller. */
+.time-button span {
+    font-size: 13px;
+}
+
+/* Space above the Continue button. */
+#continue-button {
+    margin-top: 20px;
+}
+
+/* A faded look when Continue is disabled (no time chosen yet). */
+#continue-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   TICKET PAGE (details.php)
+   ===================================================== */
+
+/* Tour summary: label on the left, value on the right. */
+.tour-summary {
+    list-style: none;
+    max-width: 480px;
+    margin-bottom: 15px;
+}
+
+/* One line of the summary, with a thin line underneath. */
+.tour-summary li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Grey labels such as "Date" and "Time". */
+.tour-summary span {
+    color: #5c6b63;
+}
+
+/* Error messages, e.g. "Only 5 spaces are left". */
+.booking-error {
+    color: #b42318;
+    font-weight: 600;
+}
+
+/* Stack the ticket rows with a gap between them. */
+.ticket-rows {
+    display: grid;
+    gap: 12px;
+    max-width: 480px;
+}
+
+/* One ticket type: name and price on the left, number box on the right. */
+.ticket-row {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #fff;
+}
+
+/* Ticket name on one line, price on the next. */
+.ticket-row label strong,
+.ticket-row label span {
+    display: block;
+}
+
+/* Make the "GHS 50.00 each" line smaller and grey. */
+.ticket-row label span {
+    font-size: 14px;
+    color: #5c6b63;
+}
+
+/* The number box: big enough to tap on a phone.
+   ".ticket-row .ticket-qty" is more specific than the shared
+   input styles in style.css, so our fixed width wins. */
+.ticket-row .ticket-qty {
+    flex: 0 0 90px;
+    width: 90px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: center;
+}
+
+/* The "People: 2 · Total: GHS 40.00" line. */
+.ticket-total {
+    margin-top: 18px;
+    font-size: 18px;
+}
+
+/* Faded look for the Confirm button when it's off. */
+#book-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Small grey note under the button. */
+.small-print {
+    font-size: 13px;
+    color: #5c6b63;
+    margin-top: 10px;
+}
+
+/* =====================================================
+   CONFIRMATION / TICKET PAGE (confirmation.php)
+   ===================================================== */
+
+/* Green "Your booking has been received!" line. */
+.ticket-success {
+    color: var(--secondary-green);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+/* Small rounded label showing the booking status. */
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Status colours: gold for waiting, green for good, red for cancelled. */
+.status-pending   { background: #fdf3dc; color: #8a5a00; }
+.status-confirmed { background: var(--light-green); color: var(--primary-green); }
+.status-completed { background: var(--light-green); color: var(--primary-green); }
+.status-cancelled { background: #fde8e7; color: #b42318; }
+
+/* Details on the left, QR code on the right. Wraps on small screens. */
+.ticket-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: flex-start;
+    margin: 20px 0;
+}
+
+/* Let the details list take the free space. */
+.ticket-body .tour-summary {
+    flex: 1 1 300px;
+}
+
+/* Centre the QR code and its caption. */
+.ticket-qr {
+    text-align: center;
+}
+
+/* White box with padding around the QR code so it scans easily. */
+#qr-code {
+    display: inline-block;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+/* Space between the Print and Book another buttons. */
+.ticket-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* When printing, hide the website's header, footer and buttons,
+   so only the ticket itself is printed. */
+@media print {
+    .site-header,
+    .site-footer,
+    .ticket-actions {
+        display: none !important;
+    }
+}
+
+/* =====================================================
+   MY BOOKINGS AND RESCHEDULE PAGES
+   ===================================================== */
+
+/* Green success message, e.g. "Booking has been cancelled". */
+.booking-success {
+    color: var(--secondary-green);
+    font-weight: 600;
+}
+
+/* Stack the booking cards with a gap between them. */
+.booking-list {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+/* One booking card. */
+.booking-card {
+    padding: 16px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* Past and cancelled bookings look faded. */
+.booking-card-past {
+    opacity: 0.7;
+}
+
+/* Site name on the left, status badge on the right. */
+.booking-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Remove the heading's bottom space inside the card. */
+.booking-card-head h3 {
+    margin-bottom: 0;
+}
+
+/* The grey details line under the site name. */
+.booking-card-meta {
+    color: #5c6b63;
+    margin: 6px 0 12px;
+}
+
+/* Buttons in a row that wraps on small screens. */
+.booking-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Let a form sit in the button row like a button.
+   margin: 0 removes the shared form spacing from style.css,
+   so the Cancel button lines up with the other buttons. */
+.inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+/* Red button for cancelling. */
+.btn-danger {
+    background: #b42318;
+    color: #fff;
+    border: none;
+}
+
+/* Reschedule choices: one bordered row per time. */
+.reschedule-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+/* A clickable row with the radio button on the left. */
+.reschedule-option {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* Time in bold on the first line, details underneath. */
+.reschedule-option strong {
+    display: block;
+}
+
+/* Highlight the row whose radio button is selected. */
+.reschedule-option:has(input:checked) {
+    border-color: var(--secondary-green);
+    background: var(--light-green);
+}
+
+/* =====================================================
+   PAYMENT PAGE (pay.php)
+   ===================================================== */
+
+/* Gold box warning that this is a demo payment. */
+.demo-banner {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: #fdf3dc;
+    color: #8a5a00;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* The amount to pay, big and bold. */
+.pay-amount {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--primary-green);
+}
+
+/* The three payment method choices, side by side (wrapping on phones). */
+.pay-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+/* One method choice: a clickable box with its radio button. */
+.pay-method {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* Method name in bold, small description underneath. */
+.pay-method strong {
+    display: block;
+}
+.pay-method span {
+    font-size: 14px;
+    color: #5c6b63;
+}
+
+/* Highlight the chosen method. */
+.pay-method:has(input:checked) {
+    border-color: var(--secondary-green);
+    background: var(--light-green);
+}
+
+/* The fields box for the chosen method. */
+.pay-fields {
+    max-width: 420px;
+    margin-bottom: 10px;
+}
+
+/* Expiry and CVV side by side. */
+.pay-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* Space above the payment details on the ticket page. */
+.payment-summary {
+    margin-top: 10px;
+}
