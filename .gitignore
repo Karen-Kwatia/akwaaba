@@ -1,3 +1,4 @@
+
 # Ignore uploaded user images and videos.
 uploads/
 
@@ -16,3 +17,6 @@ vendor/
 
 # Ignore local PyCharm project settings.
 .idea/
+
+# Ignore feed-upload videos.
+feed/videos/

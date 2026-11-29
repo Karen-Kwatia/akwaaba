@@ -1,0 +1,268 @@
+/*
+ * feed.css
+ *
+ * Styles for two pages:
+ *   1. feed.php, the full screen swipe feed
+ *   2. upload.php, the form for sharing a video
+ *
+ * The file is split into sections: page defaults, the feed, and the upload
+ * page.
+ */
+
+
+/* ===================== PAGE DEFAULTS ===================== */
+
+body {
+    /* Browsers add a small gap around the page by default. Setting the margin
+     to zero lets the videos reach every edge of the screen. */
+    margin: 0;
+
+    /* Black behind the videos, like a cinema screen. */
+    background: #000;
+
+    font-family: Arial, sans-serif;
+}
+
+
+
+
+/* The feed is the scrolling container that holds all the posts. */
+.feed {
+    /* 100vh means 100 percent of the screen height, so the container is
+     exactly one screen tall. */
+    height: 100vh;
+
+    /* Let the container itself scroll up and down, instead of the whole page. */
+    overflow-y: scroll;
+
+    /* Turn on snapping. The letter y means vertical, and mandatory means the
+     scroll must always settle exactly on a post, never half way between two. */
+    scroll-snap-type: y mandatory;
+}
+
+/* One post is one full screen section inside the feed. */
+.post {
+    /* Needed so the media and the text can be placed inside this box. */
+    position: relative;
+
+    /* Each post is exactly as tall as the screen. */
+    height: 100vh;
+
+    /* When scrolling stops, line up the top edge of this post with the top
+     edge of the feed. This works together with scroll-snap-type above. */
+    scroll-snap-align: start;
+}
+
+/* The media inside a post. This one rule covers all three post types:
+     post-video  : a video we host
+     post-image  : a photo we host
+     post-embed  : an embedded TikTok frame
+   Sharing one rule keeps every type filling the screen in the same way. */
+.post-video,
+.post-image,
+.post-embed {
+    /* Absolute positioning takes the media out of the normal flow so it can
+     sit behind the text layer. */
+    position: absolute;
+
+    /* The value 0 pins the media to the top, right, bottom and left edges. */
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    /* The cover value fills the whole area and crops the extra parts, instead
+     of squashing or stretching the picture. It applies to videos and photos.
+     Embedded frames ignore it, which is fine. */
+    object-fit: cover;
+
+    /* Removes the thin border that browsers draw around embedded frames. */
+    border: 0;
+}
+
+/* The text layer placed over the bottom of the media. */
+.post-info {
+    position: absolute;
+
+    /* Stick to the bottom edge and stretch across the full width. */
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    /* Space inside the box so the text does not touch the screen edges. */
+    padding: 24px 16px;
+
+    color: #fff;
+
+    /* A fade from clear at the top to dark at the bottom. This keeps the white
+     text readable even over a bright video. */
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+
+    /* Lets touches pass through the empty parts of this layer, so scrolling and
+     tapping on an embedded TikTok behind it still works. */
+    pointer-events: none;
+}
+
+/* The name of the heritage site, shown in bold. */
+.post-site {
+    margin: 0 0 6px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* The caption written by the tourist. */
+.post-caption {
+    margin: 0 0 6px;
+    font-size: 15px;
+}
+
+/* The small "by Name" line. A lower opacity makes it look softer than the
+   caption. */
+.post-user {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+/* Used when there are no approved posts yet. Flexbox centres the message
+   both across and down the screen. */
+.post.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+/* The gold "Share your experience" button floating over the feed. */
+.upload-btn {
+    /* Fixed means it stays in the same spot on screen while the feed scrolls. */
+    position: fixed;
+    top: 16px;
+    right: 16px;
+
+    /* A high stacking number keeps the button above the videos. */
+    z-index: 10;
+
+    padding: 10px 16px;
+    background: #d4a017;
+    color: #000;
+    font-weight: bold;
+
+    /* Remove the underline that links have by default. */
+    text-decoration: none;
+
+    /* A large radius gives the button fully rounded ends. */
+    border-radius: 24px;
+}
+
+
+/* ===================== THE UPLOAD PAGE ===================== */
+
+/* The upload page uses a light background instead of the black feed one.
+   The upload-page class is added to the body tag in upload.php. */
+.upload-page {
+    background: #f4efe6;
+    min-height: 100vh;
+
+    /* Flexbox centres the white card across the page. */
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    padding: 24px 16px;
+
+    /* Makes the padding count inside the width instead of adding to it, which
+     prevents sideways scrolling on small screens. */
+    box-sizing: border-box;
+}
+
+/* The white card that holds the heading and the form. */
+.upload-card {
+    width: 100%;
+
+    /* On large screens the card stops growing at 440 pixels. */
+    max-width: 440px;
+
+    background: #fff;
+    padding: 24px;
+    border-radius: 12px;
+
+    /* A soft shadow makes the card look lifted off the page. */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.upload-card h1 {
+    margin-top: 0;
+    font-size: 22px;
+}
+
+/* The small bold titles above each form field. */
+.upload-card label {
+    /* Block makes the label take its own line above the field. */
+    display: block;
+    margin: 16px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* One shared style for the dropdown, the file picker and the caption box, so
+   the form looks consistent. */
+.upload-card select,
+.upload-card input[type="file"],
+.upload-card textarea {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+
+    /* Make the fields use the same font as the rest of the page. */
+    font-family: inherit;
+}
+
+/* The big Post button at the bottom of the form. */
+.upload-card button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: #d4a017;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+
+    /* Show the hand pointer when the mouse is over the button. */
+    cursor: pointer;
+}
+
+/* The message box shown after submitting the form. */
+.msg {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* Green colours for success. */
+.msg.ok {
+    background: #e3f4e6;
+    color: #1d5e2b;
+}
+
+/* Red colours for errors. */
+.msg.err {
+    background: #fbe4e4;
+    color: #8b2020;
+}
+
+/* The "Back to feed" link under the form. */
+.back {
+    display: inline-block;
+    margin-top: 16px;
+    color: #555;
+    text-decoration: none;
+    font-size: 14px;
+}
