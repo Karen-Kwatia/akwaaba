@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360
@@ -477,7 +476,7 @@ require_once __DIR__ . '/../includes/header.php';
         <p class="reset-description">
             <?php
             echo htmlspecialchars(
-                ak360_translate('forgot_password_description'),
+                ak360_translate('reset_password_description'),
                 ENT_QUOTES,
                 'UTF-8'
             );

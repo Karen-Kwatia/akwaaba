@@ -3,6 +3,9 @@
 -- DESTINATION VIDEO SAMPLE DATA
 -- =====================================================
 
+-- Select the Akwaaba 360 database before inserting destination videos.
+USE akwaaba360; -- Ensure inserts target the akwaaba360 database in phpMyAdmin
+
 -- Store the YouTube videos for the three tourist sites.
 -- ON DUPLICATE KEY UPDATE is intentionally not used because
 -- the site_videos table may not enforce uniqueness on site_id.

@@ -1,4 +1,3 @@
-
 <?php
 // Start or resume the current user's session.
 session_start();

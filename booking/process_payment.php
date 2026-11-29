@@ -23,8 +23,8 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
-// Only logged-in users can pay.
-requireLogin('../auth/login.php');
+// Only logged-in tourists can submit tour payments.
+requireRole(['tourist'], '../auth/login.php');
 
 // -----------------------------------------------------
 // HELPERS

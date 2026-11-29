@@ -1,4 +1,3 @@
-
 <?php
 /*
  * AKWAABA 360
@@ -502,22 +501,23 @@ require_once __DIR__ . '/../includes/header.php';
 </style>
 
 <!-- Main preferences page. -->
-<main class="preferences-page">
+<div class="preferences-page">
 
     <!-- Page introduction. -->
     <div class="preferences-intro">
 
+        <!-- Translated account section eyebrow. -->
         <span class="preferences-eyebrow">
-            Akwaaba 360 Account
+            <?php echo ak360_t('account_eyebrow'); // Output translated Akwaaba 360 Account eyebrow ?>
         </span>
 
         <h1 class="preferences-heading">
             <?php echo htmlspecialchars(ak360_translate('preferences_title')); ?>
         </h1>
 
+        <!-- Translated preferences page subtitle. -->
         <p class="preferences-description">
-            Choose how you would like to experience Akwaaba 360.
-            Manage your preferred language and currency in one place.
+            <?php echo ak360_t('prefs_intro_1'); // Output translated preferences intro description ?>
         </p>
 
     </div>
@@ -549,14 +549,14 @@ require_once __DIR__ . '/../includes/header.php';
                 ⚙
             </div>
 
+            <!-- Translated card sidebar heading. -->
             <h2>
-                Your preferences
+                <?php echo ak360_t('prefs_card_heading'); // Output translated card heading ?>
             </h2>
 
+            <!-- Translated card sidebar explanation. -->
             <p>
-                Personalise your experience by choosing the language
-                used across the website and the currency displayed
-                when viewing tourism prices.
+                <?php echo ak360_t('prefs_card_desc'); // Output translated personalization description ?>
             </p>
 
         </div>
@@ -593,8 +593,9 @@ require_once __DIR__ . '/../includes/header.php';
 
                 </select>
 
+                <!-- Translated helper hint for the language field. -->
                 <p class="preference-hint">
-                    Select the language you want to use throughout Akwaaba 360.
+                    <?php echo ak360_t('prefs_lang_hint'); // Output translated language helper text ?>
                 </p>
 
             </div>
@@ -621,8 +622,9 @@ require_once __DIR__ . '/../includes/header.php';
 
                 </select>
 
+                <!-- Translated helper hint for the currency field. -->
                 <p class="preference-hint">
-                    Choose the currency you prefer to see when browsing prices.
+                    <?php echo ak360_t('prefs_currency_hint'); // Output translated currency helper text ?>
                 </p>
 
             </div>
@@ -647,7 +649,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     </section>
 
-</main>
+</div>
 
 <?php
 // Include the shared website footer.

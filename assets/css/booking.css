@@ -1,476 +1,607 @@
 /* =====================================================
-   assets/css/booking.css - BOOKING PAGE STYLES
-   Owner: Yayra (booking system)
-   Only loaded on booking pages. Uses the shared colours
-   from style.css (for example var(--primary-green)).
-   Basic layout for now - we will polish the design later.
+   assets/css/booking.css - CALM PREMIUM BOOKING STYLES
+   Harmonized with the Akwaaba 360 Calm Editorial System
    ===================================================== */
 
-/* Small grey line under the site name (region and opening hours). */
-.site-meta {
-    color: #5c6b63;
+/* Top title and action-button header bar inside booking cards. */
+.booking-header-row { /* Begin rules for .booking-header-row */
+    display: flex; /* Set layout display mode to flex */
+    align-items: flex-end; /* Align items along cross axis (flex-end) */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    margin-bottom: 18px; /* Add bottom outer spacing of 18px */
 }
 
-/* Messages such as "Loading..." or "No tours available". */
-.booking-message {
-    color: var(--primary-green);
-    font-weight: 600;
-    margin-top: 15px;
+.booking-header-row h1 { /* Begin rules for .booking-header-row h1 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
 }
 
-/* ---------- Site list (when no site is chosen) ---------- */
-
-/* Remove bullet points and stack the site links with a gap. */
-.site-choice-list {
-    list-style: none;
-    display: grid;
-    gap: 12px;
+.booking-header-row .btn { /* Begin rules for .booking-header-row .btn */
+    margin: 0; /* Set outer spacing (margin) to 0 */
 }
 
-/* Each site link looks like a clickable card. */
-.site-choice {
-    display: flex;
-    justify-content: space-between;
-    padding: 14px 18px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: #fff;
+/* Small editorial meta line under site name. */
+.site-meta { /* Begin rules for .site-meta */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 13px; /* Set text size to 13px */
+    letter-spacing: 0.08em; /* Adjust horizontal character tracking to 0.08em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    margin-bottom: 24px; /* Add bottom outer spacing of 24px */
 }
 
-/* Highlight a site card when the mouse is over it. */
-.site-choice:hover {
-    border-color: var(--secondary-green);
+/* Status and loading feedback messages. */
+.booking-message { /* Begin rules for .booking-message */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    font-weight: 500; /* Set font weight to 500 */
+    margin-top: 16px; /* Add top outer spacing of 16px */
+}
+
+/* ---------- Site selection list ---------- */
+
+/* Vertical list of active destinations when no site_id is supplied. */
+.site-choice-list { /* Begin rules for .site-choice-list */
+    list-style: none; /* Set list marker style to none */
+    display: grid; /* Set layout display mode to grid */
+    gap: 14px; /* Set spacing gap between items to 14px */
+    margin-top: 22px; /* Add top outer spacing of 22px */
+}
+
+/* Clickable destination row with site title and region label. */
+.site-choice { /* Begin rules for .site-choice */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    padding: 20px 24px; /* Set inner spacing (padding) to 20px 24px */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--white); /* Set background fill to var(--white) */
+    transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition); /* Smoothly animate state changes (border-color var(--transition), transform var(--transition), box-shadow var(--transition)) */
+}
+
+.site-choice strong { /* Begin rules for .site-choice strong */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 24px; /* Set text size to 24px */
+    font-weight: 500; /* Set font weight to 500 */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+.site-choice span { /* Begin rules for .site-choice span */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+}
+
+.site-choice:hover { /* Begin rules for .site-choice:hover */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
 }
 
 /* ---------- Ticket prices ---------- */
 
-/* Show the prices as a neat list without bullet points. */
-.price-list {
-    list-style: none;
-    max-width: 360px;
+/* Site admission price list displayed above the tour selector. */
+.price-list { /* Begin rules for .price-list */
+    list-style: none; /* Set list marker style to none */
+    max-width: 440px; /* Constrain maximum element width to 440px */
+    margin-top: 12px; /* Add top outer spacing of 12px */
 }
 
-/* Ticket type on the left, price on the right. */
-.price-list li {
-    display: flex;
-    justify-content: space-between;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--border-color);
+.price-list li { /* Begin rules for .price-list li */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    align-items: center; /* Align items along cross axis (center) */
+    padding: 10px 0; /* Set inner spacing (padding) to 10px 0 */
+    border-bottom: 1px solid var(--hairline); /* Draw bottom border (1px solid var(--hairline)) */
+    font-size: 15px; /* Set text size to 15px */
 }
 
-/* ---------- The slot picker form ---------- */
-
-/* Labels for each step. */
-#slot-form label,
-.step-label {
-    display: block;
-    font-weight: 700;
-    color: var(--primary-green);
-    margin: 20px 0 8px;
+.price-list strong { /* Begin rules for .price-list strong */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    font-weight: 600; /* Set font weight to 600 */
 }
 
-/* Make the language dropdown easy to tap on phones. */
-#language {
-    width: 100%;
-    max-width: 360px;
-    padding: 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: 16px;
+/* ---------- Slot picker form ---------- */
+
+/* Step labels (Language, Date, Time) in uppercase editorial tracking. */
+#slot-form label, /* Target selector #slot-form label */
+.step-label { /* Begin rules for .step-label */
+    display: block; /* Set layout display mode to block */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    margin: 24px 0 10px; /* Set outer spacing (margin) to 24px 0 10px */
 }
 
-/* Lay out date and time buttons in rows that wrap on small screens. */
-.option-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+/* Language dropdown selector. */
+#language { /* Begin rules for #language */
+    width: 100%; /* Set element width to 100% */
+    max-width: 400px; /* Constrain maximum element width to 400px */
+    padding: 13px 15px; /* Set inner spacing (padding) to 13px 15px */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-size: 15px; /* Set text size to 15px */
+    background: var(--white); /* Set background fill to var(--white) */
 }
 
-/* A date or time button. */
-.option-button {
-    padding: 10px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: #fff;
-    cursor: pointer;
-    font-size: 15px;
-    text-align: left;
+/* Wrapping flex grid for interactive date and time slot buttons. */
+.option-grid { /* Begin rules for .option-grid */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 12px; /* Set spacing gap between items to 12px */
 }
 
-/* Highlight a button when the mouse is over it. */
-.option-button:hover {
-    border-color: var(--secondary-green);
+/* Individual selectable date or time slot button. */
+.option-button { /* Begin rules for .option-button */
+    padding: 14px 20px; /* Set inner spacing (padding) to 14px 20px */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    background: var(--white); /* Set background fill to var(--white) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    cursor: pointer; /* Show pointer pointer on hover */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 14px; /* Set text size to 14px */
+    text-align: left; /* Align text horizontally to left */
+    transition: all var(--transition); /* Smoothly animate state changes (all var(--transition)) */
 }
 
-/* The chosen date or time: green background, white text. */
-.option-button.selected {
-    background: var(--secondary-green);
-    border-color: var(--secondary-green);
-    color: #fff;
+.option-button:hover { /* Begin rules for .option-button:hover */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    background: var(--paper); /* Set background fill to var(--paper) */
 }
 
-/* Time buttons show two lines: the time, then spaces and guide. */
-.time-button strong,
-.time-button span {
-    display: block;
+/* Active selected slot state rendered in obsidian with gold border. */
+.option-button.selected { /* Begin rules for .option-button.selected */
+    background: var(--night); /* Set background fill to var(--night) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    box-shadow: 0 8px 20px rgba(18, 16, 12, 0.16); /* Apply elevation shadow (0 8px 20px rgba(18, 16, 12, 0.16)) */
 }
 
-/* Make the second line (spaces left and guide) smaller. */
-.time-button span {
-    font-size: 13px;
+.option-button.selected span { /* Begin rules for .option-button.selected span */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
 }
 
-/* Space above the Continue button. */
-#continue-button {
-    margin-top: 20px;
+/* Two-line layout for time buttons (start time + remaining capacity/guide). */
+.time-button strong, /* Target selector .time-button strong */
+.time-button span { /* Begin rules for .time-button span */
+    display: block; /* Set layout display mode to block */
 }
 
-/* A faded look when Continue is disabled (no time chosen yet). */
-#continue-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+.time-button strong { /* Begin rules for .time-button strong */
+    font-size: 16px; /* Set text size to 16px */
+    font-weight: 600; /* Set font weight to 600 */
 }
 
-/* =====================================================
-   TICKET PAGE (details.php)
-   ===================================================== */
-
-/* Tour summary: label on the left, value on the right. */
-.tour-summary {
-    list-style: none;
-    max-width: 480px;
-    margin-bottom: 15px;
+.time-button span { /* Begin rules for .time-button span */
+    font-size: 12px; /* Set text size to 12px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    margin-top: 3px; /* Add top outer spacing of 3px */
 }
 
-/* One line of the summary, with a thin line underneath. */
-.tour-summary li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--border-color);
+/* Continue button spacing and disabled appearance before a slot is picked. */
+#continue-button { /* Begin rules for #continue-button */
+    margin-top: 26px; /* Add top outer spacing of 26px */
 }
 
-/* Grey labels such as "Date" and "Time". */
-.tour-summary span {
-    color: #5c6b63;
-}
-
-/* Error messages, e.g. "Only 5 spaces are left". */
-.booking-error {
-    color: #b42318;
-    font-weight: 600;
-}
-
-/* Stack the ticket rows with a gap between them. */
-.ticket-rows {
-    display: grid;
-    gap: 12px;
-    max-width: 480px;
-}
-
-/* One ticket type: name and price on the left, number box on the right. */
-.ticket-row {
-    display: flex;
-    gap: 16px;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: #fff;
-}
-
-/* Ticket name on one line, price on the next. */
-.ticket-row label strong,
-.ticket-row label span {
-    display: block;
-}
-
-/* Make the "GHS 50.00 each" line smaller and grey. */
-.ticket-row label span {
-    font-size: 14px;
-    color: #5c6b63;
-}
-
-/* The number box: big enough to tap on a phone.
-   ".ticket-row .ticket-qty" is more specific than the shared
-   input styles in style.css, so our fixed width wins. */
-.ticket-row .ticket-qty {
-    flex: 0 0 90px;
-    width: 90px;
-    padding: 8px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    font-size: 16px;
-    text-align: center;
-}
-
-/* The "People: 2 · Total: GHS 40.00" line. */
-.ticket-total {
-    margin-top: 18px;
-    font-size: 18px;
-}
-
-/* Faded look for the Confirm button when it's off. */
-#book-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Small grey note under the button. */
-.small-print {
-    font-size: 13px;
-    color: #5c6b63;
-    margin-top: 10px;
+#continue-button:disabled { /* Begin rules for #continue-button:disabled */
+    opacity: 0.45; /* Set element opacity level to 0.45 */
+    cursor: not-allowed; /* Show not-allowed pointer on hover */
+    transform: none; /* Apply 2D geometric transform (none) */
 }
 
 /* =====================================================
-   CONFIRMATION / TICKET PAGE (confirmation.php)
+   TICKET DETAILS PAGE (details.php)
    ===================================================== */
 
-/* Green "Your booking has been received!" line. */
-.ticket-success {
-    color: var(--secondary-green);
-    font-weight: 700;
-    font-size: 18px;
+/* Key-value summary list of the selected tour session. */
+.tour-summary { /* Begin rules for .tour-summary */
+    list-style: none; /* Set list marker style to none */
+    max-width: 520px; /* Constrain maximum element width to 520px */
+    margin: 16px 0 22px; /* Set outer spacing (margin) to 16px 0 22px */
 }
 
-/* Small rounded label showing the booking status. */
-.status-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 700;
+.tour-summary li { /* Begin rules for .tour-summary li */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    padding: 11px 0; /* Set inner spacing (padding) to 11px 0 */
+    border-bottom: 1px solid var(--hairline); /* Draw bottom border (1px solid var(--hairline)) */
 }
 
-/* Status colours: gold for waiting, green for good, red for cancelled. */
-.status-pending   { background: #fdf3dc; color: #8a5a00; }
-.status-confirmed { background: var(--light-green); color: var(--primary-green); }
-.status-completed { background: var(--light-green); color: var(--primary-green); }
-.status-cancelled { background: #fde8e7; color: #b42318; }
-
-/* Details on the left, QR code on the right. Wraps on small screens. */
-.ticket-body {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 32px;
-    align-items: flex-start;
-    margin: 20px 0;
+.tour-summary span { /* Begin rules for .tour-summary span */
+    font-size: 12px; /* Set text size to 12px */
+    letter-spacing: 0.14em; /* Adjust horizontal character tracking to 0.14em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--ink-muted); /* Set foreground text color to var(--ink-muted) */
 }
 
-/* Let the details list take the free space. */
-.ticket-body .tour-summary {
-    flex: 1 1 300px;
+.tour-summary strong { /* Begin rules for .tour-summary strong */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-weight: 600; /* Set font weight to 600 */
 }
 
-/* Centre the QR code and its caption. */
-.ticket-qr {
-    text-align: center;
+/* Inline validation error message for ticket selection. */
+.booking-error { /* Begin rules for .booking-error */
+    color: var(--clay); /* Set foreground text color to var(--clay) */
+    font-weight: 600; /* Set font weight to 600 */
+    margin: 12px 0; /* Set outer spacing (margin) to 12px 0 */
 }
 
-/* White box with padding around the QR code so it scans easily. */
-#qr-code {
-    display: inline-block;
-    padding: 12px;
-    background: #fff;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
+/* Stacked ticket category quantity picker rows. */
+.ticket-rows { /* Begin rules for .ticket-rows */
+    display: grid; /* Set layout display mode to grid */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    max-width: 520px; /* Constrain maximum element width to 520px */
 }
 
-/* Space between the Print and Book another buttons. */
-.ticket-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 20px;
+.ticket-row { /* Begin rules for .ticket-row */
+    display: flex; /* Set layout display mode to flex */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    align-items: center; /* Align items along cross axis (center) */
+    padding: 14px 18px; /* Set inner spacing (padding) to 14px 18px */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--white); /* Set background fill to var(--white) */
 }
 
-/* When printing, hide the website's header, footer and buttons,
-   so only the ticket itself is printed. */
-@media print {
-    .site-header,
-    .site-footer,
-    .ticket-actions {
-        display: none !important;
+.ticket-row label { /* Begin rules for .ticket-row label */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    text-transform: none; /* Transform text casing to none */
+    letter-spacing: 0; /* Adjust horizontal character tracking to 0 */
+}
+
+.ticket-row label strong, /* Target selector .ticket-row label strong */
+.ticket-row label span { /* Begin rules for .ticket-row label span */
+    display: block; /* Set layout display mode to block */
+}
+
+.ticket-row label strong { /* Begin rules for .ticket-row label strong */
+    font-size: 16px; /* Set text size to 16px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+.ticket-row label span { /* Begin rules for .ticket-row label span */
+    font-size: 13px; /* Set text size to 13px */
+    font-weight: 400; /* Set font weight to 400 */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+}
+
+/* Compact numeric input for each ticket category quantity. */
+.ticket-row .ticket-qty { /* Begin rules for .ticket-row .ticket-qty */
+    flex: 0 0 92px; /* Set flex grow/shrink/basis sizing to 0 0 92px */
+    width: 92px; /* Set element width to 92px */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    padding: 10px; /* Set inner spacing (padding) to 10px */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-size: 16px; /* Set text size to 16px */
+    font-weight: 600; /* Set font weight to 600 */
+    text-align: center; /* Align text horizontally to center */
+}
+
+/* Highlighted live total price callout with a gold left accent bar. */
+.ticket-total { /* Begin rules for .ticket-total */
+    margin-top: 22px; /* Add top outer spacing of 22px */
+    padding: 16px 20px; /* Set inner spacing (padding) to 16px 20px */
+    max-width: 520px; /* Constrain maximum element width to 520px */
+    background: var(--paper); /* Set background fill to var(--paper) */
+    border-left: 3px solid var(--gold); /* Draw left border (3px solid var(--gold)) */
+    font-size: 17px; /* Set text size to 17px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+/* Disable submit button until at least one valid ticket is chosen. */
+#book-button:disabled { /* Begin rules for #book-button:disabled */
+    opacity: 0.45; /* Set element opacity level to 0.45 */
+    cursor: not-allowed; /* Show not-allowed pointer on hover */
+    transform: none; /* Apply 2D geometric transform (none) */
+}
+
+/* Subtle legal/recalculation footnote below the booking form. */
+.small-print { /* Begin rules for .small-print */
+    font-size: 12px; /* Set text size to 12px */
+    color: var(--ink-muted); /* Set foreground text color to var(--ink-muted) */
+    margin-top: 10px; /* Add top outer spacing of 10px */
+}
+
+/* =====================================================
+   CONFIRMATION / BOARDING-PASS TICKET (confirmation.php)
+   ===================================================== */
+
+/* Ticket confirmation card accented with a gold top stripe. */
+.ticket { /* Begin rules for .ticket */
+    position: relative; /* Set element positioning context to relative */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    border-top: 4px solid var(--gold); /* Draw top border (4px solid var(--gold)) */
+}
+
+.ticket-success { /* Begin rules for .ticket-success */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    font-size: 12px; /* Set text size to 12px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.22em; /* Adjust horizontal character tracking to 0.22em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    margin-bottom: 6px; /* Add bottom outer spacing of 6px */
+}
+
+.ticket h1 { /* Begin rules for .ticket h1 */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: clamp(32px, 4.5vw, 50px); /* Set text size to clamp(32px, 4.5vw, 50px) */
+    letter-spacing: 0.04em; /* Adjust horizontal character tracking to 0.04em */
+    margin-bottom: 10px; /* Add bottom outer spacing of 10px */
+}
+
+/* Compact status pill badges for pending, confirmed, completed, and cancelled bookings. */
+.status-badge { /* Begin rules for .status-badge */
+    display: inline-block; /* Set layout display mode to inline-block */
+    padding: 5px 14px; /* Set inner spacing (padding) to 5px 14px */
+    border-radius: 3px; /* Round element corners by 3px */
+    font-size: 10px; /* Set text size to 10px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+.status-pending   { background: var(--gold-soft); color: #7c5607; } /* Style .status-pending */
+.status-confirmed { background: var(--forest-soft); color: var(--forest); } /* Style .status-confirmed */
+.status-completed { background: var(--forest-soft); color: var(--forest); } /* Style .status-completed */
+.status-cancelled { background: var(--clay-soft); color: var(--clay); } /* Style .status-cancelled */
+
+/* Two-column layout pairing booking summary details with the QR pass box. */
+.ticket-body { /* Begin rules for .ticket-body */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 36px; /* Set spacing gap between items to 36px */
+    align-items: flex-start; /* Align items along cross axis (flex-start) */
+    margin: 24px 0; /* Set outer spacing (margin) to 24px 0 */
+}
+
+.ticket-body .tour-summary { /* Begin rules for .ticket-body .tour-summary */
+    flex: 1 1 320px; /* Set flex grow/shrink/basis sizing to 1 1 320px */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+}
+
+/* Framed QR code container shown to the tour guide on arrival. */
+.ticket-qr { /* Begin rules for .ticket-qr */
+    text-align: center; /* Align text horizontally to center */
+    padding: 20px; /* Set inner spacing (padding) to 20px */
+    background: var(--paper); /* Set background fill to var(--paper) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+}
+
+#qr-code { /* Begin rules for #qr-code */
+    display: inline-block; /* Set layout display mode to inline-block */
+    padding: 14px; /* Set inner spacing (padding) to 14px */
+    background: var(--white); /* Set background fill to var(--white) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+}
+
+/* Action buttons row at the bottom of the ticket card. */
+.ticket-actions { /* Begin rules for .ticket-actions */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    margin-top: 26px; /* Add top outer spacing of 26px */
+    padding-top: 20px; /* Set top inner padding to 20px */
+    border-top: 1px solid var(--hairline); /* Draw top border (1px solid var(--hairline)) */
+}
+
+.ticket-actions .btn { /* Begin rules for .ticket-actions .btn */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+}
+
+/* Hide site chrome and action buttons when printing the ticket. */
+@media print { /* Apply responsive/media rules for print */
+    .site-header, /* Target selector .site-header */
+    .site-footer, /* Target selector .site-footer */
+    .ticket-actions { /* Begin rules for .ticket-actions */
+        display: none !important; /* Set layout display mode to none !important */
     }
 }
 
 /* =====================================================
-   MY BOOKINGS AND RESCHEDULE PAGES
+   MY BOOKINGS & RESCHEDULE
    ===================================================== */
 
-/* Green success message, e.g. "Booking has been cancelled". */
-.booking-success {
-    color: var(--secondary-green);
-    font-weight: 600;
+/* Confirmation flash banner after booking, rescheduling, or cancelling. */
+.booking-success { /* Begin rules for .booking-success */
+    padding: 14px 18px; /* Set inner spacing (padding) to 14px 18px */
+    border-left: 3px solid var(--forest); /* Draw left border (3px solid var(--forest)) */
+    background: var(--forest-soft); /* Set background fill to var(--forest-soft) */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    font-weight: 500; /* Set font weight to 500 */
+    margin-bottom: 20px; /* Add bottom outer spacing of 20px */
 }
 
-/* Stack the booking cards with a gap between them. */
-.booking-list {
-    display: grid;
-    gap: 14px;
-    margin-bottom: 25px;
+/* Vertical stack of reservation cards. */
+.booking-list { /* Begin rules for .booking-list */
+    display: grid; /* Set layout display mode to grid */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    margin: 18px 0 32px; /* Set outer spacing (margin) to 18px 0 32px */
 }
 
-/* One booking card. */
-.booking-card {
-    padding: 16px 18px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: #fff;
+/* Individual tourist booking card. */
+.booking-card { /* Begin rules for .booking-card */
+    padding: 22px 24px; /* Set inner spacing (padding) to 22px 24px */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--white); /* Set background fill to var(--white) */
+    transition: border-color var(--transition), box-shadow var(--transition); /* Smoothly animate state changes (border-color var(--transition), box-shadow var(--transition)) */
 }
 
-/* Past and cancelled bookings look faded. */
-.booking-card-past {
-    opacity: 0.7;
+.booking-card:hover { /* Begin rules for .booking-card:hover */
+    border-color: rgba(217, 162, 39, 0.5); /* Set border color to rgba(217, 162, 39, 0.5) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
 }
 
-/* Site name on the left, status badge on the right. */
-.booking-card-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+/* Muted styling for past or cancelled reservations. */
+.booking-card-past { /* Begin rules for .booking-card-past */
+    opacity: 0.72; /* Set element opacity level to 0.72 */
 }
 
-/* Remove the heading's bottom space inside the card. */
-.booking-card-head h3 {
-    margin-bottom: 0;
+.booking-card-head { /* Begin rules for .booking-card-head */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
 }
 
-/* The grey details line under the site name. */
-.booking-card-meta {
-    color: #5c6b63;
-    margin: 6px 0 12px;
+.booking-card-head h3 { /* Begin rules for .booking-card-head h3 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    font-size: 26px; /* Set text size to 26px */
+    font-weight: 500; /* Set font weight to 500 */
 }
 
-/* Buttons in a row that wraps on small screens. */
-.booking-card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+.booking-card-meta { /* Begin rules for .booking-card-meta */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 14px; /* Set text size to 14px */
+    margin: 8px 0 18px; /* Set outer spacing (margin) to 8px 0 18px */
 }
 
-/* Let a form sit in the button row like a button.
-   margin: 0 removes the shared form spacing from style.css,
-   so the Cancel button lines up with the other buttons. */
-.inline-form {
-    display: inline-flex;
-    margin: 0;
+.booking-card-actions { /* Begin rules for .booking-card-actions */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 10px; /* Set spacing gap between items to 10px */
+    align-items: center; /* Align items along cross axis (center) */
 }
 
-/* Red button for cancelling. */
-.btn-danger {
-    background: #b42318;
-    color: #fff;
-    border: none;
+.booking-card-actions .btn { /* Begin rules for .booking-card-actions .btn */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    padding: 10px 18px; /* Set inner spacing (padding) to 10px 18px */
 }
 
-/* Reschedule choices: one bordered row per time. */
-.reschedule-list {
-    display: grid;
-    gap: 10px;
-    margin-bottom: 10px;
+/* Keep inline POST forms (e.g., Cancel Booking) aligned beside link buttons. */
+.inline-form { /* Begin rules for .inline-form */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    margin: 0; /* Set outer spacing (margin) to 0 */
 }
 
-/* A clickable row with the radio button on the left. */
-.reschedule-option {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: #fff;
-    cursor: pointer;
+/* Radio option list for choosing a replacement tour slot. */
+.reschedule-list { /* Begin rules for .reschedule-list */
+    display: grid; /* Set layout display mode to grid */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    margin-bottom: 18px; /* Add bottom outer spacing of 18px */
 }
 
-/* Time in bold on the first line, details underneath. */
-.reschedule-option strong {
-    display: block;
+.reschedule-option { /* Begin rules for .reschedule-option */
+    display: flex; /* Set layout display mode to flex */
+    gap: 14px; /* Set spacing gap between items to 14px */
+    align-items: flex-start; /* Align items along cross axis (flex-start) */
+    padding: 16px 18px; /* Set inner spacing (padding) to 16px 18px */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--white); /* Set background fill to var(--white) */
+    cursor: pointer; /* Show pointer pointer on hover */
+    text-transform: none; /* Transform text casing to none */
+    letter-spacing: 0; /* Adjust horizontal character tracking to 0 */
+    font-weight: 400; /* Set font weight to 400 */
+    transition: border-color var(--transition), background var(--transition); /* Smoothly animate state changes (border-color var(--transition), background var(--transition)) */
 }
 
-/* Highlight the row whose radio button is selected. */
-.reschedule-option:has(input:checked) {
-    border-color: var(--secondary-green);
-    background: var(--light-green);
+.reschedule-option strong { /* Begin rules for .reschedule-option strong */
+    display: block; /* Set layout display mode to block */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-size: 16px; /* Set text size to 16px */
+}
+
+/* Highlight the currently selected reschedule radio card. */
+.reschedule-option:has(input:checked) { /* Begin rules for .reschedule-option:has(input:checked) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    background: var(--paper); /* Set background fill to var(--paper) */
 }
 
 /* =====================================================
    PAYMENT PAGE (pay.php)
    ===================================================== */
 
-/* Gold box warning that this is a demo payment. */
-.demo-banner {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 8px;
-    background: #fdf3dc;
-    color: #8a5a00;
-    font-weight: 700;
-    font-size: 14px;
+/* Soft gold notice indicating demo payment mode. */
+.demo-banner { /* Begin rules for .demo-banner */
+    display: inline-block; /* Set layout display mode to inline-block */
+    padding: 6px 14px; /* Set inner spacing (padding) to 6px 14px */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    background: var(--gold-soft); /* Set background fill to var(--gold-soft) */
+    color: #7c5607; /* Set foreground text color to #7c5607 */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    margin-bottom: 16px; /* Add bottom outer spacing of 16px */
 }
 
-/* The amount to pay, big and bold. */
-.pay-amount {
-    font-size: 32px;
-    font-weight: 800;
-    color: var(--primary-green);
+/* Large editorial display total shown above the payment methods. */
+.pay-amount { /* Begin rules for .pay-amount */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 46px; /* Set text size to 46px */
+    font-weight: 500; /* Set font weight to 500 */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    margin: 12px 0 24px; /* Set outer spacing (margin) to 12px 0 24px */
 }
 
-/* The three payment method choices, side by side (wrapping on phones). */
-.pay-methods {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 10px;
-    margin-bottom: 18px;
+/* Grid of selectable payment methods (Mobile Money, Card, Pay at Site). */
+.pay-methods { /* Begin rules for .pay-methods */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* Define CSS grid column tracks (repeat(auto-fit, minmax(180px, 1fr))) */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    margin-bottom: 22px; /* Add bottom outer spacing of 22px */
 }
 
-/* One method choice: a clickable box with its radio button. */
-.pay-method {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background: #fff;
-    cursor: pointer;
+.pay-method { /* Begin rules for .pay-method */
+    display: flex; /* Set layout display mode to flex */
+    gap: 10px; /* Set spacing gap between items to 10px */
+    align-items: flex-start; /* Align items along cross axis (flex-start) */
+    padding: 16px; /* Set inner spacing (padding) to 16px */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--white); /* Set background fill to var(--white) */
+    cursor: pointer; /* Show pointer pointer on hover */
+    text-transform: none; /* Transform text casing to none */
+    letter-spacing: 0; /* Adjust horizontal character tracking to 0 */
+    font-weight: 400; /* Set font weight to 400 */
+    transition: border-color var(--transition), background var(--transition); /* Smoothly animate state changes (border-color var(--transition), background var(--transition)) */
 }
 
-/* Method name in bold, small description underneath. */
-.pay-method strong {
-    display: block;
-}
-.pay-method span {
-    font-size: 14px;
-    color: #5c6b63;
+.pay-method strong { /* Begin rules for .pay-method strong */
+    display: block; /* Set layout display mode to block */
+    font-size: 15px; /* Set text size to 15px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
 }
 
-/* Highlight the chosen method. */
-.pay-method:has(input:checked) {
-    border-color: var(--secondary-green);
-    background: var(--light-green);
+.pay-method span { /* Begin rules for .pay-method span */
+    font-size: 13px; /* Set text size to 13px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
 }
 
-/* The fields box for the chosen method. */
-.pay-fields {
-    max-width: 420px;
-    margin-bottom: 10px;
+/* Active gold highlight on the chosen payment method card. */
+.pay-method:has(input:checked) { /* Begin rules for .pay-method:has(input:checked) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    background: var(--paper); /* Set background fill to var(--paper) */
+    box-shadow: 0 0 0 1px var(--gold); /* Apply elevation shadow (0 0 0 1px var(--gold)) */
 }
 
-/* Expiry and CVV side by side. */
-.pay-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+/* Conditional MoMo/Card input container and two-column expiry/CVV row. */
+.pay-fields { /* Begin rules for .pay-fields */
+    max-width: 440px; /* Constrain maximum element width to 440px */
+    margin-bottom: 14px; /* Add bottom outer spacing of 14px */
 }
 
-/* Space above the payment details on the ticket page. */
-.payment-summary {
-    margin-top: 10px;
+.pay-row { /* Begin rules for .pay-row */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: 1fr 1fr; /* Define CSS grid column tracks (1fr 1fr) */
+    gap: 14px; /* Set spacing gap between items to 14px */
+}
+
+/* Spacing for the payment details summary block on confirmation.php. */
+.payment-summary { /* Begin rules for .payment-summary */
+    margin-top: 14px; /* Add top outer spacing of 14px */
 }

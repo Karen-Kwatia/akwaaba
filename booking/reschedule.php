@@ -19,9 +19,12 @@
 
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
+// Load live slot sync and no-cache helpers.
+require_once __DIR__ . '/slot_helpers.php'; // Import sendNoCacheHeaders() and syncSlotBookedCount()
+sendNoCacheHeaders(); // Always show fresh live reschedule availability
 
-// Only logged-in users can reschedule.
-requireLogin('../auth/login.php');
+// Only logged-in tourists can reschedule their bookings.
+requireRole(['tourist'], '../auth/login.php');
 
 // Make sure there is a security token for our form (CSRF protection).
 if (empty($_SESSION['csrf_token'])) {
@@ -130,30 +133,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             backToMyBookings('booking_error', 'That time is not available. Please choose another.');
         }
 
-        // The new slot must have room for the whole group.
-        $spacesLeft = (int) $newSlot['capacity'] - (int) $newSlot['booked_count'];
+        // The new slot must have enough live free spaces for the whole group.
+        $liveBookedNew = syncSlotBookedCount($pdo, $newSlotId); // Re-sync and read exact current seats in target slot
+        $spacesLeft = max(0, (int) $newSlot['capacity'] - $liveBookedNew); // Compute live remaining seats
         if ($spacesLeft < (int) $booking['num_people']) {
             $pdo->rollBack();
             backToMyBookings('booking_error', 'Sorry, that time no longer has enough spaces for your group.');
         }
 
-        // Give the old slot's spaces back (never below zero).
-        $freeOld = $pdo->prepare(
-            "UPDATE tour_slots SET booked_count = GREATEST(booked_count - ?, 0) WHERE id = ?"
-        );
-        $freeOld->execute([$booking['num_people'], $booking['slot_id']]);
-
-        // Take the spaces in the new slot.
-        $takeNew = $pdo->prepare(
-            "UPDATE tour_slots SET booked_count = booked_count + ? WHERE id = ?"
-        );
-        $takeNew->execute([$booking['num_people'], $newSlotId]);
-
-        // Point the booking at the new slot.
-        $moveBooking = $pdo->prepare(
+        // Point the booking at the new slot first, then resync both slots' booked_count from live bookings.
+        $moveBooking = $pdo->prepare( // Prepare slot_id update on the booking
             "UPDATE bookings SET slot_id = ? WHERE id = ?"
         );
-        $moveBooking->execute([$newSlotId, $booking['id']]);
+        $moveBooking->execute([$newSlotId, $booking['id']]); // Move reservation to the new slot
+
+        // Recalculate exact booked_count on both the old slot and the new slot from live bookings.
+        syncSlotBookedCount($pdo, (int) $booking['slot_id']); // Release seats on the previous tour slot
+        syncSlotBookedCount($pdo, $newSlotId); // Reserve seats on the destination tour slot
 
         // Save all three changes for real.
         $pdo->commit();
@@ -188,18 +184,25 @@ if (!$booking || !in_array($booking['status'], ['pending', 'confirmed'], true) |
 //   - are more than 24 hours away
 //   - have enough free spaces for the whole group
 //   - are not the booking's current time
-$slotQuery = $pdo->prepare(
+// Find other times at the same site using live remaining seats computed directly from bookings.
+$slotQuery = $pdo->prepare( // Prepare real-time reschedule slot query
     "SELECT tour_slots.id, tour_slots.tour_date, tour_slots.start_time,
-            (tour_slots.capacity - tour_slots.booked_count) AS spaces_left,
+            GREATEST(0, tour_slots.capacity - COALESCE(active_bookings.booked_people, 0)) AS spaces_left,
             languages.name AS language_name,
             users.name     AS guide_name
      FROM tour_slots
      INNER JOIN languages ON tour_slots.language_id = languages.id
      INNER JOIN guides    ON tour_slots.guide_id = guides.id
      INNER JOIN users     ON guides.user_id = users.id
+     LEFT JOIN (
+         SELECT slot_id, SUM(num_people) AS booked_people
+         FROM bookings
+         WHERE status IN ('pending', 'confirmed', 'completed')
+         GROUP BY slot_id
+     ) AS active_bookings ON active_bookings.slot_id = tour_slots.id
      WHERE tour_slots.site_id = ?
        AND tour_slots.id <> ?
-       AND (tour_slots.capacity - tour_slots.booked_count) >= ?
+       AND (tour_slots.capacity - COALESCE(active_bookings.booked_people, 0)) >= ?
        AND TIMESTAMP(tour_slots.tour_date, tour_slots.start_time) > NOW() + INTERVAL 24 HOUR
      ORDER BY tour_slots.tour_date, tour_slots.start_time"
 );
@@ -215,35 +218,29 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="content-card">
 
-    <h1>Reschedule your tour</h1>
+    <h1><?php echo ak360_t('reschedule_tour'); ?></h1>
 
-    <!-- The booking's current details. -->
     <p>
         <strong><?php echo htmlspecialchars($booking['site_name']); ?></strong>
-        &middot; currently <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-        at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-        &middot; <?php echo (int) $booking['num_people']; ?> people
+        &middot; <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
+        &middot; <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
+        &middot; <?php echo (int) $booking['num_people']; ?> <?php echo ak360_t('label_people'); ?>
     </p>
 
     <?php if (!$slots): ?>
 
-        <!-- No other time has room for the group. -->
-        <p class="booking-message">Sorry, there are no other times with enough spaces for your group right now.</p>
-        <a href="my_bookings.php" class="btn btn-secondary">Back to my bookings</a>
+        <p class="booking-message"><?php echo ak360_t('no_other_times'); ?></p>
+        <a href="my_bookings.php" class="btn btn-outline"><?php echo ak360_t('back_to_my_bookings'); ?></a>
 
     <?php else: ?>
 
-        <!-- Form that sends the chosen time back to this same file (POST). -->
         <form action="reschedule.php" method="post">
 
-            <!-- Hidden fields: which booking, and the security token. -->
             <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
-            <p class="step-label">Choose a new time</p>
+            <p class="step-label"><?php echo ak360_t('choose_new_time'); ?></p>
 
-            <!-- One radio button per available time. Radio buttons
-                 with the same name let you pick only one. -->
             <div class="reschedule-list">
                 <?php foreach ($slots as $slot): ?>
                     <label class="reschedule-option">
@@ -251,20 +248,19 @@ require_once __DIR__ . '/../includes/header.php';
                         <span>
                             <strong>
                                 <?php echo date('D j M Y', strtotime($slot['tour_date'])); ?>
-                                at <?php echo date('g:i A', strtotime($slot['start_time'])); ?>
+                                &middot; <?php echo date('g:i A', strtotime($slot['start_time'])); ?>
                             </strong>
                             <?php echo htmlspecialchars($slot['language_name']); ?>
-                            &middot; Guide: <?php echo htmlspecialchars($slot['guide_name']); ?>
-                            &middot; <?php echo (int) $slot['spaces_left']; ?> spaces left
+                            &middot; <?php echo ak360_t('label_guide'); ?>: <?php echo htmlspecialchars($slot['guide_name']); ?>
+                            &middot; <?php echo (int) $slot['spaces_left']; ?> <?php echo ak360_t('label_spaces_left'); ?>
                         </span>
                     </label>
                 <?php endforeach; ?>
             </div>
 
-            <!-- Submit, or go back without changing anything. -->
             <div class="ticket-actions">
-                <button type="submit" class="btn btn-primary">Move my booking</button>
-                <a href="my_bookings.php" class="btn btn-secondary">Keep current time</a>
+                <button type="submit" class="btn btn-primary"><?php echo ak360_t('move_booking'); ?></button>
+                <a href="my_bookings.php" class="btn btn-outline"><?php echo ak360_t('keep_current_time'); ?></a>
             </div>
         </form>
 

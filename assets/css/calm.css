@@ -1,76 +1,1288 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap'); /* Load external editorial Google Fonts stylesheet */
 
-/* Calm Premium look for the shared header, footer and page frame.
-   Load AFTER style.css:  <link rel="stylesheet" href="/akwaaba/assets/css/calm.css"> */
+/* =====================================================================
+   AKWAABA 360 — CALM PREMIUM GHANAIAN EDITORIAL DESIGN SYSTEM
+   Load AFTER style.css:  <link rel="stylesheet" href="/akwaaba/assets/css/calm.css">
+   ===================================================================== */
 
-:root {
-    --night: #12100c;
-    --paper: #f4ede1;
-    --gold: #d9a227;
-    --clay: #b5482a;
-    --forest: #1f4a35;
-}
-body { background: var(--paper); font-family: 'Jost', system-ui, sans-serif; overflow-x: hidden; }
+:root { /* Begin rules for :root */
+    /* Core Editorial Palette */
+    --night: #12100c; /* Define design token for night */
+    --night-soft: #1d1a14; /* Define design token for night soft */
+    --night-elevated: #242019; /* Define design token for night elevated */
+    --paper: #f4ede1; /* Define design token for paper */
+    --paper-2: #ebe2d2; /* Define design token for paper 2 */
+    --surface: #fbf8f2; /* Define design token for surface */
+    --white: #ffffff; /* Define design token for white */
+    --ink: #1b1813; /* Define design token for ink */
+    --ink-soft: #5b5348; /* Define design token for ink soft */
+    --ink-muted: #7a7062; /* Define design token for ink muted */
 
-/* Let the homepage run edge to edge. */
-main.container:has(> .calm) { max-width: none; width: 100%; padding: 0; margin: 0; }
+    /* Ghanaian Heritage Accents */
+    --gold: #d9a227; /* Define design token for gold */
+    --gold-light: #edbd55; /* Define design token for gold light */
+    --gold-soft: rgba(217, 162, 39, 0.14); /* Define design token for gold soft */
+    --clay: #b5482a; /* Define design token for clay */
+    --clay-soft: #f9eae5; /* Define design token for clay soft */
+    --forest: #1f4a35; /* Define design token for forest */
+    --forest-deep: #143324; /* Define design token for forest deep */
+    --forest-soft: #e5efe9; /* Define design token for forest soft */
 
-/* ----- Header ----- */
-.site-header {
-    position: sticky; top: 0; z-index: 50;
-    background: var(--night); color: var(--paper);
-    box-shadow: none; border: 0;
-    padding: 0;                 /* style.css adds 5% side padding; .nav-container handles it now */
-}
-.site-header::after { display: none; }   /* remove the old rainbow bar */
-.site-header .nav-container {
-    max-width: none;
-    padding: 20px clamp(16px, 4vw, 48px);
-    display: flex; align-items: center; justify-content: space-between; gap: 20px;
-}
-.site-header .logo {
-    font-family: 'Jost', system-ui, sans-serif;
-    font-size: 15px; font-weight: 500;
-    letter-spacing: .38em; text-transform: uppercase;
-    color: var(--paper); text-decoration: none;
-    display: flex; align-items: center; gap: 10px;
-}
-.site-header .logo::before {
-    content: ''; width: 12px; height: 22px; display: inline-block;
-    background: repeating-linear-gradient(180deg, var(--gold) 0 4px, var(--forest) 4px 8px, var(--clay) 8px 11px, #111 11px 12px);
-}
-.site-header .nav-links {
-    display: flex; align-items: center; gap: clamp(12px, 2vw, 28px);
-    list-style: none; margin: 0; padding: 0;
-}
-.site-header .nav-links a {
-    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--paper); text-decoration: none; background: none;
-    opacity: .85; padding: 6px 0; border-radius: 0; font-weight: 500;
-    border-bottom: 1px solid transparent;
-}
-.site-header .nav-links a:hover { opacity: 1; background: none; color: var(--paper); border-bottom-color: var(--gold); transform: none; }
-.site-header .nav-toggle:hover { background: transparent; border-color: var(--gold); color: var(--gold); }
+    /* Borders, Radii & Depth */
+    --hairline: rgba(27, 24, 19, 0.11); /* Define design token for hairline */
+    --hairline-strong: rgba(27, 24, 19, 0.2); /* Define design token for hairline strong */
+    --border-color: rgba(27, 24, 19, 0.11); /* Define design token for border color */
+    --primary-green: var(--forest); /* Define design token for primary green */
+    --secondary-green: #2c664a; /* Define design token for secondary green */
+    --deep-green: var(--night); /* Define design token for deep green */
+    --light-green: var(--forest-soft); /* Define design token for light green */
+    --accent-gold: var(--gold); /* Define design token for accent gold */
+    --accent-orange: var(--clay); /* Define design token for accent orange */
+    --text-dark: var(--ink); /* Define design token for text dark */
+    --text-muted: var(--ink-soft); /* Define design token for text muted */
+    --background-cream: var(--paper); /* Define design token for background cream */
 
-@media (max-width: 768px) {
-    .site-header .nav-links { align-items: stretch; gap: 0; background: var(--night); }
-    .site-header .nav-links a { padding: 12px 4px; border-bottom: 1px solid rgba(244,237,225,.12); }
+    /* Typography */
+    --f-display: 'Cormorant Garamond', Georgia, serif; /* Define design token for f display */
+    --f-body: 'Jost', system-ui, -apple-system, sans-serif; /* Define design token for f body */
+    --font-heading: var(--f-display); /* Define design token for font heading */
+    --font-main: var(--f-body); /* Define design token for font main */
+
+    /* Elevation & Motion */
+    --shadow-calm: 0 12px 36px rgba(18, 16, 12, 0.06); /* Define design token for shadow calm */
+    --shadow-calm-hover: 0 22px 48px rgba(18, 16, 12, 0.12); /* Define design token for shadow calm hover */
+    --shadow-soft: var(--shadow-calm); /* Define design token for shadow soft */
+    --shadow-medium: var(--shadow-calm-hover); /* Define design token for shadow medium */
+    --radius-sm: 4px; /* Define design token for radius sm */
+    --radius-md: 8px; /* Define design token for radius md */
+    --radius-lg: 14px; /* Define design token for radius lg */
+    --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1); /* Define design token for ease calm */
+    --transition: 0.28s var(--ease-calm); /* Define design token for transition */
 }
 
-/* ----- Footer ----- */
-.site-footer {
-    position: relative;
-    background: var(--night); color: #cfc6b6;
-    text-align: center; padding: 64px clamp(16px, 4vw, 48px) 40px;
-    font-size: 14px; font-weight: 300; margin: 0; border-top: 0;
+/* =====================================================================
+   GLOBAL BASE & TYPOGRAPHY
+   ===================================================================== */
+
+html { /* Begin rules for html */
+    background: var(--night); /* Set background fill to var(--night) */
+    scroll-behavior: smooth; /* Enable smooth anchor scrolling (smooth) */
+    scroll-padding-top: 86px; /* Offset anchor scroll target below sticky header (86px) */
 }
-.site-footer::before {
-    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px;
-    background: repeating-linear-gradient(90deg, var(--gold) 0 26px, var(--forest) 26px 40px, var(--clay) 40px 48px, #000 48px 52px, var(--gold) 52px 60px);
+
+body { /* Begin rules for body */
+    background: var(--paper); /* Set background fill to var(--paper) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-weight: 400; /* Set font weight to 400 */
+    line-height: 1.7; /* Set line spacing ratio to 1.7 */
+    overflow-x: hidden; /* Handle horizontal overflow with hidden */
+    -webkit-font-smoothing: antialiased; /* Enable crisp antialiased text rendering (antialiased) */
+    display: flex; /* Set layout display mode to flex */
+    flex-direction: column; /* Stack flex children along column axis */
+    min-height: 100vh; /* Ensure minimum element height of 100vh */
 }
-.site-footer p { margin: 0 0 10px; }
-.site-footer strong {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-weight: 400; font-size: 30px; color: var(--paper); letter-spacing: .02em;
+
+main.container { /* Begin rules for main.container */
+    flex: 1 0 auto; /* Set flex grow/shrink/basis sizing to 1 0 auto */
+    width: min(92%, 1240px); /* Set element width to min(92%, 1240px) */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+    padding: 48px 0 80px; /* Set inner spacing (padding) to 48px 0 80px */
 }
-.site-footer p:last-child { font-size: 12px; opacity: .6; margin-top: 22px; }
+
+/* Edge-to-edge full-bleed canvases */
+main.container:has(> .calm), /* Also target selector main.container:has(> .calm) */
+main.container:has(> .calm-page), /* Also target selector main.container:has(> .calm-page) */
+main.container:has(> .capture-page) { /* Begin rules for main.container:has(> .capture-page) */
+    max-width: none; /* Constrain maximum element width to none */
+    width: 100%; /* Set element width to 100% */
+    padding: 0; /* Set inner spacing (padding) to 0 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+}
+
+h1, h2, h3, h4, h5, h6 { /* Begin rules for h1, h2, h3, h4, h5, h6 */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-weight: 400; /* Set font weight to 400 */
+    line-height: 1.12; /* Set line spacing ratio to 1.12 */
+    letter-spacing: -0.015em; /* Adjust horizontal character tracking to -0.015em */
+}
+
+h1 { font-size: clamp(2.4rem, 5vw, 4.2rem); } /* Style h1 */
+h2 { font-size: clamp(1.85rem, 3.4vw, 2.75rem); } /* Style h2 */
+h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); } /* Style h3 */
+
+p { /* Begin rules for p */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 15px; /* Set text size to 15px */
+    line-height: 1.75; /* Set line spacing ratio to 1.75 */
+}
+
+::selection { /* Begin rules for ::selection */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+}
+
+a:focus-visible, /* Also target selector a:focus-visible */
+button:focus-visible, /* Also target selector button:focus-visible */
+input:focus-visible, /* Also target selector input:focus-visible */
+select:focus-visible, /* Also target selector select:focus-visible */
+textarea:focus-visible { /* Begin rules for textarea:focus-visible */
+    outline: 2px solid var(--gold); /* Set keyboard focus outline (2px solid var(--gold)) */
+    outline-offset: 3px; /* Offset focus outline from border by 3px */
+}
+
+/* =====================================================================
+   SHARED EDITORIAL HEADER & NAVIGATION
+   ===================================================================== */
+
+/* Sticky translucent obsidian header bar spanning the full viewport width. */
+.site-header { /* Begin rules for .site-header */
+    position: sticky; /* Set element positioning context to sticky */
+    top: 0; /* Offset element from the top edge by 0 */
+    z-index: 100; /* Control vertical stacking order at layer 100 */
+    background: rgba(18, 16, 12, 0.96); /* Set background fill to rgba(18, 16, 12, 0.96) */
+    backdrop-filter: blur(14px); /* Apply glass blur behind element (blur(14px)) */
+    -webkit-backdrop-filter: blur(14px); /* Apply Safari/WebKit glass blur behind element (blur(14px)) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    box-shadow: 0 1px 0 rgba(244, 237, 225, 0.08); /* Apply elevation shadow (0 1px 0 rgba(244, 237, 225, 0.08)) */
+    border: 0; /* Draw border around element (0) */
+    padding: 0; /* Set inner spacing (padding) to 0 */
+}
+
+/* Hide any legacy border stripe inherited from style.css. */
+.site-header::after { /* Begin rules for .site-header::after */
+    display: none; /* Set layout display mode to none */
+}
+
+/* Inner flex layout spacing the brand logo and primary links. */
+.site-header .nav-container { /* Begin rules for .site-header .nav-container */
+    max-width: none; /* Constrain maximum element width to none */
+    padding: 18px clamp(16px, 4vw, 48px); /* Set inner spacing (padding) to 18px clamp(16px, 4vw, 48px) */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    gap: 20px; /* Set spacing gap between items to 20px */
+}
+
+/* Editorial uppercase wordmark with a Kente-inspired vertical accent bar. */
+.site-header .logo { /* Begin rules for .site-header .logo */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 14px; /* Set text size to 14px */
+    font-weight: 500; /* Set font weight to 500 */
+    letter-spacing: 0.38em; /* Adjust horizontal character tracking to 0.38em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    text-decoration: none; /* Set text decoration style to none */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 12px; /* Set spacing gap between items to 12px */
+    transition: color 0.25s ease; /* Smoothly animate state changes (color 0.25s ease) */
+    white-space: nowrap; /* Control text wrapping behavior (nowrap) */
+}
+
+.site-header .logo:hover { /* Begin rules for .site-header .logo:hover */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+}
+
+/* Vertical Kente-inspired stripe placed to the left of the logo text. */
+.site-header .logo::before { /* Begin rules for .site-header .logo::before */
+    content: ''; /* Insert generated pseudo-element content ('') */
+    width: 11px; /* Set element width to 11px */
+    height: 22px; /* Set element height to 22px */
+    display: inline-block; /* Set layout display mode to inline-block */
+    flex-shrink: 0; /* Control how much item shrinks in flex row (0) */
+    background: repeating-linear-gradient( /* Begin multi-line background value */
+        180deg, /* Continuation of multi-line value */
+        var(--gold) 0 4px, /* Continuation of multi-line value */
+        var(--forest) 4px 8px, /* Continuation of multi-line value */
+        var(--clay) 8px 11px, /* Continuation of multi-line value */
+        #000 11px 12px /* Continuation of multi-line value */
+    ); /* End multi-line property value */
+}
+
+/* Horizontal list of primary navigation links. */
+.site-header .nav-links { /* Begin rules for .site-header .nav-links */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: clamp(12px, 1.8vw, 26px); /* Set spacing gap between items to clamp(12px, 1.8vw, 26px) */
+    list-style: none; /* Set list marker style to none */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    padding: 0; /* Set inner spacing (padding) to 0 */
+}
+
+/* Individual uppercase nav item with subtle underline highlight on hover/active. */
+.site-header .nav-links a { /* Begin rules for .site-header .nav-links a */
+    font-size: 11px; /* Set text size to 11px */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    text-decoration: none; /* Set text decoration style to none */
+    background: none; /* Set background fill to none */
+    opacity: 0.82; /* Set element opacity level to 0.82 */
+    padding: 7px 0; /* Set inner spacing (padding) to 7px 0 */
+    border-radius: 0; /* Round element corners by 0 */
+    font-weight: 500; /* Set font weight to 500 */
+    border-bottom: 1px solid transparent; /* Draw bottom border (1px solid transparent) */
+    transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease; /* Smoothly animate state changes (opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease) */
+    white-space: nowrap; /* Control text wrapping behavior (nowrap) */
+}
+
+.site-header .nav-links a:hover, /* Also target selector .site-header .nav-links a:hover */
+.site-header .nav-links a.is-active { /* Begin rules for .site-header .nav-links a.is-active */
+    opacity: 1; /* Set element opacity level to 1 */
+    background: none; /* Set background fill to none */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    border-bottom-color: var(--gold); /* Set bottom border color to var(--gold) */
+    transform: none; /* Apply 2D geometric transform (none) */
+}
+
+/* Highlight the active route label in gold. */
+.site-header .nav-links a.is-active { /* Begin rules for .site-header .nav-links a.is-active */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+}
+
+/* Global Language Switcher in Header */
+.nav-lang-item { /* Begin rules for .nav-lang-item */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+}
+
+.nav-lang-form { /* Begin rules for .nav-lang-form */
+    margin: 0 !important; /* Set outer spacing (margin) to 0 !important */
+    max-width: none !important; /* Constrain maximum element width to none !important */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+}
+
+/* Compact language selector styled to blend into the obsidian navigation bar. */
+.nav-lang-select { /* Begin rules for .nav-lang-select */
+    width: auto !important; /* Set element width to auto !important */
+    min-width: 0; /* Prevent element width from shrinking below 0 */
+    margin: 0 !important; /* Set outer spacing (margin) to 0 !important */
+    padding: 6px 26px 6px 10px !important; /* Set inner spacing (padding) to 6px 26px 6px 10px !important */
+    background: rgba(244, 237, 225, 0.08) !important; /* Set background fill to rgba(244, 237, 225, 0.08) !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+    border: 1px solid rgba(244, 237, 225, 0.24) !important; /* Draw border around element (1px solid rgba(244, 237, 225, 0.24) !important) */
+    border-radius: 3px !important; /* Round element corners by 3px !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 500; /* Set font weight to 500 */
+    letter-spacing: 0.14em; /* Adjust horizontal character tracking to 0.14em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    cursor: pointer; /* Show pointer pointer on hover */
+    transition: border-color 0.2s ease, background 0.2s ease; /* Smoothly animate state changes (border-color 0.2s ease, background 0.2s ease) */
+}
+
+.nav-lang-select:hover, /* Also target selector .nav-lang-select:hover */
+.nav-lang-select:focus { /* Begin rules for .nav-lang-select:focus */
+    border-color: var(--gold) !important; /* Set border color to var(--gold) !important */
+    background: rgba(217, 162, 39, 0.14) !important; /* Set background fill to rgba(217, 162, 39, 0.14) !important */
+    box-shadow: none !important; /* Apply elevation shadow (none !important) */
+}
+
+.nav-lang-select option { /* Begin rules for .nav-lang-select option */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+}
+
+/* Full-width language switcher and stacked mobile navigation drawer below 1024px. */
+@media (max-width: 1024px) { /* Apply responsive/media rules for (max-width: 1024px) */
+    .nav-lang-item { /* Begin rules for .nav-lang-item */
+        padding: 12px 6px 4px; /* Set inner spacing (padding) to 12px 6px 4px */
+    }
+
+    .nav-lang-form, /* Target selector .nav-lang-form */
+    .nav-lang-select { /* Begin rules for .nav-lang-select */
+        width: 100% !important; /* Set element width to 100% !important */
+    }
+
+    .site-header .nav-links { /* Begin rules for .site-header .nav-links */
+        align-items: stretch; /* Align items along cross axis (stretch) */
+        gap: 0; /* Set spacing gap between items to 0 */
+        background: var(--night); /* Set background fill to var(--night) */
+    }
+
+    .site-header .nav-links a { /* Begin rules for .site-header .nav-links a */
+        padding: 13px 6px; /* Set inner spacing (padding) to 13px 6px */
+        border-bottom: 1px solid rgba(244, 237, 225, 0.1); /* Draw bottom border (1px solid rgba(244, 237, 225, 0.1)) */
+    }
+
+    .site-header .nav-links a.is-active { /* Begin rules for .site-header .nav-links a.is-active */
+        border-bottom-color: var(--gold); /* Set bottom border color to var(--gold) */
+    }
+}
+
+/* =====================================================================
+   SHARED EDITORIAL FOOTER
+   ===================================================================== */
+
+/* Dark obsidian footer anchored at the bottom of every page. */
+.site-footer { /* Begin rules for .site-footer */
+    position: relative; /* Set element positioning context to relative */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: #cfc6b6; /* Set foreground text color to #cfc6b6 */
+    text-align: center; /* Align text horizontally to center */
+    padding: 64px clamp(16px, 4vw, 48px) 42px; /* Set inner spacing (padding) to 64px clamp(16px, 4vw, 48px) 42px */
+    font-size: 14px; /* Set text size to 14px */
+    font-weight: 300; /* Set font weight to 300 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    border-top: 0; /* Draw top border (0) */
+}
+
+/* Horizontal Kente-inspired heritage ribbon across the top edge of the footer. */
+.site-footer::before { /* Begin rules for .site-footer::before */
+    content: ''; /* Insert generated pseudo-element content ('') */
+    position: absolute; /* Set element positioning context to absolute */
+    left: 0; /* Offset element from the left edge by 0 */
+    right: 0; /* Offset element from the right edge by 0 */
+    top: 0; /* Offset element from the top edge by 0 */
+    height: 8px; /* Set element height to 8px */
+    background: repeating-linear-gradient( /* Begin multi-line background value */
+        90deg, /* Continuation of multi-line value */
+        var(--gold) 0 26px, /* Continuation of multi-line value */
+        var(--forest) 26px 40px, /* Continuation of multi-line value */
+        var(--clay) 40px 48px, /* Continuation of multi-line value */
+        #000 48px 52px, /* Continuation of multi-line value */
+        var(--gold) 52px 60px /* Continuation of multi-line value */
+    ); /* End multi-line property value */
+}
+
+.footer-inner { /* Begin rules for .footer-inner */
+    max-width: 900px; /* Constrain maximum element width to 900px */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+}
+
+.site-footer p { /* Begin rules for .site-footer p */
+    color: #cfc6b6; /* Set foreground text color to #cfc6b6 */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+}
+
+.site-footer strong { /* Begin rules for .site-footer strong */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-weight: 400; /* Set font weight to 400 */
+    font-size: 32px; /* Set text size to 32px */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    letter-spacing: 0.03em; /* Adjust horizontal character tracking to 0.03em */
+}
+
+.footer-tagline { /* Begin rules for .footer-tagline */
+    font-size: 15px; /* Set text size to 15px */
+    color: #bfb5a3; /* Set foreground text color to #bfb5a3 */
+}
+
+.footer-links { /* Begin rules for .footer-links */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: center; /* Distribute items along main axis (center) */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 14px 28px; /* Set spacing gap between items to 14px 28px */
+    margin: 26px 0 22px; /* Set outer spacing (margin) to 26px 0 22px */
+}
+
+.footer-links a { /* Begin rules for .footer-links a */
+    font-size: 11px; /* Set text size to 11px */
+    letter-spacing: 0.24em; /* Adjust horizontal character tracking to 0.24em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    opacity: 0.72; /* Set element opacity level to 0.72 */
+    padding-bottom: 4px; /* Set bottom inner padding to 4px */
+    border-bottom: 1px solid transparent; /* Draw bottom border (1px solid transparent) */
+    transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease; /* Smoothly animate state changes (opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease) */
+}
+
+.footer-links a:hover { /* Begin rules for .footer-links a:hover */
+    opacity: 1; /* Set element opacity level to 1 */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    border-bottom-color: var(--gold); /* Set bottom border color to var(--gold) */
+}
+
+.footer-copy, /* Target selector .footer-copy */
+.site-footer p:last-child { /* Begin rules for .site-footer p:last-child */
+    font-size: 12px; /* Set text size to 12px */
+    opacity: 0.56; /* Set element opacity level to 0.56 */
+    margin-top: 20px; /* Add top outer spacing of 20px */
+}
+
+/* =====================================================================
+   EDITORIAL BUILDING BLOCKS (EYEBROWS, HERO BANNERS, SHELLS, BUTTONS)
+   ===================================================================== */
+
+.calm-eyebrow { /* Begin rules for .calm-eyebrow */
+    display: inline-block; /* Set layout display mode to inline-block */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.3em; /* Adjust horizontal character tracking to 0.3em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    margin-bottom: 14px; /* Add bottom outer spacing of 14px */
+}
+
+.calm-eyebrow--dark { /* Begin rules for .calm-eyebrow--dark */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+}
+
+.calm-rule { /* Begin rules for .calm-rule */
+    display: block; /* Set layout display mode to block */
+    width: 54px; /* Set element width to 54px */
+    height: 1px; /* Set element height to 1px */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    margin: 22px 0; /* Set outer spacing (margin) to 22px 0 */
+}
+
+.calm-shell { /* Begin rules for .calm-shell */
+    width: min(92%, 1240px); /* Set element width to min(92%, 1240px) */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+    padding: 52px 0 84px; /* Set inner spacing (padding) to 52px 0 84px */
+}
+
+/* Full-bleed dark editorial page banner */
+.calm-hero-banner { /* Begin rules for .calm-hero-banner */
+    position: relative; /* Set element positioning context to relative */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    background: /* Begin multi-line background value */
+        linear-gradient(100deg, rgba(18, 16, 12, 0.92) 0%, rgba(18, 16, 12, 0.68) 55%, rgba(18, 16, 12, 0.45) 100%), /* Continuation of multi-line value */
+        var(--banner-img, none) center / cover no-repeat, /* Continuation of multi-line value */
+        var(--night); /* End multi-line property value */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    padding: clamp(64px, 9vw, 112px) clamp(20px, 6vw, 80px); /* Set inner spacing (padding) to clamp(64px, 9vw, 112px) clamp(20px, 6vw, 80px) */
+    isolation: isolate; /* Create a new stacking context (isolate) */
+}
+
+.calm-hero-banner::after { /* Begin rules for .calm-hero-banner::after */
+    content: ''; /* Insert generated pseudo-element content ('') */
+    position: absolute; /* Set element positioning context to absolute */
+    left: 0; /* Offset element from the left edge by 0 */
+    right: 0; /* Offset element from the right edge by 0 */
+    bottom: 0; /* Offset element from the bottom edge by 0 */
+    height: 3px; /* Set element height to 3px */
+    background: linear-gradient(90deg, var(--gold), var(--forest), var(--clay)); /* Set background fill to linear-gradient(90deg, var(--gold), var(--forest), var(--clay)) */
+    opacity: 0.85; /* Set element opacity level to 0.85 */
+}
+
+.calm-hero-banner__inner { /* Begin rules for .calm-hero-banner__inner */
+    width: min(100%, 1240px); /* Set element width to min(100%, 1240px) */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+}
+
+.calm-hero-banner h1 { /* Begin rules for .calm-hero-banner h1 */
+    color: var(--white); /* Set foreground text color to var(--white) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-weight: 300; /* Set font weight to 300 */
+    font-size: clamp(42px, 6vw, 76px); /* Set text size to clamp(42px, 6vw, 76px) */
+    line-height: 0.98; /* Set line spacing ratio to 0.98 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    max-width: 740px; /* Constrain maximum element width to 740px */
+}
+
+.calm-hero-banner h1 em { /* Begin rules for .calm-hero-banner h1 em */
+    font-style: italic; /* Set font style to italic */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+}
+
+.calm-hero-banner p { /* Begin rules for .calm-hero-banner p */
+    color: #e4d9c7; /* Set foreground text color to #e4d9c7 */
+    font-size: 16px; /* Set text size to 16px */
+    font-weight: 300; /* Set font weight to 300 */
+    max-width: 56ch; /* Constrain maximum element width to 56ch */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+}
+
+/* Section header row */
+.calm-section-head { /* Begin rules for .calm-section-head */
+    display: flex; /* Set layout display mode to flex */
+    align-items: flex-end; /* Align items along cross axis (flex-end) */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    margin-bottom: 30px; /* Add bottom outer spacing of 30px */
+    padding-bottom: 18px; /* Set bottom inner padding to 18px */
+    border-bottom: 1px solid var(--hairline); /* Draw bottom border (1px solid var(--hairline)) */
+}
+
+.calm-section-head h2 { /* Begin rules for .calm-section-head h2 */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+}
+
+.calm-count-note { /* Begin rules for .calm-count-note */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    font-size: 12px; /* Set text size to 12px */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--ink-muted); /* Set foreground text color to var(--ink-muted) */
+}
+
+/* Filter Bar */
+.calm-filter-bar { /* Begin rules for .calm-filter-bar */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto; /* Define CSS grid column tracks (repeat(2, minmax(0, 1fr)) auto) */
+    gap: 16px; /* Set spacing gap between items to 16px */
+    align-items: end; /* Align items along cross axis (end) */
+    max-width: none; /* Constrain maximum element width to none */
+    margin: 0 0 42px; /* Set outer spacing (margin) to 0 0 42px */
+    padding: 22px 26px; /* Set inner spacing (padding) to 22px 26px */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.calm-filter-field label { /* Begin rules for .calm-filter-field label */
+    display: block; /* Set layout display mode to block */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    margin-bottom: 8px; /* Add bottom outer spacing of 8px */
+}
+
+.calm-filter-field select { /* Begin rules for .calm-filter-field select */
+    margin-bottom: 0; /* Add bottom outer spacing of 0 */
+}
+
+.calm-filter-actions { /* Begin rules for .calm-filter-actions */
+    display: flex; /* Set layout display mode to flex */
+    gap: 10px; /* Set spacing gap between items to 10px */
+    align-items: center; /* Align items along cross axis (center) */
+}
+
+.calm-filter-actions .btn { /* Begin rules for .calm-filter-actions .btn */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    min-height: 48px; /* Ensure minimum element height of 48px */
+}
+
+/* Architectural Buttons */
+.btn { /* Begin rules for .btn */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    gap: 9px; /* Set spacing gap between items to 9px */
+    padding: 13px 24px; /* Set inner spacing (padding) to 13px 24px */
+    margin: 0 8px 8px 0; /* Set outer spacing (margin) to 0 8px 8px 0 */
+    border: 1px solid transparent; /* Draw border around element (1px solid transparent) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    text-decoration: none; /* Set text decoration style to none */
+    cursor: pointer; /* Show pointer pointer on hover */
+    transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition); /* Smoothly animate state changes (background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition)) */
+}
+
+.btn-primary { /* Begin rules for .btn-primary */
+    background: var(--night); /* Set background fill to var(--night) */
+    border-color: var(--night); /* Set border color to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    box-shadow: 0 6px 18px rgba(18, 16, 12, 0.14); /* Apply elevation shadow (0 6px 18px rgba(18, 16, 12, 0.14)) */
+}
+
+.btn-primary:hover { /* Begin rules for .btn-primary:hover */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+    box-shadow: 0 10px 24px rgba(217, 162, 39, 0.28); /* Apply elevation shadow (0 10px 24px rgba(217, 162, 39, 0.28)) */
+}
+
+.btn-secondary { /* Begin rules for .btn-secondary */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+}
+
+.btn-secondary:hover { /* Begin rules for .btn-secondary:hover */
+    background: var(--gold-light); /* Set background fill to var(--gold-light) */
+    border-color: var(--gold-light); /* Set border color to var(--gold-light) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+.btn-outline { /* Begin rules for .btn-outline */
+    background: transparent; /* Set background fill to transparent */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+.btn-outline:hover { /* Begin rules for .btn-outline:hover */
+    background: var(--night); /* Set background fill to var(--night) */
+    border-color: var(--night); /* Set border color to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+.btn-danger { /* Begin rules for .btn-danger */
+    background: var(--clay); /* Set background fill to var(--clay) */
+    border-color: var(--clay); /* Set border color to var(--clay) */
+    color: var(--white); /* Set foreground text color to var(--white) */
+}
+
+.btn-danger:hover { /* Begin rules for .btn-danger:hover */
+    background: #963920; /* Set background fill to #963920 */
+    border-color: #963920; /* Set border color to #963920 */
+    color: var(--white); /* Set foreground text color to var(--white) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+/* Elevated Warm Ivory Cards */
+.content-card { /* Begin rules for .content-card */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    padding: clamp(24px, 3.5vw, 40px); /* Set inner spacing (padding) to clamp(24px, 3.5vw, 40px) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+    margin-bottom: 28px; /* Add bottom outer spacing of 28px */
+    transition: box-shadow var(--transition), border-color var(--transition); /* Smoothly animate state changes (box-shadow var(--transition), border-color var(--transition)) */
+}
+
+.content-card:hover { /* Begin rules for .content-card:hover */
+    transform: none; /* Apply 2D geometric transform (none) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.calm-empty-state { /* Begin rules for .calm-empty-state */
+    padding: 52px 28px; /* Set inner spacing (padding) to 52px 28px */
+    text-align: center; /* Align text horizontally to center */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+}
+
+.calm-empty-state h3 { /* Begin rules for .calm-empty-state h3 */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+}
+
+.calm-empty-state p { /* Begin rules for .calm-empty-state p */
+    max-width: 46ch; /* Constrain maximum element width to 46ch */
+    margin: 0 auto 20px; /* Set outer spacing (margin) to 0 auto 20px */
+}
+
+/* Badges */
+.badge { /* Begin rules for .badge */
+    display: inline-block; /* Set layout display mode to inline-block */
+    padding: 5px 12px; /* Set inner spacing (padding) to 5px 12px */
+    background: var(--gold-soft); /* Set background fill to var(--gold-soft) */
+    color: #7c5607; /* Set foreground text color to #7c5607 */
+    border-radius: 3px; /* Round element corners by 3px */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 10px; /* Set text size to 10px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+/* Shared Forms */
+label { /* Begin rules for label */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-size: 12px; /* Set text size to 12px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.08em; /* Adjust horizontal character tracking to 0.08em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+input:not([type="checkbox"]):not([type="radio"]), /* Also target selector input:not([type="checkbox"]):not([type="radio"]) */
+select, /* Target selector select */
+textarea { /* Begin rules for textarea */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    background: var(--white); /* Set background fill to var(--white) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 14px; /* Set text size to 14px */
+    padding: 13px 15px; /* Set inner spacing (padding) to 13px 15px */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease; /* Smoothly animate state changes (border-color 0.2s ease, box-shadow 0.2s ease) */
+}
+
+input:focus, /* Also target selector input:focus */
+select:focus, /* Also target selector select:focus */
+textarea:focus { /* Begin rules for textarea:focus */
+    outline: none; /* Set keyboard focus outline (none) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    box-shadow: 0 0 0 3px rgba(217, 162, 39, 0.16); /* Apply elevation shadow (0 0 0 3px rgba(217, 162, 39, 0.16)) */
+}
+
+/* Shared Tables */
+.calm-table-wrap { /* Begin rules for .calm-table-wrap */
+    overflow-x: auto; /* Handle horizontal overflow with auto */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+table, /* Target selector table */
+.calm-table { /* Begin rules for .calm-table */
+    width: 100%; /* Set element width to 100% */
+    border-collapse: collapse; /* Set table border model to collapse */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    overflow: hidden; /* Handle overflowing content with hidden */
+}
+
+th, td { /* Begin rules for th, td */
+    padding: 15px 18px; /* Set inner spacing (padding) to 15px 18px */
+    border-bottom: 1px solid var(--hairline); /* Draw bottom border (1px solid var(--hairline)) */
+    text-align: left; /* Align text horizontally to left */
+}
+
+th { /* Begin rules for th */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+tbody tr:hover { /* Begin rules for tbody tr:hover */
+    background: rgba(217, 162, 39, 0.06); /* Set background fill to rgba(217, 162, 39, 0.06) */
+}
+
+/* =====================================================================
+   EXPLORE SITES & DESTINATION CARDS
+   ===================================================================== */
+
+.destination-grid { /* Begin rules for .destination-grid */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Define CSS grid column tracks (repeat(auto-fill, minmax(320px, 1fr))) */
+    gap: 28px; /* Set spacing gap between items to 28px */
+}
+
+.destination-card { /* Begin rules for .destination-card */
+    display: flex; /* Set layout display mode to flex */
+    flex-direction: column; /* Stack flex children along column axis */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+    transition: transform 0.35s var(--ease-calm), box-shadow 0.35s var(--ease-calm), border-color 0.35s var(--ease-calm); /* Smoothly animate state changes (transform 0.35s var(--ease-calm), box-shadow 0.35s var(--ease-calm), border-color 0.35s var(--ease-calm)) */
+}
+
+.destination-card:hover { /* Begin rules for .destination-card:hover */
+    transform: translateY(-6px); /* Apply 2D geometric transform (translateY(-6px)) */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+    border-color: rgba(217, 162, 39, 0.45); /* Set border color to rgba(217, 162, 39, 0.45) */
+}
+
+.destination-card-media { /* Begin rules for .destination-card-media */
+    position: relative; /* Set element positioning context to relative */
+    display: block; /* Set layout display mode to block */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    aspect-ratio: 16 / 10; /* Maintain media aspect ratio of 16 / 10 */
+    background: var(--night); /* Set background fill to var(--night) */
+}
+
+.destination-card-media img { /* Begin rules for .destination-card-media img */
+    width: 100%; /* Set element width to 100% */
+    height: 100%; /* Set element height to 100% */
+    object-fit: cover; /* Scale media to fit frame (cover) */
+    transition: transform 0.7s var(--ease-calm), filter 0.4s ease; /* Smoothly animate state changes (transform 0.7s var(--ease-calm), filter 0.4s ease) */
+    filter: saturate(0.95); /* Apply visual filter effect (saturate(0.95)) */
+}
+
+.destination-card:hover .destination-card-media img { /* Begin rules for .destination-card:hover .destination-card-media img */
+    transform: scale(1.06); /* Apply 2D geometric transform (scale(1.06)) */
+    filter: saturate(1.08); /* Apply visual filter effect (saturate(1.08)) */
+}
+
+.destination-card-badge { /* Begin rules for .destination-card-badge */
+    position: absolute; /* Set element positioning context to absolute */
+    top: 14px; /* Offset element from the top edge by 14px */
+    left: 14px; /* Offset element from the left edge by 14px */
+    background: rgba(18, 16, 12, 0.82); /* Set background fill to rgba(18, 16, 12, 0.82) */
+    backdrop-filter: blur(8px); /* Apply glass blur behind element (blur(8px)) */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    border: 1px solid rgba(217, 162, 39, 0.35); /* Draw border around element (1px solid rgba(217, 162, 39, 0.35)) */
+}
+
+.destination-image-placeholder { /* Begin rules for .destination-image-placeholder */
+    width: 100%; /* Set element width to 100% */
+    height: 100%; /* Set element height to 100% */
+    min-height: 210px; /* Ensure minimum element height of 210px */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    background: linear-gradient(135deg, var(--night), var(--forest-deep)); /* Set background fill to linear-gradient(135deg, var(--night), var(--forest-deep)) */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 20px; /* Set text size to 20px */
+    letter-spacing: 0.06em; /* Adjust horizontal character tracking to 0.06em */
+}
+
+.destination-card-content { /* Begin rules for .destination-card-content */
+    flex: 1; /* Set flex grow/shrink/basis sizing to 1 */
+    display: flex; /* Set layout display mode to flex */
+    flex-direction: column; /* Stack flex children along column axis */
+    padding: 24px 26px 26px; /* Set inner spacing (padding) to 24px 26px 26px */
+}
+
+.destination-card-region { /* Begin rules for .destination-card-region */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+    margin: 0 0 8px; /* Set outer spacing (margin) to 0 0 8px */
+}
+
+.destination-card-content h3 { /* Begin rules for .destination-card-content h3 */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+    font-size: 28px; /* Set text size to 28px */
+    font-weight: 500; /* Set font weight to 500 */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+.destination-card-content h3 a:hover { /* Begin rules for .destination-card-content h3 a:hover */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+}
+
+.destination-card-desc { /* Begin rules for .destination-card-desc */
+    margin: 0 0 22px; /* Set outer spacing (margin) to 0 0 22px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 14px; /* Set text size to 14px */
+    line-height: 1.7; /* Set line spacing ratio to 1.7 */
+    flex: 1; /* Set flex grow/shrink/basis sizing to 1 */
+}
+
+.destination-card-actions { /* Begin rules for .destination-card-actions */
+    margin-top: auto; /* Add top outer spacing of auto */
+    padding-top: 16px; /* Set top inner padding to 16px */
+    border-top: 1px solid var(--hairline); /* Draw top border (1px solid var(--hairline)) */
+}
+
+/* =====================================================================
+   DESTINATION DETAILS PAGE POLISH
+   ===================================================================== */
+
+.destination-detail { /* Begin rules for .destination-detail */
+    max-width: 1160px; /* Constrain maximum element width to 1160px */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+    padding: 12px 0 64px; /* Set inner spacing (padding) to 12px 0 64px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+}
+
+.destination-back { /* Begin rules for .destination-back */
+    display: inline-flex !important; /* Set layout display mode to inline-flex !important */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 8px; /* Set spacing gap between items to 8px */
+    margin-bottom: 24px !important; /* Add bottom outer spacing of 24px !important */
+    color: var(--ink-soft) !important; /* Set foreground text color to var(--ink-soft) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 600 !important; /* Set font weight to 600 !important */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    text-decoration: none !important; /* Set text decoration style to none !important */
+}
+
+.destination-back:hover { /* Begin rules for .destination-back:hover */
+    color: var(--gold) !important; /* Set foreground text color to var(--gold) !important */
+}
+
+.destination-heading { /* Begin rules for .destination-heading */
+    padding: clamp(32px, 5vw, 56px); /* Set inner spacing (padding) to clamp(32px, 5vw, 56px) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    position: relative; /* Set element positioning context to relative */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    margin-bottom: 44px !important; /* Add bottom outer spacing of 44px !important */
+}
+
+.destination-heading::after { /* Begin rules for .destination-heading::after */
+    content: ''; /* Insert generated pseudo-element content ('') */
+    position: absolute; /* Set element positioning context to absolute */
+    left: 0; /* Offset element from the left edge by 0 */
+    right: 0; /* Offset element from the right edge by 0 */
+    bottom: 0; /* Offset element from the bottom edge by 0 */
+    height: 3px; /* Set element height to 3px */
+    background: linear-gradient(90deg, var(--gold), var(--forest), var(--clay)); /* Set background fill to linear-gradient(90deg, var(--gold), var(--forest), var(--clay)) */
+}
+
+.destination-heading h1 { /* Begin rules for .destination-heading h1 */
+    color: var(--white) !important; /* Set foreground text color to var(--white) !important */
+    font-family: var(--f-display) !important; /* Apply typeface family var(--f-display) !important */
+    font-weight: 300 !important; /* Set font weight to 300 !important */
+    font-size: clamp(38px, 5.5vw, 66px) !important; /* Set text size to clamp(38px, 5.5vw, 66px) !important */
+    margin: 0 0 14px !important; /* Set outer spacing (margin) to 0 0 14px !important */
+}
+
+.destination-meta { /* Begin rules for .destination-meta */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 10px 16px; /* Set spacing gap between items to 10px 16px */
+    color: #cfc5b4 !important; /* Set foreground text color to #cfc5b4 !important */
+    font-size: 12px !important; /* Set text size to 12px !important */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+.destination-meta span { /* Begin rules for .destination-meta span */
+    padding: 5px 12px; /* Set inner spacing (padding) to 5px 12px */
+    border: 1px solid rgba(217, 162, 39, 0.35); /* Draw border around element (1px solid rgba(217, 162, 39, 0.35)) */
+    border-radius: 3px; /* Round element corners by 3px */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    background: rgba(217, 162, 39, 0.08); /* Set background fill to rgba(217, 162, 39, 0.08) */
+}
+
+.destination-booking-action { /* Begin rules for .destination-booking-action */
+    margin-top: 28px !important; /* Add top outer spacing of 28px !important */
+}
+
+.destination-booking-button, /* Target selector .destination-booking-button */
+.destination-experience-button, /* Target selector .destination-experience-button */
+.destination-feed-button { /* Begin rules for .destination-feed-button */
+    display: inline-flex !important; /* Set layout display mode to inline-flex !important */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    padding: 14px 26px !important; /* Set inner spacing (padding) to 14px 26px !important */
+    border-radius: var(--radius-sm) !important; /* Round element corners by var(--radius-sm) !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 600 !important; /* Set font weight to 600 !important */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    text-decoration: none !important; /* Set text decoration style to none !important */
+    transition: all var(--transition) !important; /* Smoothly animate state changes (all var(--transition) !important) */
+}
+
+.destination-booking-button { /* Begin rules for .destination-booking-button */
+    background: var(--gold) !important; /* Set background fill to var(--gold) !important */
+    color: var(--night) !important; /* Set foreground text color to var(--night) !important */
+    border: 1px solid var(--gold); /* Draw border around element (1px solid var(--gold)) */
+}
+
+.destination-booking-button:hover { /* Begin rules for .destination-booking-button:hover */
+    background: var(--gold-light) !important; /* Set background fill to var(--gold-light) !important */
+    color: var(--night) !important; /* Set foreground text color to var(--night) !important */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+.destination-feed-button { /* Begin rules for .destination-feed-button */
+    background: transparent !important; /* Set background fill to transparent !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+    border: 1px solid rgba(244, 237, 225, 0.35); /* Draw border around element (1px solid rgba(244, 237, 225, 0.35)) */
+}
+
+.destination-feed-button:hover { /* Begin rules for .destination-feed-button:hover */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--gold) !important; /* Set foreground text color to var(--gold) !important */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+.destination-experience-button { /* Begin rules for .destination-experience-button */
+    background: var(--forest) !important; /* Set background fill to var(--forest) !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+    border: 1px solid var(--forest); /* Draw border around element (1px solid var(--forest)) */
+}
+
+.destination-experience-button:hover { /* Begin rules for .destination-experience-button:hover */
+    background: #285d43 !important; /* Set background fill to #285d43 !important */
+    color: var(--white) !important; /* Set foreground text color to var(--white) !important */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+.destination-section h2 { /* Begin rules for .destination-section h2 */
+    font-family: var(--f-display) !important; /* Apply typeface family var(--f-display) !important */
+    font-weight: 400 !important; /* Set font weight to 400 !important */
+    font-size: clamp(28px, 3.6vw, 40px) !important; /* Set text size to clamp(28px, 3.6vw, 40px) !important */
+    color: var(--ink) !important; /* Set foreground text color to var(--ink) !important */
+    padding-bottom: 12px; /* Set bottom inner padding to 12px */
+    border-bottom: 1px solid var(--hairline); /* Draw bottom border (1px solid var(--hairline)) */
+}
+
+.destination-gallery figure, /* Target selector .destination-gallery figure */
+.destination-content-card, /* Target selector .destination-content-card */
+.destination-information-card, /* Target selector .destination-information-card */
+.destination-empty { /* Begin rules for .destination-empty */
+    background: var(--surface) !important; /* Set background fill to var(--surface) !important */
+    border: 1px solid var(--hairline) !important; /* Draw border around element (1px solid var(--hairline) !important) */
+    border-radius: var(--radius-md) !important; /* Round element corners by var(--radius-md) !important */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.destination-guide-avatar { /* Begin rules for .destination-guide-avatar */
+    width: 100%; /* Set element width to 100% */
+    height: 210px; /* Set element height to 210px */
+    display: grid; /* Set layout display mode to grid */
+    place-items: center; /* Center grid items on both axes (center) */
+    background: linear-gradient(135deg, var(--night), var(--forest-deep)); /* Set background fill to linear-gradient(135deg, var(--night), var(--forest-deep)) */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 54px; /* Set text size to 54px */
+    font-weight: 400; /* Set font weight to 400 */
+    letter-spacing: 0.08em; /* Adjust horizontal character tracking to 0.08em */
+}
+
+.destination-price-table { /* Begin rules for .destination-price-table */
+    background: var(--surface) !important; /* Set background fill to var(--surface) !important */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md) !important; /* Round element corners by var(--radius-md) !important */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.destination-price-table th { /* Begin rules for .destination-price-table th */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+}
+
+.destination-price { /* Begin rules for .destination-price */
+    color: var(--forest) !important; /* Set foreground text color to var(--forest) !important */
+    font-weight: 700 !important; /* Set font weight to 700 !important */
+}
+
+/* =====================================================================
+   CALM ACCOUNT, PREFERENCES & MODERATION PANELS
+   (Tourist, Guide, and Admin dashboards keep their own dedicated styles)
+   ===================================================================== */
+
+.users-page, /* Target selector .users-page */
+.user-details-page, /* Target selector .user-details-page */
+.edit-user-page, /* Target selector .edit-user-page */
+.moderation-page, /* Target selector .moderation-page */
+.preferences-page, /* Target selector .preferences-page */
+.forgot-page, /* Target selector .forgot-page */
+.reset-page { /* Begin rules for .reset-page */
+    background: transparent !important; /* Set background fill to transparent !important */
+    padding: 8px 0 40px !important; /* Set inner spacing (padding) to 8px 0 40px !important */
+    min-height: auto !important; /* Ensure minimum element height of auto !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+}
+
+.users-container, /* Target selector .users-container */
+.user-details-container, /* Target selector .user-details-container */
+.edit-user-container, /* Target selector .edit-user-container */
+.moderation-container { /* Begin rules for .moderation-container */
+    width: 100%; /* Set element width to 100% */
+    max-width: 1180px; /* Constrain maximum element width to 1180px */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+}
+
+/* Shared Dark Obsidian Hero Panels */
+.details-header, /* Target selector .details-header */
+.edit-header { /* Begin rules for .edit-header */
+    position: relative; /* Set element positioning context to relative */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    padding: clamp(36px, 5vw, 58px) clamp(26px, 5vw, 60px) !important; /* Set inner spacing (padding) to clamp(36px, 5vw, 58px) clamp(26px, 5vw, 60px) !important */
+    border-radius: var(--radius-md) !important; /* Round element corners by var(--radius-md) !important */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+    min-height: auto !important; /* Ensure minimum element height of auto !important */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+}
+
+.details-eyebrow, /* Target selector .details-eyebrow */
+.edit-eyebrow, /* Target selector .edit-eyebrow */
+.users-eyebrow, /* Target selector .users-eyebrow */
+.moderation-eyebrow, /* Target selector .moderation-eyebrow */
+.preferences-eyebrow, /* Target selector .preferences-eyebrow */
+.forgot-eyebrow, /* Target selector .forgot-eyebrow */
+.reset-eyebrow { /* Begin rules for .reset-eyebrow */
+    color: var(--gold) !important; /* Set foreground text color to var(--gold) !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 600 !important; /* Set font weight to 600 !important */
+    letter-spacing: 0.28em !important; /* Adjust horizontal character tracking to 0.28em !important */
+    text-transform: uppercase !important; /* Transform text casing to uppercase !important */
+    margin: 0 0 14px !important; /* Set outer spacing (margin) to 0 0 14px !important */
+}
+
+.details-header h1, /* Target selector .details-header h1 */
+.edit-header h1 { /* Begin rules for .edit-header h1 */
+    color: var(--white) !important; /* Set foreground text color to var(--white) !important */
+    font-family: var(--f-display) !important; /* Apply typeface family var(--f-display) !important */
+    font-weight: 300 !important; /* Set font weight to 300 !important */
+    font-size: clamp(34px, 5vw, 56px) !important; /* Set text size to clamp(34px, 5vw, 56px) !important */
+    line-height: 1.06 !important; /* Set line spacing ratio to 1.06 !important */
+    margin: 0 0 14px !important; /* Set outer spacing (margin) to 0 0 14px !important */
+}
+
+.details-header p, /* Target selector .details-header p */
+.edit-header p { /* Begin rules for .edit-header p */
+    color: #d8cebd !important; /* Set foreground text color to #d8cebd !important */
+    font-size: 15px !important; /* Set text size to 15px !important */
+    font-weight: 300; /* Set font weight to 300 */
+    max-width: 60ch; /* Constrain maximum element width to 60ch */
+    margin: 0 !important; /* Set outer spacing (margin) to 0 !important */
+}
+
+/* Heading Rules & Icons for Account/Admin Detail Pages */
+.details-heading-line, /* Target selector .details-heading-line */
+.edit-heading-line { /* Begin rules for .edit-heading-line */
+    width: 48px; /* Set element width to 48px */
+    height: 2px; /* Set element height to 2px */
+    margin: 14px 0 28px !important; /* Set outer spacing (margin) to 14px 0 28px !important */
+    background: var(--gold) !important; /* Set background fill to var(--gold) !important */
+}
+
+.preferences-icon, /* Target selector .preferences-icon */
+.forgot-icon { /* Begin rules for .forgot-icon */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    width: 48px; /* Set element width to 48px */
+    height: 48px; /* Set element height to 48px */
+    margin-bottom: 20px; /* Add bottom outer spacing of 20px */
+    border-radius: var(--radius-sm) !important; /* Round element corners by var(--radius-sm) !important */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    color: var(--gold) !important; /* Set foreground text color to var(--gold) !important */
+}
+
+/* Account & Detail Cards */
+.details-status-panel, /* Target selector .details-status-panel */
+.details-section, /* Target selector .details-section */
+.edit-form-panel, /* Target selector .edit-form-panel */
+.preferences-card, /* Target selector .preferences-card */
+.forgot-card, /* Target selector .forgot-card */
+.reset-card { /* Begin rules for .reset-card */
+    background: var(--surface) !important; /* Set background fill to var(--surface) !important */
+    border: 1px solid var(--hairline) !important; /* Draw border around element (1px solid var(--hairline) !important) */
+    border-radius: var(--radius-md) !important; /* Round element corners by var(--radius-md) !important */
+    box-shadow: var(--shadow-calm) !important; /* Apply elevation shadow (var(--shadow-calm) !important) */
+}
+
+.preferences-heading, /* Target selector .preferences-heading */
+.forgot-heading, /* Target selector .forgot-heading */
+.reset-card h1, /* Target selector .reset-card h1 */
+.users-heading h1, /* Target selector .users-heading h1 */
+.moderation-heading h1 { /* Begin rules for .moderation-heading h1 */
+    font-family: var(--f-display) !important; /* Apply typeface family var(--f-display) !important */
+    font-weight: 400 !important; /* Set font weight to 400 !important */
+    color: var(--ink) !important; /* Set foreground text color to var(--ink) !important */
+}
+
+/* Unified Dark Primary Action Buttons across Account/Admin Subpages */
+.preferences-save, /* Target selector .preferences-save */
+.forgot-submit, /* Target selector .forgot-submit */
+.reset-submit, /* Target selector .reset-submit */
+.users-button, /* Target selector .users-button */
+.details-button, /* Target selector .details-button */
+.edit-button { /* Begin rules for .edit-button */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    gap: 8px; /* Set spacing gap between items to 8px */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    border: 1px solid var(--night) !important; /* Draw border around element (1px solid var(--night) !important) */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+    border-radius: var(--radius-sm) !important; /* Round element corners by var(--radius-sm) !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 600 !important; /* Set font weight to 600 !important */
+    letter-spacing: 0.18em !important; /* Adjust horizontal character tracking to 0.18em !important */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    padding: 12px 22px !important; /* Set inner spacing (padding) to 12px 22px !important */
+    transition: all var(--transition) !important; /* Smoothly animate state changes (all var(--transition) !important) */
+}
+
+.preferences-save:hover, /* Also target selector .preferences-save:hover */
+.forgot-submit:hover, /* Also target selector .forgot-submit:hover */
+.reset-submit:hover, /* Also target selector .reset-submit:hover */
+.users-button:hover, /* Also target selector .users-button:hover */
+.details-button:hover, /* Also target selector .details-button:hover */
+.edit-button:hover { /* Begin rules for .edit-button:hover */
+    background: var(--gold) !important; /* Set background fill to var(--gold) !important */
+    border-color: var(--gold) !important; /* Set border color to var(--gold) !important */
+    color: var(--night) !important; /* Set foreground text color to var(--night) !important */
+}
+
+.users-clear-button, /* Target selector .users-clear-button */
+.details-button.secondary, /* Target selector .details-button.secondary */
+.edit-button.secondary, /* Target selector .edit-button.secondary */
+.preferences-back { /* Begin rules for .preferences-back */
+    background: transparent !important; /* Set background fill to transparent !important */
+    border: 1px solid var(--hairline-strong) !important; /* Draw border around element (1px solid var(--hairline-strong) !important) */
+    color: var(--ink) !important; /* Set foreground text color to var(--ink) !important */
+}
+
+.users-clear-button:hover, /* Also target selector .users-clear-button:hover */
+.details-button.secondary:hover, /* Also target selector .details-button.secondary:hover */
+.edit-button.secondary:hover, /* Also target selector .edit-button.secondary:hover */
+.preferences-back:hover { /* Begin rules for .preferences-back:hover */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    border-color: var(--night) !important; /* Set border color to var(--night) !important */
+    color: var(--paper) !important; /* Set foreground text color to var(--paper) !important */
+}
+
+/* Admin Users & Moderation Refinements */
+.users-stat-card, /* Target selector .users-stat-card */
+.users-filter-panel, /* Target selector .users-filter-panel */
+.users-table-panel, /* Target selector .users-table-panel */
+.moderation-count-card, /* Target selector .moderation-count-card */
+.moderation-video-card, /* Target selector .moderation-video-card */
+.moderation-empty { /* Begin rules for .moderation-empty */
+    background: var(--surface) !important; /* Set background fill to var(--surface) !important */
+    border: 1px solid var(--hairline) !important; /* Draw border around element (1px solid var(--hairline) !important) */
+    border-radius: var(--radius-md) !important; /* Round element corners by var(--radius-md) !important */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.users-stat-value, /* Target selector .users-stat-value */
+.moderation-count-card strong { /* Begin rules for .moderation-count-card strong */
+    font-family: var(--f-display) !important; /* Apply typeface family var(--f-display) !important */
+    font-weight: 400 !important; /* Set font weight to 400 !important */
+    color: var(--ink) !important; /* Set foreground text color to var(--ink) !important */
+}
+
+.moderation-filter { /* Begin rules for .moderation-filter */
+    border-color: var(--hairline-strong) !important; /* Set border color to var(--hairline-strong) !important */
+    background: var(--surface) !important; /* Set background fill to var(--surface) !important */
+    color: var(--ink) !important; /* Set foreground text color to var(--ink) !important */
+    font-family: var(--f-body) !important; /* Apply typeface family var(--f-body) !important */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+.moderation-filter:hover, /* Also target selector .moderation-filter:hover */
+.moderation-filter.active { /* Begin rules for .moderation-filter.active */
+    background: var(--night) !important; /* Set background fill to var(--night) !important */
+    border-color: var(--night) !important; /* Set border color to var(--night) !important */
+    color: var(--gold) !important; /* Set foreground text color to var(--gold) !important */
+}
+
+.moderation-action-button.approve { /* Begin rules for .moderation-action-button.approve */
+    background: var(--forest) !important; /* Set background fill to var(--forest) !important */
+    letter-spacing: 0.14em; /* Adjust horizontal character tracking to 0.14em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    font-size: 11px !important; /* Set text size to 11px !important */
+}
+
+.moderation-action-button.remove { /* Begin rules for .moderation-action-button.remove */
+    background: var(--clay) !important; /* Set background fill to var(--clay) !important */
+    letter-spacing: 0.14em; /* Adjust horizontal character tracking to 0.14em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    font-size: 11px !important; /* Set text size to 11px !important */
+}
+
+/* =====================================================================
+   RESPONSIVE ADJUSTMENTS
+   ===================================================================== */
+
+/* Wrap the Explore Sites filter bar actions onto a full row on tablet widths. */
+@media (max-width: 960px) { /* Apply responsive/media rules for (max-width: 960px) */
+    .calm-filter-bar { /* Begin rules for .calm-filter-bar */
+        grid-template-columns: 1fr 1fr; /* Define CSS grid column tracks (1fr 1fr) */
+    }
+
+    .calm-filter-actions { /* Begin rules for .calm-filter-actions */
+        grid-column: 1 / -1; /* Span grid item across columns (1 / -1) */
+    }
+}
+
+/* Tighten page gutters and stack filter dropdowns vertically on mobile screens. */
+@media (max-width: 640px) { /* Apply responsive/media rules for (max-width: 640px) */
+    main.container { /* Begin rules for main.container */
+        width: 94%; /* Set element width to 94% */
+        padding: 28px 0 56px; /* Set inner spacing (padding) to 28px 0 56px */
+    }
+
+    .calm-filter-bar { /* Begin rules for .calm-filter-bar */
+        grid-template-columns: 1fr; /* Define CSS grid column tracks (1fr) */
+    }
+}

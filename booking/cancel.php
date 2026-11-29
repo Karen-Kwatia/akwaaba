@@ -15,9 +15,11 @@
 
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
+// Load live tour slot capacity sync helper.
+require_once __DIR__ . '/slot_helpers.php'; // Import syncSlotBookedCount() helper
 
-// Only logged-in users can cancel bookings.
-requireLogin('../auth/login.php');
+// Only logged-in tourists can cancel their bookings.
+requireRole(['tourist'], '../auth/login.php');
 
 // -----------------------------------------------------
 // HELPER: go back to My bookings with a message
@@ -102,14 +104,8 @@ try {
     );
     $cancelBooking->execute([$booking['id']]);
 
-    // Give the spaces back to the slot.
-    // GREATEST(..., 0) makes sure the count never goes below zero.
-    $freeSpaces = $pdo->prepare(
-        "UPDATE tour_slots
-         SET booked_count = GREATEST(booked_count - ?, 0)
-         WHERE id = ?"
-    );
-    $freeSpaces->execute([$booking['num_people'], $booking['slot_id']]);
+    // Recalculate and update tour_slots.booked_count directly from remaining active bookings.
+    syncSlotBookedCount($pdo, (int) $booking['slot_id']); // Release cancelled seats and keep DB counter exact
 
     // If the booking was paid online, mark that payment as refunded.
     // (In this demo no real money moves; a real site would ask

@@ -18,9 +18,11 @@
 
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
+// Load live tour slot capacity sync helper.
+require_once __DIR__ . '/slot_helpers.php'; // Import syncSlotBookedCount() helper
 
-// Only logged-in users may continue; others go to the login page.
-requireLogin('../auth/login.php');
+// Only logged-in tourists may book tours.
+requireRole(['tourist'], '../auth/login.php');
 
 // -----------------------------------------------------
 // HELPER: send the tourist back with an error message
@@ -113,8 +115,9 @@ try {
         backWithError($slotId, 'This tour is no longer available.');
     }
 
-    // Work out how many spaces are still free right now.
-    $spacesLeft = (int) $slot['capacity'] - (int) $slot['booked_count'];
+    // Compute exact remaining seats directly from live non-cancelled bookings (under slot row lock).
+    $liveBookedBefore = syncSlotBookedCount($pdo, $slotId); // Re-sync and read exact current booked seats
+    $spacesLeft = max(0, (int) $slot['capacity'] - $liveBookedBefore); // Compute exact available seats left
 
     // Get the real prices for this site from the database.
     $priceQuery = $pdo->prepare(
@@ -182,11 +185,8 @@ try {
     // Get the id the database gave the new booking.
     $bookingId = $pdo->lastInsertId();
 
-    // Reserve the spaces: add these people to the slot's booked count.
-    $updateSlot = $pdo->prepare(
-        "UPDATE tour_slots SET booked_count = booked_count + ? WHERE id = ?"
-    );
-    $updateSlot->execute([$numPeople, $slotId]);
+    // Recompute and save tour_slots.booked_count directly from live bookings rows.
+    syncSlotBookedCount($pdo, $slotId); // Update tour_slots.booked_count immediately after inserting the booking
 
     // Everything worked: save all the changes for real.
     $pdo->commit();

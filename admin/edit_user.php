@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360
@@ -676,7 +675,7 @@ require_once __DIR__ . '/../includes/header.php';
      EDIT USER CONTENT
      ===================================================== -->
 
-<main class="edit-user-page">
+<div class="edit-user-page">
 
     <div class="edit-user-container">
 
@@ -900,7 +899,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     </div>
 
-</main>
+</div>
 
 <?php
 // Include the shared website footer.

@@ -1,4 +1,3 @@
-
 <?php
 // Load the database configuration and establish the PDO connection.
 require_once __DIR__ . '/../config/config.php';

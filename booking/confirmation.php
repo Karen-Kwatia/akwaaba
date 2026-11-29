@@ -17,8 +17,8 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
-// Only logged-in users can see a booking; others go to login.
-requireLogin('../auth/login.php');
+// Only logged-in tourists can view their booking ticket.
+requireRole(['tourist'], '../auth/login.php');
 
 // -----------------------------------------------------
 // 1. READ WHICH BOOKING TO SHOW
@@ -111,89 +111,68 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php if (!$booking): ?>
 
-    <!-- =================================================
-         BOOKING NOT FOUND (wrong id, or not this user's)
-         ================================================= -->
     <section class="content-card">
-        <h1>Booking not found</h1>
-        <p class="booking-message">We couldn't find that booking on your account.</p>
-        <a href="book.php" class="btn btn-primary">Book a tour</a>
+        <h1><?php echo ak360_t('booking_not_found'); ?></h1>
+        <p class="booking-message"><?php echo ak360_t('booking_not_found_desc'); ?></p>
+        <a href="book.php" class="btn btn-primary"><?php echo ak360_t('book_a_tour'); ?></a>
     </section>
 
 <?php else: ?>
 
-    <!-- =================================================
-         THE TICKET
-         ================================================= -->
     <section class="content-card ticket">
 
-        <!-- Success message at the top. -->
-        <p class="ticket-success">Your booking has been received!</p>
+        <p class="ticket-success"><?php echo ak360_t('booking_received'); ?></p>
 
-        <!-- The booking reference, big and clear. -->
         <h1><?php echo htmlspecialchars($reference); ?></h1>
 
-        <!-- Status badge. The class (e.g. status-pending) sets its colour in booking.css. -->
         <p>
             <span class="status-badge status-<?php echo htmlspecialchars($booking['status']); ?>">
-                <?php echo htmlspecialchars($statusLabel); ?>
+                <?php echo ak360_t('status_' . $booking['status']); ?>
             </span>
         </p>
 
         <div class="ticket-body">
 
-            <!-- Left side: the tour details. -->
             <ul class="tour-summary">
-                <li><span>Site</span><strong><?php echo htmlspecialchars($booking['site_name']); ?></strong></li>
-                <li><span>Region</span><strong><?php echo htmlspecialchars($booking['site_region']); ?></strong></li>
-                <li><span>Date</span><strong><?php echo date('l j F Y', strtotime($booking['tour_date'])); ?></strong></li>
-                <li><span>Time</span><strong><?php echo date('g:i A', strtotime($booking['start_time'])); ?></strong></li>
-                <li><span>Language</span><strong><?php echo htmlspecialchars($booking['language_name']); ?></strong></li>
-                <li><span>Guide</span><strong><?php echo htmlspecialchars($booking['guide_name']); ?></strong></li>
-                <li><span>People</span><strong><?php echo (int) $booking['num_people']; ?></strong></li>
-                <li><span>Total</span><strong>GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?></strong></li>
+                <li><span><?php echo ak360_t('label_site'); ?></span><strong><?php echo htmlspecialchars($booking['site_name']); ?></strong></li>
+                <li><span><?php echo ak360_t('label_region'); ?></span><strong><?php echo htmlspecialchars($booking['site_region']); ?></strong></li>
+                <li><span><?php echo ak360_t('label_date'); ?></span><strong><?php echo date('l j F Y', strtotime($booking['tour_date'])); ?></strong></li>
+                <li><span><?php echo ak360_t('label_time'); ?></span><strong><?php echo date('g:i A', strtotime($booking['start_time'])); ?></strong></li>
+                <li><span><?php echo ak360_t('label_language'); ?></span><strong><?php echo htmlspecialchars($booking['language_name']); ?></strong></li>
+                <li><span><?php echo ak360_t('label_guide'); ?></span><strong><?php echo htmlspecialchars($booking['guide_name']); ?></strong></li>
+                <li><span><?php echo ak360_t('label_people'); ?></span><strong><?php echo (int) $booking['num_people']; ?></strong></li>
+                <li><span><?php echo ak360_t('label_total'); ?></span><strong>GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?></strong></li>
             </ul>
 
-            <!-- Right side: the QR code. -->
             <div class="ticket-qr">
-
-                <!-- qrcode.js draws the QR code inside this empty box.
-                     data-token holds the booking's secret code, which
-                     is what the QR code contains. Daniel's guide page
-                     will scan it to check the group in. -->
                 <div id="qr-code" data-token="<?php echo htmlspecialchars($booking['qr_token']); ?>"></div>
-
-                <p class="small-print">Show this QR code to your guide at the site.</p>
+                <p class="small-print"><?php echo ak360_t('show_qr_note'); ?></p>
             </div>
         </div>
 
-        <!-- What to do next, depending on the status. -->
         <?php if ($booking['status'] === 'pending'): ?>
 
-            <!-- Not paid yet: ask them to pay, with a Pay now button. -->
-            <p class="booking-message">Please pay to confirm your place.</p>
-            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary">Pay now</a>
+            <p class="booking-message"><?php echo ak360_t('please_pay_note'); ?></p>
+            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary"><?php echo ak360_t('pay_now'); ?></a>
 
         <?php elseif ($payment): ?>
 
-            <!-- Paid (or reserved to pay at site): show the payment details. -->
+            <!-- Translated payment method, status, and transaction reference summary. -->
             <ul class="tour-summary payment-summary">
-                <li><span>Payment</span><strong><?php echo htmlspecialchars($methodLabels[$payment['method']] ?? $payment['method']); ?></strong></li>
-                <li><span>Payment status</span><strong><?php echo htmlspecialchars($paymentStatusLabels[$payment['status']] ?? $payment['status']); ?></strong></li>
-                <li><span>Transaction ref</span><strong><?php echo htmlspecialchars($payment['provider_ref']); ?></strong></li>
+                <!-- Payment method row. -->
+                <li><span><?php echo ak360_t('payment_label'); // Translated Payment label ?></span><strong><?php echo ak360_t('pay_' . $payment['method']); // Translate payment method ?></strong></li>
+                <!-- Payment status row. -->
+                <li><span><?php echo ak360_t('payment_status_label'); // Translated Payment status label ?></span><strong><?php echo ak360_t_value('pay_status', $payment['status']); // Translate payment status ?></strong></li>
+                <!-- Transaction reference row. -->
+                <li><span><?php echo ak360_t('transaction_ref_label'); // Translated Transaction ref label ?></span><strong><?php echo htmlspecialchars($payment['provider_ref']); ?></strong></li>
             </ul>
 
         <?php endif; ?>
 
-        <!-- Buttons: print the ticket, book another tour, or see all bookings.
-             window.print() opens the browser's print window, which can
-             also save the ticket as a PDF. -->
         <div class="ticket-actions">
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print ticket</button>
-            <a href="book.php" class="btn btn-secondary">Book another tour</a>
-
-            <!-- Link to the list of all this tourist's bookings. -->
-            <a href="my_bookings.php" class="btn btn-secondary">My bookings</a>
+            <button type="button" class="btn btn-primary" onclick="window.print()"><?php echo ak360_t('print_ticket'); ?></button>
+            <a href="book.php" class="btn btn-secondary"><?php echo ak360_t('book_another_tour'); ?></a>
+            <a href="my_bookings.php" class="btn btn-outline"><?php echo ak360_t('my_bookings'); ?></a>
         </div>
 
     </section>
@@ -206,13 +185,22 @@ require_once __DIR__ . '/../includes/header.php';
         // Find the empty box where the QR code goes.
         const qrBox = document.getElementById('qr-code');
 
-        // Draw a QR code containing the booking's secret token.
-        new QRCode(qrBox, {
-            text: qrBox.dataset.token, // what the QR code contains
-            width: 180,                // size in pixels
-            height: 180,
-            correctLevel: QRCode.CorrectLevel.M // still scans if slightly damaged
-        });
+        // Check that both the QR target box and the QRCode library loaded successfully.
+        if (qrBox && typeof QRCode !== 'undefined') { // Verify QR container and CDN library exist
+            // Draw a QR code containing the booking's secret token.
+            new QRCode(qrBox, { // Instantiate the QR code canvas/image inside qrBox
+                text: qrBox.dataset.token, // Encode the unique booking QR token
+                width: 180, // Render QR graphic at 180px wide
+                height: 180, // Render QR graphic at 180px tall
+                correctLevel: QRCode.CorrectLevel.M // Use medium error correction for reliable scanning
+            });
+        } else if (qrBox) { // Handle offline environments where cdnjs could not load
+            // Graceful fallback if the QR library cannot load offline.
+            qrBox.textContent = qrBox.dataset.token || ''; // Display the raw booking token text instead
+            qrBox.style.fontFamily = 'monospace'; // Render token in fixed-width monospace font
+            qrBox.style.fontSize = '12px'; // Keep long token legible inside the card
+            qrBox.style.wordBreak = 'break-all'; // Wrap long tokens cleanly on narrow screens
+        }
     </script>
 
 <?php endif; ?>

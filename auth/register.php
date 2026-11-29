@@ -1,4 +1,3 @@
-
 <?php
 
 // Start the session before accessing session variables.
@@ -253,50 +252,43 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
         | Akwaaba 360
     </title>
 
-    <!-- Load the shared stylesheet. -->
+    <!-- Load the shared stylesheet and Calm Premium design system. -->
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/calm.css">
 
-    <!-- Load the fonts used on the authentication pages. -->
+    <!-- Load the editorial fonts used on the authentication pages. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
 
-        /* Use consistent sizing throughout the registration page. */
         * {
             box-sizing: border-box;
         }
 
-        /* Establish the page background and typography. */
         body {
             margin: 0;
             min-height: 100vh;
-            background: #F7F6F0;
-            color: #252525;
-            font-family: 'DM Sans', sans-serif;
+            background: var(--paper, #f4ede1);
+            color: var(--ink, #1b1813);
+            font-family: var(--f-body, 'Jost', sans-serif);
         }
 
-        /* Create the split-screen registration layout. */
         .register-layout {
             display: grid;
             grid-template-columns: minmax(0, 1.08fr) minmax(450px, 0.92fr);
             min-height: 100vh;
         }
 
-        /* ==========================================
-           LEFT PHOTOGRAPHIC PANEL
-        ========================================== */
-
         .register-visual {
             position: relative;
             min-height: 750px;
             overflow: hidden;
-            background: #0B261D;
+            background: var(--night, #12100c);
             color: #FFFFFF;
         }
 
-        /* Make each destination photograph fill the panel. */
         .register-slide {
             position: absolute;
             inset: 0;
@@ -307,25 +299,22 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
             transition: opacity 1.8s ease, transform 8s ease;
         }
 
-        /* Reveal the active photograph. */
         .register-slide.is-active {
             opacity: 1;
             transform: scale(1);
         }
 
-        /* Add layered overlays to keep text readable. */
         .register-visual::after {
             content: "";
             position: absolute;
             inset: 0;
             z-index: 1;
             background:
-                linear-gradient(180deg, rgba(8, 24, 17, .55), transparent 35%),
-                linear-gradient(90deg, rgba(8, 24, 17, .48), rgba(8, 24, 17, .08)),
-                linear-gradient(0deg, rgba(8, 24, 17, .78), transparent 65%);
+                linear-gradient(180deg, rgba(18, 16, 12, .58), transparent 36%),
+                linear-gradient(90deg, rgba(18, 16, 12, .56), rgba(18, 16, 12, .12)),
+                linear-gradient(0deg, rgba(18, 16, 12, .84), transparent 65%);
         }
 
-        /* Position the brand at the top of the photograph. */
         .register-visual-brand {
             position: absolute;
             z-index: 2;
@@ -334,40 +323,40 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
             display: flex;
             align-items: center;
             gap: 13px;
-            color: #FFFFFF;
+            color: var(--paper, #f4ede1);
             text-decoration: none;
         }
 
-        /* Create the circular brand symbol. */
         .brand-symbol {
             width: 42px;
             height: 42px;
             display: grid;
             place-items: center;
-            border: 1px solid rgba(255,255,255,.7);
+            border: 1px solid rgba(217, 162, 39, .65);
             border-radius: 50%;
-            color: #D9A441;
-            font-family: 'Playfair Display', serif;
-            font-size: 22px;
+            color: var(--gold, #d9a227);
+            font-family: var(--f-display, 'Cormorant Garamond', serif);
+            font-size: 24px;
         }
 
         .register-visual-brand strong {
             display: block;
-            font-family: 'Playfair Display', serif;
-            font-size: 22px;
-            font-weight: 600;
+            font-family: var(--f-body, 'Jost', sans-serif);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: .32em;
+            text-transform: uppercase;
         }
 
         .register-visual-brand small {
             display: block;
-            margin-top: 2px;
-            color: #E5E2D8;
+            margin-top: 3px;
+            color: #d8cebd;
             font-size: 10px;
-            letter-spacing: .19em;
+            letter-spacing: .22em;
             text-transform: uppercase;
         }
 
-        /* Position the welcome message near the bottom. */
         .register-visual-content {
             position: absolute;
             z-index: 2;
@@ -379,7 +368,7 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
 
         .visual-eyebrow {
             margin: 0 0 20px;
-            color: #E8D5A9;
+            color: var(--gold, #d9a227);
             font-size: 11px;
             font-weight: 600;
             letter-spacing: .3em;
@@ -390,38 +379,39 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
             max-width: 620px;
             margin: 0;
             color: #FFFFFF;
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(42px, 5.2vw, 76px);
-            font-weight: 500;
-            line-height: 1.08;
-            letter-spacing: -.025em;
+            font-family: var(--f-display, 'Cormorant Garamond', serif);
+            font-size: clamp(46px, 5.4vw, 82px);
+            font-weight: 300;
+            line-height: 1.0;
+            letter-spacing: -.02em;
         }
 
         .register-visual-content h1 span {
-            color: #D9A441;
+            color: var(--gold, #d9a227);
             font-style: italic;
         }
 
         .visual-description {
             max-width: 430px;
             margin: 22px 0 0;
-            color: #E8E5DC;
-            font-size: 14px;
+            color: #e4d9c7;
+            font-size: 15px;
+            font-weight: 300;
             line-height: 1.8;
         }
 
         .visual-divider {
-            width: 48px;
-            height: 2px;
+            width: 54px;
+            height: 1px;
             margin: 28px 0 16px;
-            background: #D9A441;
+            background: var(--gold, #d9a227);
         }
 
         .visual-caption {
             margin: 0;
-            color: #F0E7D5;
+            color: #f0e7d5;
             font-size: 11px;
-            letter-spacing: .19em;
+            letter-spacing: .2em;
             text-transform: uppercase;
         }
 
@@ -430,62 +420,56 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
             z-index: 2;
             right: clamp(25px, 5vw, 75px);
             bottom: 38px;
-            color: rgba(255,255,255,.75);
+            color: rgba(244, 237, 225, .72);
             font-size: 10px;
-            letter-spacing: .18em;
+            letter-spacing: .2em;
             text-transform: uppercase;
         }
-
-        /* ==========================================
-           RIGHT REGISTRATION PANEL
-        ========================================== */
 
         .register-panel {
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 42px clamp(28px, 5vw, 80px);
-            background: #F7F6F0;
+            background: var(--paper, #f4ede1);
         }
 
-        /* Keep the form at a comfortable reading width. */
         .register-content {
             width: 100%;
             max-width: 460px;
             padding: 10px 0;
         }
 
-        /* Show this brand link only on smaller screens. */
         .mobile-brand {
             display: none;
         }
 
         .register-heading {
-            margin-bottom: 25px;
+            margin-bottom: 24px;
         }
 
         .register-heading .eyebrow {
             display: block;
             margin-bottom: 11px;
-            color: #2E8B70;
+            color: var(--forest, #1f4a35);
             font-size: 11px;
-            font-weight: 700;
-            letter-spacing: .22em;
+            font-weight: 600;
+            letter-spacing: .28em;
             text-transform: uppercase;
         }
 
         .register-heading h2 {
             margin: 0;
-            color: #12372A;
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(32px, 3vw, 42px);
-            font-weight: 600;
-            line-height: 1.2;
+            color: var(--ink, #1b1813);
+            font-family: var(--f-display, 'Cormorant Garamond', serif);
+            font-size: clamp(34px, 3.2vw, 44px);
+            font-weight: 400;
+            line-height: 1.1;
         }
 
         .register-description {
             margin: 12px 0 0;
-            color: #626B64;
+            color: var(--ink-soft, #5b5348);
             font-size: 14px;
             line-height: 1.7;
         }
@@ -635,28 +619,31 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
             display: none;
         }
 
-        /* Style the main registration button. */
+        /* Style the primary registration submit button (obsidian to gold on hover). */
         .register-submit {
             width: 100%;
             min-height: 50px;
             margin-top: 5px;
             padding: 13px 18px;
-            border: 1px solid #12372A;
-            border-radius: 8px;
-            background: #12372A;
-            color: #FFFFFF;
+            border: 1px solid var(--night, #12100c);
+            border-radius: 4px;
+            background: var(--night, #12100c);
+            color: var(--paper, #f4ede1);
             font-family: inherit;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: .04em;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .2em;
+            text-transform: uppercase;
             cursor: pointer;
-            transition: background .2s, transform .2s, box-shadow .2s;
+            transition: background .25s, color .25s, border-color .25s, transform .2s, box-shadow .2s;
         }
 
         .register-submit:hover {
-            background: #0B261D;
-            box-shadow: 0 7px 18px rgba(18, 55, 42, .16);
-            transform: translateY(-1px);
+            background: var(--gold, #d9a227);
+            border-color: var(--gold, #d9a227);
+            color: var(--night, #12100c);
+            box-shadow: 0 10px 22px rgba(217, 162, 39, .24);
+            transform: translateY(-2px);
         }
 
         .register-submit:active {
@@ -855,23 +842,26 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
 
                 <span>
                     <strong>Akwaaba 360</strong>
-                    <small>Discover Ghana</small>
+                    <!-- Translated brand sub-label. -->
+                    <small><?php echo ak360_t('discover_ghana'); // Output translated Discover Ghana tagline ?></small>
                 </span>
             </a>
 
             <!-- Display the welcome message. -->
             <div class="register-visual-content">
 
-                <p class="visual-eyebrow">A new adventure starts here</p>
+                <!-- Translated registration hero eyebrow. -->
+                <p class="visual-eyebrow"><?php echo ak360_t('register_hero_eyebrow'); // Output translated eyebrow ?></p>
 
                 <h1>
-                    Discover more.
-                    <span>Experience Ghana.</span>
+                    <!-- Translated two-part display headline. -->
+                    <?php echo ak360_t('register_hero_title_1'); // Output first headline sentence ?>
+                    <span><?php echo ak360_t('register_hero_title_2'); // Output highlighted second headline sentence ?></span>
                 </h1>
 
+                <!-- Translated registration hero paragraph. -->
                 <p class="visual-description">
-                    Create your account and explore Ghana's remarkable
-                    destinations, rich heritage and unforgettable experiences.
+                    <?php echo ak360_t('register_hero_desc'); // Output translated registration visual description ?>
                 </p>
 
                 <div class="visual-divider"></div>
@@ -882,7 +872,8 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
 
             </div>
 
-            <p class="visual-location">Experience Ghana · Akwaaba 360</p>
+            <!-- Translated footer credit on visual panel. -->
+            <p class="visual-location"><?php echo ak360_t('register_hero_title_2'); ?> · Akwaaba 360</p>
 
         </section>
 
@@ -899,7 +890,8 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
                 <!-- Registration heading and introduction. -->
                 <div class="register-heading">
 
-                    <span class="eyebrow">Join the journey</span>
+                    <!-- Translated form panel eyebrow. -->
+                    <span class="eyebrow"><?php echo ak360_t('register_join_eyebrow'); // Output translated join eyebrow ?></span>
 
                     <h2>
                         <?php echo htmlspecialchars(ak360_translate('register_title')); ?>
@@ -1182,7 +1174,7 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
                 <!-- Link existing users to the login page. -->
                 <div class="register-links">
 
-                    <?php echo htmlspecialchars(ak360_translate('no_account')); ?>
+                    <?php echo htmlspecialchars(ak360_translate('already_have_account')); ?>
 
                     <a href="login.php">
                         <?php echo htmlspecialchars(ak360_translate('login')); ?>

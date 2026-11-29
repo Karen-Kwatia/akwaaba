@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360
@@ -37,7 +36,9 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_token'])) {
                 users.name,
                 users.email,
                 users.role,
-                users.status
+                users.status,
+                users.preferred_language,
+                users.preferred_currency
              FROM remember_tokens
              INNER JOIN users ON remember_tokens.user_id = users.id
              WHERE remember_tokens.token_hash = ?
@@ -62,6 +63,13 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_token'])) {
             $_SESSION['user_name'] = $user['name'];
             $_SESSION['user_email'] = $user['email'];
             $_SESSION['user_role'] = $user['role'];
+            // Restore the user's preferred language and currency into the session when available.
+            if (!empty($user['preferred_language'])) { // Check whether the user has a saved preferred language
+                $_SESSION['preferred_language'] = $user['preferred_language']; // Sync saved language into the active session
+            }
+            if (!empty($user['preferred_currency'])) { // Check whether the user has a saved preferred currency
+                $_SESSION['preferred_currency'] = $user['preferred_currency']; // Sync saved currency into the active session
+            }
 
         } else {
 

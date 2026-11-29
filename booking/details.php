@@ -18,6 +18,18 @@
 // Load the shared login system: starts the session and
 // gives us $pdo (database) and requireLogin()/requireRole().
 require_once __DIR__ . '/../includes/auth.php';
+// Disable browser caching so remaining spaces are always fresh from MySQL.
+require_once __DIR__ . '/slot_helpers.php'; // Import sendNoCacheHeaders() helper
+sendNoCacheHeaders(); // Send no-store headers before rendering live availability
+
+// Tour booking is for tourists (and browsing guests), not admins or guides.
+if (isset($_SESSION['user_role']) && $_SESSION['user_role'] !== 'tourist') { // Check if the signed-in user is not a tourist
+    $roleHome = $_SESSION['user_role'] === 'admin' // Choose the appropriate role dashboard URL
+        ? '/akwaaba/admin/dashboard.php' // Admin dashboard redirect target
+        : '/akwaaba/guide/dashboard.php'; // Guide dashboard redirect target
+    header('Location: ' . $roleHome); // Redirect admins and guides away from ticket selection
+    exit; // Halt script execution immediately after redirect
+}
 
 // -----------------------------------------------------
 // 1. READ THE CHOSEN SLOT FROM THE ADDRESS
@@ -32,16 +44,21 @@ $slot = null;
 
 if ($slotId > 0) {
 
-    // Get everything we need to describe the tour in one query:
-    // the slot, its site, its language and its guide's name.
-    $slotQuery = $pdo->prepare(
+    // Get everything we need to describe the tour in one query,
+    // computing spaces_left live directly from active rows in bookings.
+    $slotQuery = $pdo->prepare( // Prepare live slot summary query
         "SELECT tour_slots.id,
                 tour_slots.site_id,
                 tour_slots.tour_date,
                 tour_slots.start_time,
                 tour_slots.capacity,
-                -- spaces left = maximum people minus people already booked
-                (tour_slots.capacity - tour_slots.booked_count) AS spaces_left,
+                -- spaces left = capacity minus live non-cancelled seats in bookings
+                GREATEST(0, tour_slots.capacity - COALESCE((
+                    SELECT SUM(b.num_people)
+                    FROM bookings b
+                    WHERE b.slot_id = tour_slots.id
+                      AND b.status IN ('pending', 'confirmed', 'completed')
+                ), 0)) AS spaces_left,
                 sites.name      AS site_name,
                 languages.name  AS language_name,
                 users.name      AS guide_name
@@ -130,42 +147,29 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php if (!$slot): ?>
 
-    <!-- =================================================
-         SLOT NOT FOUND (wrong id, or the tour has passed)
-         ================================================= -->
     <section class="content-card">
-        <h1>Tour not available</h1>
-        <p class="booking-message">Sorry, we couldn't find that tour, or it has already taken place.</p>
+        <h1><?php echo ak360_t('tour_not_available'); ?></h1>
+        <p class="booking-message"><?php echo ak360_t('tour_not_available_desc'); ?></p>
 
-        <!-- Send them back to choose a site and time again. -->
-        <a href="book.php" class="btn btn-primary">Choose a tour</a>
+        <a href="book.php" class="btn btn-primary"><?php echo ak360_t('choose_a_tour'); ?></a>
     </section>
 
 <?php else: ?>
 
-    <!-- =================================================
-         SUMMARY OF THE CHOSEN TOUR
-         ================================================= -->
     <section class="content-card">
 
-        <h1>Your tour</h1>
+        <h1><?php echo ak360_t('your_tour'); ?></h1>
 
-        <!-- A simple list of the tour details. -->
         <ul class="tour-summary">
-            <li><span>Site</span><strong><?php echo htmlspecialchars($slot['site_name']); ?></strong></li>
-
-            <!-- date('l j F Y') shows e.g. "Sunday 6 December 2026". -->
-            <li><span>Date</span><strong><?php echo date('l j F Y', strtotime($slot['tour_date'])); ?></strong></li>
-
-            <!-- date('g:i A') shows e.g. "9:00 AM". -->
-            <li><span>Time</span><strong><?php echo date('g:i A', strtotime($slot['start_time'])); ?></strong></li>
-            <li><span>Language</span><strong><?php echo htmlspecialchars($slot['language_name']); ?></strong></li>
-            <li><span>Guide</span><strong><?php echo htmlspecialchars($slot['guide_name']); ?></strong></li>
-            <li><span>Spaces left</span><strong><?php echo (int) $slot['spaces_left']; ?> of <?php echo (int) $slot['capacity']; ?></strong></li>
+            <li><span><?php echo ak360_t('label_site'); ?></span><strong><?php echo htmlspecialchars($slot['site_name']); ?></strong></li>
+            <li><span><?php echo ak360_t('label_date'); ?></span><strong><?php echo date('l j F Y', strtotime($slot['tour_date'])); ?></strong></li>
+            <li><span><?php echo ak360_t('label_time'); ?></span><strong><?php echo date('g:i A', strtotime($slot['start_time'])); ?></strong></li>
+            <li><span><?php echo ak360_t('label_language'); ?></span><strong><?php echo htmlspecialchars($slot['language_name']); ?></strong></li>
+            <li><span><?php echo ak360_t('label_guide'); ?></span><strong><?php echo htmlspecialchars($slot['guide_name']); ?></strong></li>
+            <li><span><?php echo ak360_t('label_spaces_left'); ?></span><strong><?php echo (int) $slot['spaces_left']; ?> / <?php echo (int) $slot['capacity']; ?></strong></li>
         </ul>
 
-        <!-- Let them go back and pick a different time. -->
-        <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>">&larr; Choose a different time</a>
+        <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>">&larr; <?php echo ak360_t('choose_different_time'); ?></a>
 
     </section>
 
@@ -173,67 +177,53 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if ((int) $slot['spaces_left'] <= 0): ?>
 
-            <!-- The slot filled up after they chose it. -->
-            <h2>This tour is full</h2>
-            <p class="booking-message">Sorry, all spaces on this tour have just been taken.</p>
-            <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>" class="btn btn-primary">Choose another time</a>
+            <h2><?php echo ak360_t('tour_full'); ?></h2>
+            <p class="booking-message"><?php echo ak360_t('tour_full_desc'); ?></p>
+            <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>" class="btn btn-primary"><?php echo ak360_t('choose_another_time'); ?></a>
 
         <?php elseif (!$isLoggedIn): ?>
 
-            <!-- Not logged in: ask them to log in or register first. -->
-            <h2>Log in to book</h2>
-            <p>You need an Akwaaba 360 account to book a tour. After logging in, come back to this page to finish your booking.</p>
-            <a href="/akwaaba/auth/login.php" class="btn btn-primary">Log in</a>
-            <a href="/akwaaba/auth/register.php" class="btn btn-secondary">Create an account</a>
+            <h2><?php echo ak360_t('login_to_book'); ?></h2>
+            <p><?php echo ak360_t('login_to_book_desc'); ?></p>
+            <!-- Build a return URL so logging in brings the tourist straight back to this slot. -->
+            <?php $bookingReturnUrl = 'booking/details.php?slot_id=' . (int) $slot['id']; ?>
+            <div class="button-group">
+                <a href="/akwaaba/auth/login.php?redirect=<?php echo rawurlencode($bookingReturnUrl); ?>" class="btn btn-primary"><?php echo ak360_t('login'); ?></a>
+                <a href="/akwaaba/auth/register.php" class="btn btn-secondary"><?php echo ak360_t('create_account'); ?></a>
+            </div>
 
         <?php elseif (!$isTourist): ?>
 
-            <!-- Logged in, but as a guide or admin. -->
-            <h2>Tourist accounts only</h2>
-            <p class="booking-message">Only tourist accounts can book tours. Please log in with a tourist account.</p>
+            <h2><?php echo ak360_t('tourist_accounts_only'); ?></h2>
+            <p class="booking-message"><?php echo ak360_t('tourist_accounts_only_desc'); ?></p>
 
         <?php else: ?>
 
-            <!-- =============================================
-                 TICKET FORM (logged-in tourists only)
-                 ============================================= -->
-            <h2>Choose your tickets</h2>
+            <h2><?php echo ak360_t('choose_tickets'); ?></h2>
 
-            <!-- Show the error from process_booking.php, if any. -->
             <?php if ($errorMessage): ?>
                 <p class="booking-error"><?php echo htmlspecialchars($errorMessage); ?></p>
             <?php endif; ?>
 
-            <!-- method="post" sends the data hidden in the request,
-                 not in the address bar. We always use POST for forms
-                 that save or change data. -->
             <form id="ticket-form" action="process_booking.php" method="post"
                   data-spaces-left="<?php echo (int) $slot['spaces_left']; ?>">
 
-                <!-- Hidden fields: which slot, and the security token. -->
                 <input type="hidden" name="slot_id" value="<?php echo (int) $slot['id']; ?>">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
-                <!-- One row per ticket type, e.g. "Foreigner - GHS 50.00 [ 0 ]". -->
                 <div class="ticket-rows">
                     <?php foreach ($prices as $price): ?>
                         <?php
-                        // Make a safe id for the input, e.g. "qty-foreigner".
                         $inputId = 'qty-' . strtolower($price['ticket_type']);
                         ?>
                         <div class="ticket-row">
 
-                            <!-- Ticket name and price. -->
                             <label for="<?php echo $inputId; ?>">
-                                <strong><?php echo htmlspecialchars(ucfirst($price['ticket_type'])); ?></strong>
-                                <span>GHS <?php echo number_format((float) $price['price_ghs'], 2); ?> each</span>
+                                <!-- Output translated ticket category name. -->
+                                <strong><?php echo ak360_t_value('ticket', $price['ticket_type']); // Translate ticket category ?></strong>
+                                <span>GHS <?php echo number_format((float) $price['price_ghs'], 2); ?> <?php echo ak360_t('each_label'); ?></span>
                             </label>
 
-                            <!-- Number box for how many tickets of this type.
-                                 name="qty[Ghanaian]" makes PHP receive all
-                                 the boxes together as one list called qty.
-                                 data-price stores the price for the JavaScript
-                                 that works out the total. -->
                             <input type="number"
                                    id="<?php echo $inputId; ?>"
                                    class="ticket-qty"
@@ -246,23 +236,19 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Live totals, filled in by booking-details.js. -->
                 <p class="ticket-total">
-                    People: <strong id="people-count">0</strong>
+                    <?php echo ak360_t('label_people'); ?>: <strong id="people-count">0</strong>
                     &middot;
-                    Total: <strong>GHS <span id="total-price">0.00</span></strong>
+                    <?php echo ak360_t('label_total'); ?>: <strong>GHS <span id="total-price">0.00</span></strong>
                 </p>
 
-                <!-- Warnings such as "Only 5 spaces left". -->
                 <p id="ticket-message" class="booking-error" aria-live="polite"></p>
 
-                <!-- Disabled until at least one ticket is chosen. -->
                 <button type="submit" id="book-button" class="btn btn-primary" disabled>
-                    Confirm booking
+                    <?php echo ak360_t('confirm_booking'); ?>
                 </button>
 
-                <!-- Reminder that the server re-checks everything. -->
-                <p class="small-print">Prices are checked again when you confirm.</p>
+                <p class="small-print"><?php echo ak360_t('prices_rechecked_note'); ?></p>
             </form>
 
             <!-- JavaScript for the live total. Only loaded when the form is shown. -->

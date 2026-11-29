@@ -1,268 +1,503 @@
-/*
- * feed.css
- *
- * Styles for two pages:
- *   1. feed.php, the full screen swipe feed
- *   2. upload.php, the form for sharing a video
- *
- * The file is split into sections: page defaults, the feed, and the upload
- * page.
- */
+/* =====================================================
+   AKWAABA 360 — EXPERIENCE FEED & UPLOAD STYLESHEET
+   Harmonized with the Calm Premium Ghanaian Editorial System
+   ===================================================== */
 
+/* 1. EXPERIENCE FEED PAGE */
 
-/* ===================== PAGE DEFAULTS ===================== */
-
-body {
-    /* Browsers add a small gap around the page by default. Setting the margin
-     to zero lets the videos reach every edge of the screen. */
-    margin: 0;
-
-    /* Black behind the videos, like a cinema screen. */
-    background: #000;
-
-    font-family: Arial, sans-serif;
+/* Outer page container aligned with the shared site grid. */
+.experience-feed-page { /* Begin rules for .experience-feed-page */
+    width: 100%; /* Set element width to 100% */
+    max-width: 1200px; /* Constrain maximum element width to 1200px */
+    margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
+    padding: 8px 0 48px; /* Set inner spacing (padding) to 8px 0 48px */
+    box-sizing: border-box; /* Include padding and borders in element size (border-box) */
 }
 
-
-
-
-/* The feed is the scrolling container that holds all the posts. */
-.feed {
-    /* 100vh means 100 percent of the screen height, so the container is
-     exactly one screen tall. */
-    height: 100vh;
-
-    /* Let the container itself scroll up and down, instead of the whole page. */
-    overflow-y: scroll;
-
-    /* Turn on snapping. The letter y means vertical, and mandatory means the
-     scroll must always settle exactly on a post, never half way between two. */
-    scroll-snap-type: y mandatory;
+/* Dark obsidian editorial hero banner at the top of the Experience Feed. */
+.experience-feed-intro { /* Begin rules for .experience-feed-intro */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: space-between; /* Distribute items along main axis (space-between) */
+    align-items: flex-end; /* Align items along cross axis (flex-end) */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 22px; /* Set spacing gap between items to 22px */
+    margin-bottom: 38px; /* Add bottom outer spacing of 38px */
+    padding: clamp(32px, 4.5vw, 52px); /* Set inner spacing (padding) to clamp(32px, 4.5vw, 52px) */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    position: relative; /* Set element positioning context to relative */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
 }
 
-/* One post is one full screen section inside the feed. */
-.post {
-    /* Needed so the media and the text can be placed inside this box. */
-    position: relative;
-
-    /* Each post is exactly as tall as the screen. */
-    height: 100vh;
-
-    /* When scrolling stops, line up the top edge of this post with the top
-     edge of the feed. This works together with scroll-snap-type above. */
-    scroll-snap-align: start;
+/* Signature Ghanaian tricolor accent bar along the bottom of the intro banner. */
+.experience-feed-intro::after { /* Begin rules for .experience-feed-intro::after */
+    content: ''; /* Insert generated pseudo-element content ('') */
+    position: absolute; /* Set element positioning context to absolute */
+    left: 0; /* Offset element from the left edge by 0 */
+    right: 0; /* Offset element from the right edge by 0 */
+    bottom: 0; /* Offset element from the bottom edge by 0 */
+    height: 3px; /* Set element height to 3px */
+    background: linear-gradient(90deg, var(--gold), var(--forest), var(--clay)); /* Set background fill to linear-gradient(90deg, var(--gold), var(--forest), var(--clay)) */
 }
 
-/* The media inside a post. This one rule covers all three post types:
-     post-video  : a video we host
-     post-image  : a photo we host
-     post-embed  : an embedded TikTok frame
-   Sharing one rule keeps every type filling the screen in the same way. */
-.post-video,
-.post-image,
-.post-embed {
-    /* Absolute positioning takes the media out of the normal flow so it can
-     sit behind the text layer. */
-    position: absolute;
-
-    /* The value 0 pins the media to the top, right, bottom and left edges. */
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    /* The cover value fills the whole area and crops the extra parts, instead
-     of squashing or stretching the picture. It applies to videos and photos.
-     Embedded frames ignore it, which is fine. */
-    object-fit: cover;
-
-    /* Removes the thin border that browsers draw around embedded frames. */
-    border: 0;
+/* Intro title and description column. */
+.experience-feed-heading { /* Begin rules for .experience-feed-heading */
+    flex: 1; /* Set flex grow/shrink/basis sizing to 1 */
+    min-width: 250px; /* Prevent element width from shrinking below 250px */
 }
 
-/* The text layer placed over the bottom of the media. */
-.post-info {
-    position: absolute;
-
-    /* Stick to the bottom edge and stretch across the full width. */
-    bottom: 0;
-    left: 0;
-    right: 0;
-
-    /* Space inside the box so the text does not touch the screen edges. */
-    padding: 24px 16px;
-
-    color: #fff;
-
-    /* A fade from clear at the top to dark at the bottom. This keeps the white
-     text readable even over a bright video. */
-    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
-
-    /* Lets touches pass through the empty parts of this layer, so scrolling and
-     tapping on an embedded TikTok behind it still works. */
-    pointer-events: none;
+.experience-feed-heading h1 { /* Begin rules for .experience-feed-heading h1 */
+    margin: 0 0 12px; /* Set outer spacing (margin) to 0 0 12px */
+    color: var(--white); /* Set foreground text color to var(--white) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-weight: 300; /* Set font weight to 300 */
+    font-size: clamp(36px, 5vw, 58px); /* Set text size to clamp(36px, 5vw, 58px) */
+    line-height: 1.02; /* Set line spacing ratio to 1.02 */
 }
 
-/* The name of the heritage site, shown in bold. */
-.post-site {
-    margin: 0 0 6px;
-    font-weight: bold;
-    font-size: 18px;
+.experience-feed-heading p { /* Begin rules for .experience-feed-heading p */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    color: #d8cebd; /* Set foreground text color to #d8cebd */
+    font-size: 15px; /* Set text size to 15px */
+    font-weight: 300; /* Set font weight to 300 */
+    line-height: 1.75; /* Set line spacing ratio to 1.75 */
+    max-width: 56ch; /* Constrain maximum element width to 56ch */
 }
 
-/* The caption written by the tourist. */
-.post-caption {
-    margin: 0 0 6px;
-    font-size: 15px;
+/* Primary action button wrapper inside the intro banner. */
+.experience-feed-actions { /* Begin rules for .experience-feed-actions */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 12px; /* Set spacing gap between items to 12px */
 }
 
-/* The small "by Name" line. A lower opacity makes it look softer than the
-   caption. */
-.post-user {
-    margin: 0;
-    font-size: 13px;
-    opacity: 0.8;
+/* 2. DESTINATION SELECTION */
+
+/* Responsive card grid when choosing a destination to browse. */
+.experience-feed-page .destination-grid { /* Begin rules for .experience-feed-page .destination-grid */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Define CSS grid column tracks (repeat(auto-fill, minmax(320px, 1fr))) */
+    gap: 26px; /* Set spacing gap between items to 26px */
+    margin-top: 24px; /* Add top outer spacing of 24px */
 }
 
-/* Used when there are no approved posts yet. Flexbox centres the message
-   both across and down the screen. */
-.post.empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: #fff;
-    font-size: 18px;
-    line-height: 1.6;
+/* Individual destination card on the Experience Feed overview. */
+.experience-feed-page .destination-card { /* Begin rules for .experience-feed-page .destination-card */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+    transition: transform 0.32s var(--ease-calm), box-shadow 0.32s var(--ease-calm), border-color 0.32s var(--ease-calm); /* Smoothly animate state changes (transform 0.32s var(--ease-calm), box-shadow 0.32s var(--ease-calm), border-color 0.32s var(--ease-calm)) */
 }
 
-/* The gold "Share your experience" button floating over the feed. */
-.upload-btn {
-    /* Fixed means it stays in the same spot on screen while the feed scrolls. */
-    position: fixed;
-    top: 16px;
-    right: 16px;
-
-    /* A high stacking number keeps the button above the videos. */
-    z-index: 10;
-
-    padding: 10px 16px;
-    background: #d4a017;
-    color: #000;
-    font-weight: bold;
-
-    /* Remove the underline that links have by default. */
-    text-decoration: none;
-
-    /* A large radius gives the button fully rounded ends. */
-    border-radius: 24px;
+.experience-feed-page .destination-card:hover { /* Begin rules for .experience-feed-page .destination-card:hover */
+    transform: translateY(-6px); /* Apply 2D geometric transform (translateY(-6px)) */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+    border-color: rgba(217, 162, 39, 0.5); /* Set border color to rgba(217, 162, 39, 0.5) */
 }
 
-
-/* ===================== THE UPLOAD PAGE ===================== */
-
-/* The upload page uses a light background instead of the black feed one.
-   The upload-page class is added to the body tag in upload.php. */
-.upload-page {
-    background: #f4efe6;
-    min-height: 100vh;
-
-    /* Flexbox centres the white card across the page. */
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-
-    padding: 24px 16px;
-
-    /* Makes the padding count inside the width instead of adding to it, which
-     prevents sideways scrolling on small screens. */
-    box-sizing: border-box;
+/* Destination cover photo with subtle zoom-on-hover. */
+.destination-card-image { /* Begin rules for .destination-card-image */
+    display: block; /* Set layout display mode to block */
+    width: 100%; /* Set element width to 100% */
+    height: 225px; /* Set element height to 225px */
+    object-fit: cover; /* Scale media to fit frame (cover) */
+    transition: transform 0.6s var(--ease-calm); /* Smoothly animate state changes (transform 0.6s var(--ease-calm)) */
 }
 
-/* The white card that holds the heading and the form. */
-.upload-card {
-    width: 100%;
-
-    /* On large screens the card stops growing at 440 pixels. */
-    max-width: 440px;
-
-    background: #fff;
-    padding: 24px;
-    border-radius: 12px;
-
-    /* A soft shadow makes the card look lifted off the page. */
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+.experience-feed-page .destination-card:hover .destination-card-image { /* Begin rules for .experience-feed-page .destination-card:hover .destination-card-image */
+    transform: scale(1.05); /* Apply 2D geometric transform (scale(1.05)) */
 }
 
-.upload-card h1 {
-    margin-top: 0;
-    font-size: 22px;
+/* Card body typography and spacing. */
+.experience-feed-page .destination-card-content { /* Begin rules for .experience-feed-page .destination-card-content */
+    padding: 24px; /* Set inner spacing (padding) to 24px */
 }
 
-/* The small bold titles above each form field. */
-.upload-card label {
-    /* Block makes the label take its own line above the field. */
-    display: block;
-    margin: 16px 0 6px;
-    font-weight: bold;
-    font-size: 14px;
+.experience-feed-page .destination-card-content h2 { /* Begin rules for .experience-feed-page .destination-card-content h2 */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 28px; /* Set text size to 28px */
+    font-weight: 500; /* Set font weight to 500 */
 }
 
-/* One shared style for the dropdown, the file picker and the caption box, so
-   the form looks consistent. */
-.upload-card select,
-.upload-card input[type="file"],
-.upload-card textarea {
-    width: 100%;
-    padding: 10px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-size: 15px;
-
-    /* Make the fields use the same font as the rest of the page. */
-    font-family: inherit;
+.experience-feed-page .destination-card-content p { /* Begin rules for .experience-feed-page .destination-card-content p */
+    margin: 0 0 14px; /* Set outer spacing (margin) to 0 0 14px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 14px; /* Set text size to 14px */
+    line-height: 1.7; /* Set line spacing ratio to 1.7 */
 }
 
-/* The big Post button at the bottom of the form. */
-.upload-card button {
-    width: 100%;
-    margin-top: 20px;
-    padding: 12px;
-    background: #d4a017;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-
-    /* Show the hand pointer when the mouse is over the button. */
-    cursor: pointer;
+/* Soft gold badge showing how many approved experiences exist for a site. */
+.destination-experience-count { /* Begin rules for .destination-experience-count */
+    display: inline-block; /* Set layout display mode to inline-block */
+    padding: 5px 12px; /* Set inner spacing (padding) to 5px 12px */
+    background: var(--gold-soft); /* Set background fill to var(--gold-soft) */
+    color: #7c5607 !important; /* Set foreground text color to #7c5607 !important */
+    border-radius: 3px; /* Round element corners by 3px */
+    font-size: 11px !important; /* Set text size to 11px !important */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
 }
 
-/* The message box shown after submitting the form. */
-.msg {
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 14px;
+/* Obsidian-to-gold button opening a destination's approved feed. */
+.destination-card .view-experiences-btn { /* Begin rules for .destination-card .view-experiences-btn */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    margin-top: 8px; /* Add top outer spacing of 8px */
+    padding: 12px 22px; /* Set inner spacing (padding) to 12px 22px */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    border: 1px solid var(--night); /* Draw border around element (1px solid var(--night)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    text-decoration: none; /* Set text decoration style to none */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    transition: all var(--transition); /* Smoothly animate state changes (all var(--transition)) */
 }
 
-/* Green colours for success. */
-.msg.ok {
-    background: #e3f4e6;
-    color: #1d5e2b;
+.destination-card .view-experiences-btn:hover { /* Begin rules for .destination-card .view-experiences-btn:hover */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
 }
 
-/* Red colours for errors. */
-.msg.err {
-    background: #fbe4e4;
-    color: #8b2020;
+/* 3. SELECTED DESTINATION FEED */
+
+/* Secondary breadcrumb/navigation links above a destination's post grid. */
+.experience-feed-navigation { /* Begin rules for .experience-feed-navigation */
+    display: flex; /* Set layout display mode to flex */
+    flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
+    gap: 14px 26px; /* Set spacing gap between items to 14px 26px */
+    align-items: center; /* Align items along cross axis (center) */
+    margin-bottom: 28px; /* Add bottom outer spacing of 28px */
 }
 
-/* The "Back to feed" link under the form. */
-.back {
-    display: inline-block;
-    margin-top: 16px;
-    color: #555;
-    text-decoration: none;
-    font-size: 14px;
+/* Two-column grid of approved visitor experience cards. */
+.experience-feed { /* Begin rules for .experience-feed */
+    display: grid; /* Set layout display mode to grid */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Define CSS grid column tracks (repeat(2, minmax(0, 1fr))) */
+    gap: 28px; /* Set spacing gap between items to 28px */
+}
+
+/* Individual visitor experience card. */
+.experience-post { /* Begin rules for .experience-post */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+    transition: transform var(--transition), box-shadow var(--transition); /* Smoothly animate state changes (transform var(--transition), box-shadow var(--transition)) */
+}
+
+.experience-post:hover { /* Begin rules for .experience-post:hover */
+    transform: translateY(-4px); /* Apply 2D geometric transform (translateY(-4px)) */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+}
+
+/* Fixed-height dark media frame housing uploaded videos, images, or embeds. */
+.experience-media { /* Begin rules for .experience-media */
+    position: relative; /* Set element positioning context to relative */
+    width: 100%; /* Set element width to 100% */
+    height: 350px; /* Set element height to 350px */
+    overflow: hidden; /* Handle overflowing content with hidden */
+    background: var(--night); /* Set background fill to var(--night) */
+}
+
+/* Fill the media frame cleanly across videos, photos, and iframes. */
+.post-video, /* Target selector .post-video */
+.post-image, /* Target selector .post-image */
+.post-embed { /* Begin rules for .post-embed */
+    display: block; /* Set layout display mode to block */
+    width: 100%; /* Set element width to 100% */
+    height: 100%; /* Set element height to 100% */
+    border: 0; /* Draw border around element (0) */
+    object-fit: cover; /* Scale media to fit frame (cover) */
+}
+
+.post-video, /* Target selector .post-video */
+.post-embed { /* Begin rules for .post-embed */
+    background: #000; /* Set background fill to #000 */
+}
+
+/* Post metadata, caption, and author attribution panel. */
+.post-info { /* Begin rules for .post-info */
+    padding: 24px 26px; /* Set inner spacing (padding) to 24px 26px */
+}
+
+.post-location { /* Begin rules for .post-location */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 26px; /* Set text size to 26px */
+    font-weight: 500; /* Set font weight to 500 */
+}
+
+.post-caption { /* Begin rules for .post-caption */
+    margin: 0 0 16px; /* Set outer spacing (margin) to 0 0 16px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 15px; /* Set text size to 15px */
+    line-height: 1.7; /* Set line spacing ratio to 1.7 */
+    overflow-wrap: anywhere; /* Allow long words to wrap cleanly (anywhere) */
+}
+
+.post-user { /* Begin rules for .post-user */
+    margin: 0; /* Set outer spacing (margin) to 0 */
+    padding-top: 12px; /* Set top inner padding to 12px */
+    border-top: 1px solid var(--hairline); /* Draw top border (1px solid var(--hairline)) */
+    color: var(--ink-muted); /* Set foreground text color to var(--ink-muted) */
+    font-size: 12px; /* Set text size to 12px */
+    letter-spacing: 0.14em; /* Adjust horizontal character tracking to 0.14em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+/* Fallback panel displayed when a post's local media file is missing. */
+.experience-media-unavailable { /* Begin rules for .experience-media-unavailable */
+    display: flex; /* Set layout display mode to flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    width: 100%; /* Set element width to 100% */
+    height: 100%; /* Set element height to 100% */
+    padding: 24px; /* Set inner spacing (padding) to 24px */
+    box-sizing: border-box; /* Include padding and borders in element size (border-box) */
+    background: linear-gradient(135deg, var(--night), var(--night-elevated)); /* Set background fill to linear-gradient(135deg, var(--night), var(--night-elevated)) */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 20px; /* Set text size to 20px */
+    text-align: center; /* Align text horizontally to center */
+}
+
+/* Centered empty-state and error-state card. */
+.feed-message { /* Begin rules for .feed-message */
+    margin: 30px auto; /* Set outer spacing (margin) to 30px auto */
+    max-width: 660px; /* Constrain maximum element width to 660px */
+    padding: 46px 28px; /* Set inner spacing (padding) to 46px 28px */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    text-align: center; /* Align text horizontally to center */
+    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+.feed-message h2 { /* Begin rules for .feed-message h2 */
+    margin: 0 0 12px; /* Set outer spacing (margin) to 0 0 12px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 32px; /* Set text size to 32px */
+}
+
+.feed-message p { /* Begin rules for .feed-message p */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    line-height: 1.75; /* Set line spacing ratio to 1.75 */
+    margin-bottom: 22px; /* Add bottom outer spacing of 22px */
+}
+
+.feed-error h2 { /* Begin rules for .feed-error h2 */
+    color: var(--clay); /* Set foreground text color to var(--clay) */
+}
+
+/* 4. SHARED EXPERIENCE BUTTONS */
+
+/* Gold call-to-action button used for sharing or logging in to share. */
+.upload-btn { /* Begin rules for .upload-btn */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    justify-content: center; /* Distribute items along main axis (center) */
+    padding: 14px 26px; /* Set inner spacing (padding) to 14px 26px */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+    border: 1px solid var(--gold); /* Draw border around element (1px solid var(--gold)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    text-align: center; /* Align text horizontally to center */
+    text-decoration: none; /* Set text decoration style to none */
+    cursor: pointer; /* Show pointer pointer on hover */
+    transition: all var(--transition); /* Smoothly animate state changes (all var(--transition)) */
+}
+
+.upload-btn:hover { /* Begin rules for .upload-btn:hover */
+    background: var(--gold-light); /* Set background fill to var(--gold-light) */
+    border-color: var(--gold-light); /* Set border color to var(--gold-light) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+    transform: translateY(-2px); /* Apply 2D geometric transform (translateY(-2px)) */
+}
+
+/* 5. EXPERIENCE UPLOAD PAGE */
+
+/* Centered wrapper for the upload form card. */
+.upload-page { /* Begin rules for .upload-page */
+    width: 100%; /* Set element width to 100% */
+    min-height: 65vh; /* Ensure minimum element height of 65vh */
+    display: flex; /* Set layout display mode to flex */
+    justify-content: center; /* Distribute items along main axis (center) */
+    align-items: flex-start; /* Align items along cross axis (flex-start) */
+    padding: 24px 0 48px; /* Set inner spacing (padding) to 24px 0 48px */
+    box-sizing: border-box; /* Include padding and borders in element size (border-box) */
+}
+
+/* Upload form card with a gold accent top bar. */
+.upload-card { /* Begin rules for .upload-card */
+    width: 100%; /* Set element width to 100% */
+    max-width: 580px; /* Constrain maximum element width to 580px */
+    padding: clamp(26px, 4vw, 42px); /* Set inner spacing (padding) to clamp(26px, 4vw, 42px) */
+    box-sizing: border-box; /* Include padding and borders in element size (border-box) */
+    background: var(--surface); /* Set background fill to var(--surface) */
+    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
+    border-top: 4px solid var(--gold); /* Draw top border (4px solid var(--gold)) */
+    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+}
+
+.upload-card h1 { /* Begin rules for .upload-card h1 */
+    margin: 0 0 10px; /* Set outer spacing (margin) to 0 0 10px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-display); /* Apply typeface family var(--f-display) */
+    font-size: 38px; /* Set text size to 38px */
+    font-weight: 400; /* Set font weight to 400 */
+}
+
+.upload-card p { /* Begin rules for .upload-card p */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    line-height: 1.7; /* Set line spacing ratio to 1.7 */
+}
+
+/* Uppercase editorial form labels. */
+.upload-card label { /* Begin rules for .upload-card label */
+    display: block; /* Set layout display mode to block */
+    margin: 20px 0 8px; /* Set outer spacing (margin) to 20px 0 8px */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+}
+
+/* Full-width form inputs inside the upload card. */
+.upload-card select, /* Target selector .upload-card select */
+.upload-card input[type="file"], /* Target selector .upload-card input[type="file"] */
+.upload-card textarea { /* Begin rules for .upload-card textarea */
+    display: block; /* Set layout display mode to block */
+    width: 100%; /* Set element width to 100% */
+    padding: 13px 15px; /* Set inner spacing (padding) to 13px 15px */
+    box-sizing: border-box; /* Include padding and borders in element size (border-box) */
+    border: 1px solid var(--hairline-strong); /* Draw border around element (1px solid var(--hairline-strong)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    background: var(--white); /* Set background fill to var(--white) */
+    color: var(--ink); /* Set foreground text color to var(--ink) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 14px; /* Set text size to 14px */
+}
+
+.upload-card textarea { /* Begin rules for .upload-card textarea */
+    min-height: 120px; /* Ensure minimum element height of 120px */
+    resize: vertical; /* Control textarea resize handle (vertical) */
+}
+
+/* Gold focus ring for accessible keyboard input. */
+.upload-card select:focus, /* Also target selector .upload-card select:focus */
+.upload-card input[type="file"]:focus, /* Also target selector .upload-card input[type="file"]:focus */
+.upload-card textarea:focus { /* Begin rules for .upload-card textarea:focus */
+    outline: none; /* Set keyboard focus outline (none) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    box-shadow: 0 0 0 3px rgba(217, 162, 39, 0.16); /* Apply elevation shadow (0 0 0 3px rgba(217, 162, 39, 0.16)) */
+}
+
+/* Primary submit button for sharing an uploaded video. */
+.upload-card button { /* Begin rules for .upload-card button */
+    width: 100%; /* Set element width to 100% */
+    margin-top: 24px; /* Add top outer spacing of 24px */
+    padding: 15px; /* Set inner spacing (padding) to 15px */
+    background: var(--night); /* Set background fill to var(--night) */
+    color: var(--paper); /* Set foreground text color to var(--paper) */
+    border: 1px solid var(--night); /* Draw border around element (1px solid var(--night)) */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-family: var(--f-body); /* Apply typeface family var(--f-body) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.2em; /* Adjust horizontal character tracking to 0.2em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    cursor: pointer; /* Show pointer pointer on hover */
+    transition: all var(--transition); /* Smoothly animate state changes (all var(--transition)) */
+}
+
+.upload-card button:hover { /* Begin rules for .upload-card button:hover */
+    background: var(--gold); /* Set background fill to var(--gold) */
+    border-color: var(--gold); /* Set border color to var(--gold) */
+    color: var(--night); /* Set foreground text color to var(--night) */
+}
+
+/* Upload status banner (success and error variants). */
+.msg { /* Begin rules for .msg */
+    margin: 16px 0; /* Set outer spacing (margin) to 16px 0 */
+    padding: 14px 16px; /* Set inner spacing (padding) to 14px 16px */
+    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    font-size: 14px; /* Set text size to 14px */
+    line-height: 1.6; /* Set line spacing ratio to 1.6 */
+}
+
+.msg.ok { /* Begin rules for .msg.ok */
+    background: var(--forest-soft); /* Set background fill to var(--forest-soft) */
+    border-left: 3px solid var(--forest); /* Draw left border (3px solid var(--forest)) */
+    color: var(--forest); /* Set foreground text color to var(--forest) */
+}
+
+.msg.err { /* Begin rules for .msg.err */
+    background: var(--clay-soft); /* Set background fill to var(--clay-soft) */
+    border-left: 3px solid var(--clay); /* Draw left border (3px solid var(--clay)) */
+    color: var(--clay); /* Set foreground text color to var(--clay) */
+}
+
+/* Back-navigation link below the upload form. */
+.back { /* Begin rules for .back */
+    display: inline-flex; /* Set layout display mode to inline-flex */
+    align-items: center; /* Align items along cross axis (center) */
+    gap: 6px; /* Set spacing gap between items to 6px */
+    margin-top: 20px; /* Add top outer spacing of 20px */
+    color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
+    font-size: 11px; /* Set text size to 11px */
+    font-weight: 600; /* Set font weight to 600 */
+    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    text-transform: uppercase; /* Transform text casing to uppercase */
+    text-decoration: none; /* Set text decoration style to none */
+}
+
+.back:hover { /* Begin rules for .back:hover */
+    color: var(--gold); /* Set foreground text color to var(--gold) */
+}
+
+/* 6. RESPONSIVE */
+
+/* Collapse feed to a single column on tablet and smaller screens. */
+@media (max-width: 900px) { /* Apply responsive/media rules for (max-width: 900px) */
+    .experience-feed { /* Begin rules for .experience-feed */
+        grid-template-columns: 1fr; /* Define CSS grid column tracks (1fr) */
+    }
+
+    .experience-media { /* Begin rules for .experience-media */
+        height: 300px; /* Set element height to 300px */
+    }
+}
+
+/* Stack banner actions vertically on mobile viewports. */
+@media (max-width: 600px) { /* Apply responsive/media rules for (max-width: 600px) */
+    .experience-feed-intro { /* Begin rules for .experience-feed-intro */
+        align-items: flex-start; /* Align items along cross axis (flex-start) */
+        flex-direction: column; /* Stack flex children along column axis */
+    }
+
+    .upload-btn { /* Begin rules for .upload-btn */
+        width: 100%; /* Set element width to 100% */
+        box-sizing: border-box; /* Include padding and borders in element size (border-box) */
+    }
 }

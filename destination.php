@@ -4,10 +4,10 @@
 // DESTINATION DETAILS PAGE
 // =====================================================
 
-// Load the authentication system and session information.
+// Load authentication, session information and the PDO connection.
 require_once __DIR__ . '/includes/auth.php';
 
-// Load the shared destination database functions.
+// Load shared destination database functions.
 require_once __DIR__ . '/includes/site_functions.php';
 
 // =====================================================
@@ -18,6 +18,37 @@ require_once __DIR__ . '/includes/site_functions.php';
 function destinationEscape($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+// Check whether a local image path exists on disk.
+function destinationLocalFileExists($path) // Verify a stored relative image path exists under the app root
+{
+    if (empty($path)) { // Reject empty or null paths immediately
+        return false; // File cannot exist if path is blank
+    }
+
+    $clean = ltrim(trim((string) $path), '/'); // Trim whitespace and remove any leading slash
+    if (strpos($clean, 'akwaaba/') === 0) { // Check if the stored path includes the project folder prefix
+        $clean = substr($clean, strlen('akwaaba/')); // Strip the leading 'akwaaba/' prefix for filesystem lookup
+    }
+
+    return file_exists(__DIR__ . '/' . $clean); // Return true only when the file is physically present on disk
+}
+
+// Build two-letter initials for a guide avatar fallback.
+function destinationGuideInitials($name) // Derive up to two uppercase initials from a guide's full name
+{
+    $parts = preg_split('/\s+/', trim((string) $name)); // Split the guide name into individual words
+    $initials = ''; // Initialize the resulting initials string
+    foreach ($parts as $part) { // Loop through each word in the name
+        if ($part !== '') { // Skip any empty tokens
+            $initials .= strtoupper(mb_substr($part, 0, 1)); // Append the uppercase first character of this word
+            if (strlen($initials) >= 2) { // Stop once we have collected two initials
+                break; // Exit loop after two letters
+            }
+        }
+    }
+    return $initials !== '' ? $initials : 'TG'; // Fall back to 'TG' (Tour Guide) if the name was blank
 }
 
 // Convert a database image path into a website image URL.
@@ -91,6 +122,12 @@ $siteVideos = [];
 $siteGuides = [];
 $pageError = null;
 
+// Determine whether the current visitor is a logged-in tourist.
+$isTourist = (
+    !empty($_SESSION['user_id']) &&
+    ($_SESSION['user_role'] ?? '') === 'tourist'
+);
+
 // =====================================================
 // LOAD DESTINATION INFORMATION
 // =====================================================
@@ -116,11 +153,16 @@ try {
             // Retrieve guides associated with the destination.
             $siteGuides = getSiteGuides($siteId);
 
-            // Use the cover photograph if the gallery is empty.
-            if (empty($siteImages) && !empty($site['cover_image'])) {
-                $siteImages[] = [
-                    'image_path' => $site['cover_image'],
-                    'alt_text' => $site['name'] . ' cover photograph'
+            // Filter gallery to images that exist on disk.
+            $siteImages = array_values(array_filter($siteImages, function ($img) { // Keep only gallery items whose local image file exists
+                return !empty($img['image_path']) && destinationLocalFileExists($img['image_path']); // Verify path is non-empty and exists on disk
+            })); // Re-index the filtered gallery array sequentially
+
+            // Use the cover photograph if the gallery is empty and the cover exists.
+            if (empty($siteImages) && !empty($site['cover_image']) && destinationLocalFileExists($site['cover_image'])) { // Check if cover image can serve as fallback gallery photo
+                $siteImages[] = [ // Append a single synthetic gallery item built from the site's cover image
+                    'image_path' => $site['cover_image'], // Use the destination's cover_image path
+                    'alt_text' => $site['name'] . ' cover photograph' // Build descriptive alt text from the site name
                 ];
             }
         }
@@ -216,17 +258,21 @@ require_once __DIR__ . '/includes/header.php';
     font-size: 14px;
 }
 
-/* Booking button container. */
+/* Booking and experience-sharing button container. */
 .destination-booking-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
     margin-top: 22px;
 }
 
-/* Booking button appearance. */
-.destination-booking-button {
+/* Shared appearance for destination action buttons. */
+.destination-booking-button,
+.destination-experience-button {
     display: inline-block;
     padding: 13px 25px;
     border-radius: 6px;
-    background: #087F5B;
     color: #FFFFFF;
     font-size: 15px;
     font-weight: 600;
@@ -234,10 +280,28 @@ require_once __DIR__ . '/includes/header.php';
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
+/* Booking button appearance. */
+.destination-booking-button {
+    background: #087F5B;
+}
+
 /* Booking button hover effect. */
 .destination-booking-button:hover {
     background: #073B32;
     color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Share experience button appearance. */
+.destination-experience-button {
+    background: #D9A441;
+    color: #202B27;
+}
+
+/* Share experience button hover effect. */
+.destination-experience-button:hover {
+    background: #F5B82E;
+    color: #202B27;
     transform: translateY(-2px);
 }
 
@@ -333,6 +397,7 @@ require_once __DIR__ . '/includes/header.php';
     font-size: 14px;
 }
 
+/* Tour guide photograph. */
 .destination-guide-photo {
     width: 100%;
     height: 230px;
@@ -431,7 +496,13 @@ require_once __DIR__ . '/includes/header.php';
         min-height: 300px;
     }
 
-    .destination-booking-button {
+    .destination-booking-action {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .destination-booking-button,
+    .destination-experience-button {
         display: block;
         width: 100%;
         text-align: center;
@@ -442,7 +513,8 @@ require_once __DIR__ . '/includes/header.php';
 @media (prefers-reduced-motion: reduce) {
 
     .destination-gallery img,
-    .destination-booking-button {
+    .destination-booking-button,
+    .destination-experience-button {
         transition: none;
     }
 }
@@ -457,7 +529,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <!-- Provide a link back to the destination listing. -->
     <a href="/akwaaba/explore_sites.php" class="destination-back">
-        &larr; Back to Explore Sites
+        &larr; <?php echo ak360_t('back_to_explore'); ?>
     </a>
 
     <?php if ($pageError): ?>
@@ -469,10 +541,8 @@ require_once __DIR__ . '/includes/header.php';
     <?php elseif (!$site): ?>
 
         <div class="destination-empty">
-            <h2>Destination Not Found</h2>
-            <p>
-                Sorry, this destination does not exist or is currently unavailable.
-            </p>
+            <h2><?php echo ak360_t('destination_not_found'); ?></h2>
+            <p><?php echo ak360_t('destination_not_found_desc'); ?></p>
         </div>
 
     <?php else: ?>
@@ -487,34 +557,68 @@ require_once __DIR__ . '/includes/header.php';
             <div class="destination-meta">
 
                 <?php if (!empty($site['category'])): ?>
+                    <!-- Translated destination category pill. -->
                     <span>
-                        <?php echo destinationEscape($site['category']); ?>
+                        <?php echo ak360_t_value('category', $site['category']); // Translate category label ?>
                     </span>
                 <?php endif; ?>
 
                 <span>
-                    <?php echo destinationEscape($site['region']); ?> Region
+                    <?php
+                    // Append "Region" only when the region name does not already include it.
+                    $regionText = trim((string) ($site['region'] ?? '')); // Read and trim the destination's region string
+                    echo destinationEscape( // Safely HTML-escape the formatted region label
+                        stripos($regionText, 'region') !== false // Check case-insensitively whether "region" is already present
+                            ? $regionText // Keep the region text as-is to avoid "Central Region Region"
+                            : $regionText . ' Region' // Append " Region" suffix when not already present
+                    );
+                    ?>
                 </span>
 
             </div>
 
             <!-- =================================================
-                 BOOKING BUTTON
+                 DESTINATION ACTION BUTTONS
                  ================================================= -->
 
             <div class="destination-booking-action">
 
-                <!--
-                    Open the existing booking module.
-                    Pass the selected destination ID so the booking
-                    module can identify which destination was selected.
-                -->
+                <?php if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] === 'tourist'): ?>
+                    <!-- Destination booking button (tourists and guests only). -->
+                    <a
+                        href="/akwaaba/booking/book.php?site_id=<?php echo (int) $site['id']; ?>"
+                        class="destination-booking-button"
+                    >
+                        <?php echo ak360_t('book_this_destination'); ?>
+                    </a>
+                <?php endif; ?>
+
+                <!-- Launch the full Hybrid Interactive 3D & 360° Virtual Tour for this site. -->
                 <a
-                    href="/akwaaba/booking/book.php?site_id=<?php echo (int) $site['id']; ?>"
-                    class="destination-booking-button"
+                    href="/akwaaba/virtual_tour.php?site_id=<?php echo (int) $site['id']; ?>"
+                    class="destination-feed-button"
                 >
-                    Book This Destination
+                    <?php echo ak360_t('vt_launch_btn'); // Output translated Launch 3D Virtual Tour label ?>
                 </a>
+
+                <!-- View approved community experiences for this site. -->
+                <a
+                    href="/akwaaba/feed/feed.php?site_id=<?php echo (int) $site['id']; ?>"
+                    class="destination-feed-button"
+                >
+                    <?php echo ak360_t('visitor_experiences'); ?>
+                </a>
+
+                <?php if ($isTourist): ?>
+
+                    <a
+                        href="/akwaaba/feed/upload.php?site_id=<?php echo (int) $site['id']; ?>"
+                        class="destination-experience-button"
+                    >
+                        <?php echo ak360_t('share_your_experience'); ?>
+                    </a>
+
+                <?php endif; ?>
 
             </div>
 
@@ -523,7 +627,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Destination overview. -->
         <section class="destination-section">
 
-            <h2>About This Destination</h2>
+            <h2><?php echo ak360_t('about_destination'); ?></h2>
 
             <?php if (!empty($site['description'])): ?>
 
@@ -534,7 +638,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    More information about this destination will be available soon.
+                    <?php echo ak360_t('about_coming_soon'); ?>
                 </div>
 
             <?php endif; ?>
@@ -544,7 +648,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Destination photograph gallery. -->
         <section class="destination-section">
 
-            <h2>Explore the Destination</h2>
+            <h2><?php echo ak360_t('explore_the_destination'); ?></h2>
 
             <?php if (!empty($siteImages)): ?>
 
@@ -553,10 +657,8 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($siteImages as $image): ?>
 
                         <?php
-                        // Convert the database image path into a website URL.
                         $imageUrl = destinationImageUrl($image['image_path']);
 
-                        // Use the database alt text or a fallback description.
                         $imageAlt = !empty($image['alt_text'])
                             ? $image['alt_text']
                             : $site['name'] . ' photograph';
@@ -585,7 +687,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    Photographs for this destination are coming soon.
+                    <?php echo ak360_t('photos_coming_soon'); ?>
                 </div>
 
             <?php endif; ?>
@@ -593,7 +695,8 @@ require_once __DIR__ . '/includes/header.php';
             <?php if (!empty($site['media_credit'])): ?>
                 <p class="destination-description">
                     <small>
-                        Media credit:
+                        <!-- Translated media credit label. -->
+                        <?php echo ak360_t('media_credit_label'); // Output translated media credit prefix ?>
                         <?php echo destinationEscape($site['media_credit']); ?>
                     </small>
                 </p>
@@ -604,7 +707,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Destination videos. -->
         <section class="destination-section">
 
-            <h2>Destination Videos</h2>
+            <h2><?php echo ak360_t('destination_videos'); ?></h2>
 
             <?php if (!empty($siteVideos)): ?>
 
@@ -613,7 +716,6 @@ require_once __DIR__ . '/includes/header.php';
                     <?php foreach ($siteVideos as $video): ?>
 
                         <?php
-                        // Validate the video embed URL against supported platforms.
                         $videoEmbedUrl = destinationSafeEmbedUrl(
                             $video['embed_url'],
                             [
@@ -643,7 +745,8 @@ require_once __DIR__ . '/includes/header.php';
                                     </h3>
 
                                     <p>
-                                        Platform:
+                                        <!-- Translated video platform label. -->
+                                        <?php echo ak360_t('platform_label'); // Output translated platform prefix ?>
                                         <?php echo destinationEscape(ucfirst($video['platform'])); ?>
                                     </p>
 
@@ -666,7 +769,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    Videos for this destination are coming soon.
+                    <?php echo ak360_t('videos_coming_soon'); ?>
                 </div>
 
             <?php endif; ?>
@@ -676,7 +779,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Destination admission prices. -->
         <section class="destination-section">
 
-            <h2>Admission Prices</h2>
+            <h2><?php echo ak360_t('admission_prices'); ?></h2>
 
             <?php if (!empty($sitePrices)): ?>
 
@@ -684,8 +787,8 @@ require_once __DIR__ . '/includes/header.php';
 
                     <thead>
                         <tr>
-                            <th>Ticket Category</th>
-                            <th>Admission Price</th>
+                            <th><?php echo ak360_t('ticket_category'); ?></th>
+                            <th><?php echo ak360_t('admission_price'); ?></th>
                         </tr>
                     </thead>
 
@@ -694,7 +797,6 @@ require_once __DIR__ . '/includes/header.php';
                         <?php foreach ($sitePrices as $price): ?>
 
                             <tr>
-
                                 <td>
                                     <?php echo destinationEscape(ucfirst($price['ticket_type'])); ?>
                                 </td>
@@ -703,7 +805,6 @@ require_once __DIR__ . '/includes/header.php';
                                     GHS
                                     <?php echo number_format((float) $price['price_ghs'], 2); ?>
                                 </td>
-
                             </tr>
 
                         <?php endforeach; ?>
@@ -715,7 +816,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    Admission prices are currently unavailable.
+                    <?php echo ak360_t('prices_unavailable'); ?>
                 </div>
 
             <?php endif; ?>
@@ -725,19 +826,19 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Opening hours and accessibility information. -->
         <section class="destination-section">
 
-            <h2>Visitor Information</h2>
+            <h2><?php echo ak360_t('visitor_information'); ?></h2>
 
             <div class="destination-information">
 
                 <div class="destination-information-card">
 
-                    <h3>Opening Hours</h3>
+                    <h3><?php echo ak360_t('opening_hours'); ?></h3>
 
                     <p>
                         <?php
                         echo !empty($site['opening_hours'])
                             ? nl2br(destinationEscape($site['opening_hours']))
-                            : 'Opening hours have not been provided.';
+                            : ak360_t('opening_hours_missing');
                         ?>
                     </p>
 
@@ -745,13 +846,13 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="destination-information-card">
 
-                    <h3>Accessibility</h3>
+                    <h3><?php echo ak360_t('accessibility'); ?></h3>
 
                     <p>
                         <?php
                         echo !empty($site['accessibility'])
                             ? nl2br(destinationEscape($site['accessibility']))
-                            : 'Accessibility information has not been provided.';
+                            : ak360_t('accessibility_missing');
                         ?>
                     </p>
 
@@ -764,7 +865,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Destination tour guides. -->
         <section class="destination-section">
 
-            <h2>Available Tour Guides</h2>
+            <h2><?php echo ak360_t('available_guides'); ?></h2>
 
             <?php if (!empty($siteGuides)): ?>
 
@@ -774,14 +875,22 @@ require_once __DIR__ . '/includes/header.php';
 
                         <article class="destination-content-card">
 
-                            <?php if (!empty($guide['photo'])): ?>
+                            <?php if (!empty($guide['photo']) && destinationLocalFileExists($guide['photo'])): ?>
 
+                                <!-- Display the guide's photo when the file exists locally. -->
                                 <img
                                     class="destination-guide-photo"
                                     src="<?php echo destinationEscape(destinationImageUrl($guide['photo'])); ?>"
                                     alt="<?php echo destinationEscape($guide['guide_name']); ?>"
                                     loading="lazy"
                                 >
+
+                            <?php else: ?>
+
+                                <!-- Fall back to an editorial initials avatar when no photo is available. -->
+                                <div class="destination-guide-avatar" aria-hidden="true">
+                                    <span><?php echo destinationEscape(destinationGuideInitials($guide['guide_name'])); ?></span>
+                                </div>
 
                             <?php endif; ?>
 
@@ -792,8 +901,8 @@ require_once __DIR__ . '/includes/header.php';
                                 </h3>
 
                                 <p>
-                                    Experience:
-                                    <?php echo (int) $guide['years_experience']; ?> years
+                                    <?php echo ak360_t('experience_years'); ?>:
+                                    <?php echo (int) $guide['years_experience']; ?> <?php echo ak360_t('years_label'); ?>
                                 </p>
 
                                 <?php if (!empty($guide['bio'])): ?>
@@ -803,11 +912,11 @@ require_once __DIR__ . '/includes/header.php';
                                 <?php endif; ?>
 
                                 <p>
-                                    Languages:
+                                    <?php echo ak360_t('languages_spoken_label'); ?>:
                                     <?php
-                                    echo !empty($guide['languages_spoken'])
-                                        ? destinationEscape($guide['languages_spoken'])
-                                        : 'Not specified';
+                                    echo !empty($guide['languages_spoken']) // Display guide languages when available
+                                        ? destinationEscape($guide['languages_spoken']) // Output escaped list of languages spoken
+                                        : ak360_t('not_specified'); // Output translated 'Not specified' fallback
                                     ?>
                                 </p>
 
@@ -822,17 +931,33 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    No tour guides are currently listed for this destination.
+                    <?php echo ak360_t('no_guides_listed'); ?>
                 </div>
 
             <?php endif; ?>
 
         </section>
 
-        <!-- 360-degree virtual tour. -->
+        <!-- 360-degree & Interactive 3D virtual tour. -->
         <section class="destination-section">
 
-            <h2>360° Virtual Tour</h2>
+            <h2><?php echo ak360_t('virtual_tour_360'); ?></h2>
+
+            <!-- Prominent buttons launching the full interactive 3D walkthrough or multi-scene 360° photo views. -->
+            <p style="margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 10px;">
+                <a
+                    href="/akwaaba/virtual_tour.php?site_id=<?php echo (int) $site['id']; ?>"
+                    class="btn btn-primary"
+                >
+                    <?php echo ak360_t('vt_launch_btn'); // Output translated Launch 3D Virtual Tour CTA ?> &rarr;
+                </a>
+                <a
+                    href="/akwaaba/virtual_tour.php?site_id=<?php echo (int) $site['id']; ?>&mode=360"
+                    class="btn btn-outline"
+                >
+                    <?php echo ak360_t('vt_tab_360'); // Output translated Live Google Street View 360° CTA ?> &rarr;
+                </a>
+            </p>
 
             <?php if ($tourEmbedUrl): ?>
 
@@ -851,7 +976,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    A 360° virtual tour for this destination is not available.
+                    <?php echo ak360_t('virtual_tour_unavailable'); ?>
                 </div>
 
             <?php endif; ?>
@@ -861,7 +986,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Google Maps destination location. -->
         <section class="destination-section">
 
-            <h2>Find This Destination</h2>
+            <h2><?php echo ak360_t('find_destination'); ?></h2>
 
             <?php if ($mapEmbedUrl): ?>
 
@@ -880,7 +1005,7 @@ require_once __DIR__ . '/includes/header.php';
             <?php else: ?>
 
                 <div class="destination-empty">
-                    The location map is currently unavailable.
+                    <?php echo ak360_t('map_unavailable'); ?>
                 </div>
 
             <?php endif; ?>
@@ -892,12 +1017,6 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php
-
-// =====================================================
-// LOAD THE SHARED WEBSITE FOOTER
-// =====================================================
-
-// The footer closes the main content area and HTML document.
+// Load the shared Akwaaba 360 footer.
 require_once __DIR__ . '/includes/footer.php';
-
 ?>

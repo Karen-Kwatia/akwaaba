@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360
@@ -458,12 +457,13 @@ require_once __DIR__ . '/../includes/header.php';
      USER DETAILS CONTENT
      ===================================================== -->
 
-<main class="user-details-page">
+<div class="user-details-page">
     <div class="user-details-container">
 
+        <!-- Translated back link to User Management. -->
         <a href="users.php" class="details-back-link">
             <span aria-hidden="true">&larr;</span>
-            Back to User Management
+            <?php echo ak360_t('back_to_user_mgmt'); // Output translated back link ?>
         </a>
 
         <!-- Display feedback after an account edit. -->
@@ -653,7 +653,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
     </div>
-</main>
+</div>
 
 <?php
 // Include the shared website footer.

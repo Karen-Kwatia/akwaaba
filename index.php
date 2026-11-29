@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360 - HOMEPAGE
@@ -16,6 +15,20 @@
 
 // Load the authentication system and start the session.
 require_once __DIR__ . '/includes/auth.php';
+
+// Load shared site functions so destination cards link directly to active site pages.
+require_once __DIR__ . '/includes/site_functions.php';
+
+// Build a lowercase name-to-ID map of active destinations for direct card links.
+$activeSitesByName = []; // Initialize lookup array mapping site name to site ID
+try { // Safely query active destinations without breaking the homepage on DB error
+    foreach (getActiveSites() as $activeSite) { // Iterate through each active site record from the database
+        $activeSitesByName[strtolower(trim($activeSite['name']))] = (int) $activeSite['id']; // Store normalized site name pointing to its integer ID
+    }
+} catch (Throwable $e) { // Catch any database or query exception gracefully
+    // Fall back to an empty map if the database is temporarily unavailable.
+    $activeSitesByName = []; // Reset lookup map so cards fall back to explore_sites.php
+}
 
 // Include the shared website header and translation system.
 require_once __DIR__ . '/includes/header.php';
@@ -1267,7 +1280,7 @@ $displayName = htmlspecialchars(
                 <!-- Primary action takes visitors to destinations. -->
                 <a
                     class="cta cta--primary"
-                    href="/akwaaba/tours/index.php"
+                    href="/akwaaba/explore_sites.php"
                 >
 
                     <span class="arr" aria-hidden="true">&rarr;</span>
@@ -1324,7 +1337,7 @@ $displayName = htmlspecialchars(
 
 
         <!-- Decorative scroll indicator. -->
-        <p class="chero__scroll">Scroll</p>
+        <p class="chero__scroll"><?php echo ak360_t('scroll_label'); ?></p>
 
 
     </section>
@@ -1468,12 +1481,12 @@ $displayName = htmlspecialchars(
         <!-- Destination section heading and discovery link. -->
         <div class="strip__head">
 
-            <p class="eyebrow">Places</p>
+            <p class="eyebrow"><?php echo ak360_t('places_label'); ?></p>
 
 
             <a
                 class="cta cta--light"
-                href="/akwaaba/tours/index.php"
+                href="/akwaaba/explore_sites.php"
             >
 
                 <span class="arr" aria-hidden="true">&rarr;</span>
@@ -1496,10 +1509,17 @@ $displayName = htmlspecialchars(
 
 
             <?php foreach ($places as [$name, $region, $file]): ?>
+                <?php
+                // Link directly to the destination page when the site is active in the database.
+                $matchedSiteId = $activeSitesByName[strtolower(trim($name))] ?? null; // Look up active DB site ID matching this showcase card's name
+                $placeHref = $matchedSiteId // Choose destination details link when matched, else Explore Sites
+                    ? '/akwaaba/destination.php?id=' . $matchedSiteId // Direct URL to the site's detail page
+                    : '/akwaaba/explore_sites.php'; // Fallback URL to the full destinations catalog
+                ?>
 
                 <a
                     class="tall"
-                    href="/akwaaba/tours/index.php"
+                    href="<?php echo htmlspecialchars($placeHref, ENT_QUOTES, 'UTF-8'); ?>"
                     aria-label="<?php echo htmlspecialchars(
                         $name . ', ' . $region,
                         ENT_QUOTES,
@@ -1558,8 +1578,8 @@ $displayName = htmlspecialchars(
         <!-- Visitor-inspired quotation. -->
         <blockquote data-reveal>
 
-            &ldquo;The canoes in Elmina harbour are a painting that keeps
-            <em>moving.</em>&rdquo;
+            <!-- Display translated editorial quote about Elmina harbour. -->
+            &ldquo;<?php echo ak360_t('home_quote'); ?>&rdquo;
 
         </blockquote>
 
@@ -1578,7 +1598,8 @@ $displayName = htmlspecialchars(
 
     <p class="credits">
 
-        Photos from Wikimedia Commons:
+        <!-- Translated attribution label for Wikimedia Commons photographs. -->
+        <?php echo ak360_t('home_photos_credit'); ?>
         Bineys (CC BY 4.0),
         Oluwolehammond,
         Bullionmc,

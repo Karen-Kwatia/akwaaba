@@ -20,8 +20,8 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
-// Only logged-in users can pay.
-requireLogin('../auth/login.php');
+// Only logged-in tourists can pay for tour bookings.
+requireRole(['tourist'], '../auth/login.php');
 
 // Make sure there is a security token for our form (CSRF protection).
 if (empty($_SESSION['csrf_token'])) {
@@ -67,66 +67,53 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php if (!$canPay): ?>
 
-    <!-- =================================================
-         NOTHING TO PAY (not found, already paid, cancelled
-         or the tour has passed)
-         ================================================= -->
     <section class="content-card">
-        <h1>Payment not needed</h1>
-        <p class="booking-message">This booking doesn't need paying for. It may already be paid, cancelled or in the past.</p>
-        <a href="my_bookings.php" class="btn btn-primary">Back to my bookings</a>
+        <h1><?php echo ak360_t('payment_not_needed'); ?></h1>
+        <p class="booking-message"><?php echo ak360_t('payment_not_needed_desc'); ?></p>
+        <a href="my_bookings.php" class="btn btn-primary"><?php echo ak360_t('back_to_my_bookings'); ?></a>
     </section>
 
 <?php else: ?>
 
     <section class="content-card">
 
-        <!-- Clear warning that this is a demo. -->
-        <p class="demo-banner">Demo payment: no real money is charged.</p>
+        <p class="demo-banner"><?php echo ak360_t('demo_payment_banner'); ?></p>
 
-        <h1>Pay for your tour</h1>
+        <h1><?php echo ak360_t('pay_for_tour'); ?></h1>
 
-        <!-- What they are paying for. -->
         <p>
             <strong><?php echo htmlspecialchars($booking['site_name']); ?></strong>
             &middot; <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-            at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-            &middot; <?php echo (int) $booking['num_people']; ?> people
+            &middot; <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
+            &middot; <?php echo (int) $booking['num_people']; ?> <?php echo ak360_t('label_people'); ?>
             &middot; AK360-<?php echo str_pad($booking['id'], 6, '0', STR_PAD_LEFT); ?>
         </p>
 
-        <!-- The amount, big and clear. -->
         <p class="pay-amount">GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?></p>
 
-        <!-- Error from the last attempt, e.g. "Payment declined". -->
         <?php if ($errorMessage): ?>
             <p class="booking-error"><?php echo htmlspecialchars($errorMessage); ?></p>
         <?php endif; ?>
 
-        <!-- The payment form. It is sent to process_payment.php. -->
         <form id="payment-form" action="process_payment.php" method="post">
 
-            <!-- Hidden fields: which booking, and the security token. -->
             <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
-            <!-- ============ CHOOSE A PAYMENT METHOD ============ -->
-            <p class="step-label">How would you like to pay?</p>
+            <p class="step-label"><?php echo ak360_t('how_to_pay'); ?></p>
 
-            <!-- Three radio buttons with the same name, so only one can
-                 be chosen. payment.js shows the matching fields below. -->
             <div class="pay-methods">
                 <label class="pay-method">
                     <input type="radio" name="method" value="momo" checked>
-                    <span><strong>Mobile Money</strong>MTN, Telecel or AT</span>
+                    <span><strong><?php echo ak360_t('pay_momo'); ?></strong><?php echo ak360_t('pay_momo_desc'); ?></span>
                 </label>
                 <label class="pay-method">
                     <input type="radio" name="method" value="card">
-                    <span><strong>Card</strong>Visa or Mastercard</span>
+                    <span><strong><?php echo ak360_t('pay_card'); ?></strong><?php echo ak360_t('pay_card_desc'); ?></span>
                 </label>
                 <label class="pay-method">
                     <input type="radio" name="method" value="pay_at_site">
-                    <span><strong>Pay at site</strong>Pay your guide on the day</span>
+                    <span><strong><?php echo ak360_t('pay_at_site'); ?></strong><?php echo ak360_t('pay_at_site_desc'); ?></span>
                 </label>
             </div>
 
@@ -135,7 +122,8 @@ require_once __DIR__ . '/../includes/header.php';
                  only when Mobile Money is chosen. -->
             <div class="pay-fields" data-method="momo">
 
-                <label for="network">Network</label>
+                <!-- Translated Mobile Money network selector label. -->
+                <label for="network"><?php echo ak360_t('momo_network_label'); // Output translated Network label ?></label>
                 <select id="network" name="network">
                     <option value="MTN">MTN Mobile Money</option>
                     <option value="Telecel">Telecel Cash</option>
@@ -143,42 +131,49 @@ require_once __DIR__ . '/../includes/header.php';
                 </select>
 
                 <!-- inputmode="numeric" shows a number keypad on phones. -->
-                <label for="momo-number">Mobile Money number</label>
+                <label for="momo-number"><?php echo ak360_t('momo_number_label'); // Output translated Mobile Money number label ?></label>
                 <input type="tel" id="momo-number" name="momo_number"
                        inputmode="numeric" maxlength="10" placeholder="024 123 4567">
-                <p class="small-print">Demo tip: a number ending in 0000 is declined, to show a failed payment.</p>
+                <!-- Translated demo guidance note for Mobile Money testing. -->
+                <p class="small-print"><?php echo ak360_t('momo_demo_tip'); // Output translated MoMo demo tip ?></p>
             </div>
 
             <!-- ============ CARD FIELDS ============ -->
             <!-- hidden: payment.js shows this box only when Card is chosen. -->
             <div class="pay-fields" data-method="card" hidden>
 
-                <label for="card-name">Name on card</label>
+                <!-- Translated cardholder name label. -->
+                <label for="card-name"><?php echo ak360_t('card_name_label'); // Output translated Name on card label ?></label>
                 <input type="text" id="card-name" name="card_name" autocomplete="cc-name">
 
-                <label for="card-number">Card number</label>
+                <!-- Translated card number label. -->
+                <label for="card-number"><?php echo ak360_t('card_number_label'); // Output translated Card number label ?></label>
                 <input type="text" id="card-number" name="card_number"
                        inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
 
                 <!-- Expiry and CVV side by side. -->
                 <div class="pay-row">
                     <div>
-                        <label for="card-expiry">Expiry (MM/YY)</label>
+                        <!-- Translated card expiry label. -->
+                        <label for="card-expiry"><?php echo ak360_t('card_expiry_label'); // Output translated Expiry label ?></label>
                         <input type="text" id="card-expiry" name="card_expiry"
                                inputmode="numeric" maxlength="5" placeholder="08/28" autocomplete="cc-exp">
                     </div>
                     <div>
-                        <label for="card-cvv">CVV</label>
+                        <!-- Translated card CVV label. -->
+                        <label for="card-cvv"><?php echo ak360_t('card_cvv_label'); // Output translated CVV label ?></label>
                         <input type="password" id="card-cvv" name="card_cvv"
                                inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc">
                     </div>
                 </div>
-                <p class="small-print">Demo tip: use 4242 4242 4242 4242 to succeed, or 4000 0000 0000 0002 to see a declined card.</p>
+                <!-- Translated demo guidance note for card testing. -->
+                <p class="small-print"><?php echo ak360_t('card_demo_tip'); // Output translated card demo tip ?></p>
             </div>
 
             <!-- ============ PAY AT SITE ============ -->
             <div class="pay-fields" data-method="pay_at_site" hidden>
-                <p>Your place will be reserved. Please pay your guide in cash or Mobile Money when you arrive.</p>
+                <!-- Translated pay-at-site reservation notice. -->
+                <p><?php echo ak360_t('pay_at_site_note'); // Output translated pay-at-site note ?></p>
             </div>
 
             <!-- Messages from payment.js, e.g. "Enter a 10-digit number". -->
@@ -189,9 +184,9 @@ require_once __DIR__ . '/../includes/header.php';
                  e.g. "Pay GHS 105.00" on the button. -->
             <button type="submit" id="pay-button" class="btn btn-primary"
                     data-amount="<?php echo number_format((float) $booking['total_ghs'], 2); ?>">
-                Pay GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?>
+                <?php echo ak360_t('pay_amount_prefix'); // Output translated Pay verb ?> GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?>
             </button>
-            <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary">Pay later</a>
+            <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-outline"><?php echo ak360_t('pay_later'); ?></a>
         </form>
 
     </section>

@@ -1,4 +1,3 @@
-
 <?php
 /*
  * AKWAABA 360
@@ -398,7 +397,7 @@ require_once __DIR__ . '/../includes/header.php';
 </style>
 
 <!-- Main password recovery page. -->
-<main class="forgot-page">
+<div class="forgot-page">
 
     <!-- Password recovery card. -->
     <section class="forgot-card">
@@ -408,9 +407,9 @@ require_once __DIR__ . '/../includes/header.php';
             ↗
         </div>
 
-        <!-- Page introduction. -->
+        <!-- Translated Akwaaba 360 Account eyebrow. -->
         <span class="forgot-eyebrow">
-            Akwaaba 360 Account
+            <?php echo ak360_t('account_eyebrow'); // Output translated account eyebrow ?>
         </span>
 
         <h1 class="forgot-heading">
@@ -487,7 +486,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     </section>
 
-</main>
+</div>
 
 <?php
 // Include the shared website footer.

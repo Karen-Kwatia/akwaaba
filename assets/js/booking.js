@@ -44,6 +44,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // (data-site-id="1"). We send it to get_slots.php.
     const siteId = languageSelect.dataset.siteId;
 
+    // Read translated UI strings provided by book.php via data-* attributes.
+    const msgLoading = languageSelect.dataset.msgLoading || 'Loading available dates...'; // Translated loading text
+    const msgError = languageSelect.dataset.msgError || 'Sorry, we could not load the tour dates. Please try again.'; // Translated error text
+    const msgEmpty = languageSelect.dataset.msgEmpty || 'No tours are available in this language right now.'; // Translated empty-slots text
+    const labelOf = languageSelect.dataset.labelOf || 'of'; // Translated "of" preposition
+    const labelLeft = languageSelect.dataset.labelLeft || 'left'; // Translated "left" capacity label
+    const labelGuide = languageSelect.dataset.labelGuide || 'Guide'; // Translated "Guide" label
+
     // This will hold the slots we get back, grouped by date:
     // { "2026-12-05": [slot, slot], "2026-12-06": [slot] }
     let slotsByDate = {};
@@ -84,38 +92,38 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // -------------------------------------------------
-    // 3. WHEN THE TOURIST PICKS A LANGUAGE
+    // 3. LOAD FRESH SLOTS FOR THE CHOSEN LANGUAGE
     // -------------------------------------------------
 
-    languageSelect.addEventListener('change', function () {
+    // Fetch real-time slot availability from MySQL with caching disabled.
+    function loadSlotsForSelectedLanguage() { // Query get_slots.php for the currently selected language
 
         // A new language means earlier date/time choices no longer apply.
-        resetChosenSlot();
-        dateOptions.innerHTML = '';
-        timeOptions.innerHTML = '';
-        dateStep.hidden = true;
-        timeStep.hidden = true;
+        resetChosenSlot(); // Clear hidden slot_id and disable Continue
+        dateOptions.innerHTML = ''; // Clear previous date buttons
+        timeOptions.innerHTML = ''; // Clear previous time buttons
+        dateStep.hidden = true; // Hide date picker until fresh data returns
+        timeStep.hidden = true; // Hide time picker until a date is chosen
 
         // The chosen language's id (empty if they picked the placeholder).
-        const languageId = languageSelect.value;
+        const languageId = languageSelect.value; // Read selected language_id
 
         // If they went back to "Choose a language", stop here.
-        if (!languageId) {
-            showMessage('');
-            return;
+        if (!languageId) { // Stop when no language is selected
+            showMessage(''); // Clear status message
+            return; // Exit early
         }
 
         // Let the tourist know we are fetching the slots.
-        showMessage('Loading available dates...');
+        showMessage(msgLoading); // Show translated loading status
 
-        // Build the address of get_slots.php with our two values.
-        // encodeURIComponent() makes the values safe to put in a web address.
-        const url = 'get_slots.php?site_id=' + encodeURIComponent(siteId)
-                  + '&language_id=' + encodeURIComponent(languageId);
+        // Build the address of get_slots.php with a cache-busting timestamp.
+        const url = 'get_slots.php?site_id=' + encodeURIComponent(siteId) // Target destination ID
+                  + '&language_id=' + encodeURIComponent(languageId) // Selected tour language ID
+                  + '&_ts=' + Date.now(); // Unique timestamp to bypass any browser cache
 
-        // fetch() asks the server for data in the background,
-        // without reloading the page.
-        fetch(url)
+        // fetch() asks the server for fresh live database data without caching.
+        fetch(url, { cache: 'no-store' }) // Never serve stale cached slot counts
 
             // When the reply arrives, read it as JSON.
             .then(function (response) {
@@ -134,8 +142,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // If anything went wrong (no internet, server error...).
             .catch(function () {
-                showMessage('Sorry, we could not load the tour dates. Please try again.');
+                showMessage(msgError); // Show translated network error status
             });
+    }
+
+    // Reload live slot availability whenever the tourist chooses a language.
+    languageSelect.addEventListener('change', loadSlotsForSelectedLanguage); // Bind dropdown change event
+
+    // If the user returns via browser Back/Forward cache with a language selected,
+    // immediately re-fetch live remaining spaces from the database.
+    window.addEventListener('pageshow', function () { // Trigger on initial load and bfcache restore
+        if (languageSelect.value) { // Check if the browser preserved a selected language
+            loadSlotsForSelectedLanguage(); // Refresh slot counts from MySQL immediately
+        }
     });
 
     // -------------------------------------------------
@@ -164,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // If there are no dates, tell the tourist and stop.
         if (dates.length === 0) {
-            showMessage('No tours are available in this language right now.');
+            showMessage(msgEmpty); // Show translated empty-slots notice
             return;
         }
 
@@ -221,11 +240,10 @@ document.addEventListener('DOMContentLoaded', function () {
             const time = document.createElement('strong');
             time.textContent = slot.time_label;
 
-            // Second line: spaces left and guide,
-            // e.g. "13 of 15 left · Guide: Yaa Boateng".
+            // Second line: spaces left and guide in the user's active language.
             const details = document.createElement('span');
-            details.textContent = slot.spaces_left + ' of ' + slot.capacity
-                                + ' left · Guide: ' + slot.guide_name;
+            details.textContent = slot.spaces_left + ' ' + labelOf + ' ' + slot.capacity // Format remaining spaces
+                                + ' ' + labelLeft + ' · ' + labelGuide + ': ' + slot.guide_name; // Append translated guide label and name
 
             // Put both lines inside the button.
             button.appendChild(time);

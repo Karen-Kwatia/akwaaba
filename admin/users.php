@@ -1,4 +1,3 @@
-
 <?php
 // =====================================================
 // AKWAABA 360
@@ -993,26 +992,27 @@ require_once __DIR__ . '/../includes/header.php';
      USER MANAGEMENT PAGE CONTENT
      ===================================================== -->
 
-<main class="users-page">
+<div class="users-page">
 
     <div class="users-container">
 
         <section class="users-heading">
 
             <div>
-                <p class="users-eyebrow">Administration / Accounts</p>
+                <!-- Translated accounts administration eyebrow. -->
+                <p class="users-eyebrow"><?php echo ak360_t('admin_eyebrow_accounts'); // Output translated eyebrow ?></p>
 
-                <h1>User Management</h1>
+                <h1><?php echo ak360_t('user_management'); ?></h1>
 
+                <!-- Translated user management subtitle. -->
                 <p>
-                    View registered accounts and manage access
-                    to the Akwaaba 360 platform.
+                    <?php echo ak360_t('admin_users_subtitle'); // Output translated subtitle ?>
                 </p>
             </div>
 
             <a href="dashboard.php" class="users-back-link">
                 <span aria-hidden="true">&larr;</span>
-                Back to Dashboard
+                <?php echo ak360_t('back_to_dashboard'); ?>
             </a>
 
         </section>
@@ -1034,28 +1034,28 @@ require_once __DIR__ . '/../includes/header.php';
         <section class="users-stats">
 
             <article class="users-stat-card">
-                <span class="users-stat-label">Total Registered Users</span>
+                <span class="users-stat-label"><?php echo ak360_t('stat_total_users'); // Translated Total Users label ?></span>
                 <strong class="users-stat-value">
                     <?php echo number_format($totalUsers); ?>
                 </strong>
             </article>
 
             <article class="users-stat-card">
-                <span class="users-stat-label">Tourists</span>
+                <span class="users-stat-label"><?php echo ak360_t('stat_tourists'); // Translated Tourists label ?></span>
                 <strong class="users-stat-value">
                     <?php echo number_format($totalTourists); ?>
                 </strong>
             </article>
 
             <article class="users-stat-card">
-                <span class="users-stat-label">Tour Guides</span>
+                <span class="users-stat-label"><?php echo ak360_t('stat_guides'); // Translated Tour Guides label ?></span>
                 <strong class="users-stat-value">
                     <?php echo number_format($totalGuides); ?>
                 </strong>
             </article>
 
             <article class="users-stat-card">
-                <span class="users-stat-label">Administrators</span>
+                <span class="users-stat-label"><?php echo ak360_t('stat_admins'); // Translated Administrators label ?></span>
                 <strong class="users-stat-value">
                     <?php echo number_format($totalAdmins); ?>
                 </strong>
@@ -1066,23 +1066,23 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Search and filtering section. -->
         <section class="users-section">
 
-            <h2 class="users-section-heading">Registered Accounts</h2>
+            <h2 class="users-section-heading"><?php echo ak360_t('registered_accounts_heading'); // Translated section heading ?></h2>
 
             <p class="users-section-description">
-                Search for users and narrow the list by account role or status.
+                <?php echo ak360_t('search_users_desc'); // Translated search guidance ?>
             </p>
 
             <form method="GET" action="users.php" class="users-filter-panel">
 
                 <div class="users-field">
 
-                    <label for="user-search">Search users</label>
+                    <label for="user-search"><?php echo ak360_t('search_users_label'); // Translated search label ?></label>
 
                     <input
                         type="search"
                         id="user-search"
                         name="search"
-                        placeholder="Name or email address"
+                        placeholder="<?php echo ak360_t('search_users_label'); ?>"
                         value="<?php echo $escape($search); ?>"
                     >
 
@@ -1090,25 +1090,25 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="users-field">
 
-                    <label for="user-role">Account role</label>
+                    <label for="user-role"><?php echo ak360_t('account_role_label'); // Translated role filter label ?></label>
 
                     <select id="user-role" name="role">
 
-                        <option value="">All roles</option>
+                        <option value=""><?php echo ak360_t('all_roles'); // Translated All roles option ?></option>
 
                         <option value="tourist"
                             <?php echo $selectedRole === 'tourist' ? 'selected' : ''; ?>>
-                            Tourist
+                            <?php echo ak360_t('role_tourist'); // Translated Tourist option ?>
                         </option>
 
                         <option value="guide"
                             <?php echo $selectedRole === 'guide' ? 'selected' : ''; ?>>
-                            Tour Guide
+                            <?php echo ak360_t('role_guide'); // Translated Guide option ?>
                         </option>
 
                         <option value="admin"
                             <?php echo $selectedRole === 'admin' ? 'selected' : ''; ?>>
-                            Administrator
+                            <?php echo ak360_t('role_admin'); // Translated Admin option ?>
                         </option>
 
                     </select>
@@ -1117,20 +1117,20 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="users-field">
 
-                    <label for="user-status">Account status</label>
+                    <label for="user-status"><?php echo ak360_t('account_status_label'); // Translated status filter label ?></label>
 
                     <select id="user-status" name="status">
 
-                        <option value="">All statuses</option>
+                        <option value=""><?php echo ak360_t('all_statuses'); // Translated All statuses option ?></option>
 
                         <option value="active"
                             <?php echo $selectedStatus === 'active' ? 'selected' : ''; ?>>
-                            Active
+                            <?php echo ak360_t('status_active'); // Translated Active option ?>
                         </option>
 
                         <option value="suspended"
                             <?php echo $selectedStatus === 'suspended' ? 'selected' : ''; ?>>
-                            Suspended
+                            <?php echo ak360_t('status_suspended'); // Translated Suspended option ?>
                         </option>
 
                     </select>
@@ -1140,11 +1140,11 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="users-filter-actions">
 
                     <button type="submit" class="users-button">
-                        Search
+                        <?php echo ak360_t('search_btn'); // Translated Search button ?>
                     </button>
 
                     <a href="users.php" class="users-button users-clear-button">
-                        Clear
+                        <?php echo ak360_t('clear_btn'); // Translated Clear button ?>
                     </a>
 
                 </div>
@@ -1156,11 +1156,11 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <div class="users-table-header">
 
-                    <h3>Platform Users</h3>
+                    <h3><?php echo ak360_t('platform_users_heading'); // Translated table heading ?></h3>
 
                     <span class="users-result-count">
                         <?php echo number_format($filteredUsers); ?>
-                        matching account(s)
+                        <?php echo ak360_t('matching_accounts'); // Translated result count suffix ?>
                     </span>
 
                 </div>
@@ -1173,12 +1173,12 @@ require_once __DIR__ . '/../includes/header.php';
 
                             <thead>
                                 <tr>
-                                    <th>User</th>
-                                    <th>Country</th>
-                                    <th>Role</th>
-                                    <th>Registered</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <th><?php echo ak360_t('col_user'); // Translated User column ?></th>
+                                    <th><?php echo ak360_t('col_country'); // Translated Country column ?></th>
+                                    <th><?php echo ak360_t('col_role'); // Translated Role column ?></th>
+                                    <th><?php echo ak360_t('col_registered'); // Translated Registered column ?></th>
+                                    <th><?php echo ak360_t('col_status'); // Translated Status column ?></th>
+                                    <th><?php echo ak360_t('col_actions'); // Translated Actions column ?></th>
                                 </tr>
                             </thead>
 
@@ -1458,7 +1458,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     </div>
 
-</main>
+</div>
 
 <!-- Restore the scroll position after searching. -->
 <script>

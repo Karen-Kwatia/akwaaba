@@ -13,9 +13,12 @@
 // can show dates and times without reloading.
 // =====================================================
 
-// Load the database connection ($pdo).
-// We only need the database here, not the login system.
+// Load the database connection ($pdo) and live slot helpers.
 require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/slot_helpers.php'; // Import sendNoCacheHeaders() helper
+
+// Prevent browser/proxy caching so slot counts always reflect real-time bookings.
+sendNoCacheHeaders(); // Send Cache-Control: no-store headers
 
 // Tell the browser our reply is JSON, not an HTML page.
 header('Content-Type: application/json');
@@ -44,24 +47,28 @@ if ($siteId <= 0 || $languageId <= 0) {
 // 2. FIND UPCOMING SLOTS THAT STILL HAVE SPACE
 // -----------------------------------------------------
 
-// Get each slot's id, date, time, spaces left and guide name.
-// We join three tables: tour_slots -> guides -> users,
-// because the guide's name is stored in the users table.
-$slotQuery = $pdo->prepare(
+// Get each slot's id, date, time, LIVE spaces left (computed directly from bookings), and guide name.
+$slotQuery = $pdo->prepare( // Prepare real-time slot availability query
     "SELECT tour_slots.id,
             tour_slots.tour_date,
             tour_slots.start_time,
-            -- spaces left = maximum people minus people already booked
-            (tour_slots.capacity - tour_slots.booked_count) AS spaces_left,
+            -- spaces left = capacity minus live active people in bookings
+            GREATEST(0, tour_slots.capacity - COALESCE(active_bookings.booked_people, 0)) AS spaces_left,
             tour_slots.capacity,
             users.name AS guide_name
      FROM tour_slots
      INNER JOIN guides ON tour_slots.guide_id = guides.id
      INNER JOIN users  ON guides.user_id = users.id
+     LEFT JOIN (
+         SELECT slot_id, SUM(num_people) AS booked_people
+         FROM bookings
+         WHERE status IN ('pending', 'confirmed', 'completed')
+         GROUP BY slot_id
+     ) AS active_bookings ON active_bookings.slot_id = tour_slots.id
      WHERE tour_slots.site_id = ?
        AND tour_slots.language_id = ?
-       -- only slots that are not full
-       AND tour_slots.booked_count < tour_slots.capacity
+       -- only slots that still have at least 1 real free space
+       AND COALESCE(active_bookings.booked_people, 0) < tour_slots.capacity
        -- only slots in the future (later today counts too)
        AND (tour_slots.tour_date > CURDATE()
             OR (tour_slots.tour_date = CURDATE()

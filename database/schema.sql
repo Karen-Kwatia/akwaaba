@@ -1,6 +1,11 @@
 
+-- Create the Akwaaba 360 database automatically if it does not already exist.
+CREATE DATABASE IF NOT EXISTS akwaaba360 -- Create database on fresh MySQL/phpMyAdmin installs
+    CHARACTER SET utf8mb4 -- Support full UTF-8 characters including Twi, French, and Spanish accents
+    COLLATE utf8mb4_unicode_ci; -- Use standard case-insensitive Unicode collation
+
 -- Select the Akwaaba 360 database.
-USE akwaaba360;
+USE akwaaba360; -- Switch active database context to akwaaba360
 
 
 -- ============================================
@@ -628,3 +633,23 @@ ALTER TABLE users
 ADD COLUMN status ENUM('active', 'suspended')
 NOT NULL DEFAULT 'active'
 AFTER role;
+
+-- Store each user's preferred display currency (default Ghana Cedi).
+ALTER TABLE users -- Modify users table to add currency preference column
+ADD COLUMN preferred_currency VARCHAR(3) -- Store 3-letter ISO currency code (GHS, USD, EUR, GBP)
+NOT NULL DEFAULT 'GHS' -- Default new and existing accounts to Ghana Cedi
+AFTER preferred_language; -- Place column directly after preferred_language
+
+-- Create a table storing multiple interactive 360-degree panoramic photos per destination.
+CREATE TABLE IF NOT EXISTS site_panoramas ( -- Store 360° equirectangular panorama records
+    id INT AUTO_INCREMENT PRIMARY KEY, -- Unique identifier for each 360° panorama viewpoint
+    site_id INT NOT NULL, -- Foreign key linking panorama to its tourist site
+    image_path VARCHAR(255) NOT NULL, -- Relative path to the 360° equirectangular image file
+    title_key VARCHAR(100) NOT NULL, -- Translation key for the localized viewpoint title
+    desc_key VARCHAR(100) NOT NULL, -- Translation key for the localized viewpoint description
+    start_lon INT NOT NULL DEFAULT 0, -- Initial horizontal viewing longitude in degrees
+    start_lat INT NOT NULL DEFAULT 0, -- Initial vertical viewing latitude in degrees
+    sort_order INT NOT NULL DEFAULT 1, -- Display order of viewpoints for this destination
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Record creation timestamp
+    FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE ON UPDATE CASCADE -- Remove panoramas if parent site is deleted
+) ENGINE=InnoDB; -- Use InnoDB for foreign key integrity

@@ -9,13 +9,14 @@ USE akwaaba360;
 -- These are demonstration accounts, not real users.
 -- ============================================
 
+-- Demo password for all four sample accounts below: Password123!
 INSERT INTO users
-(name, email, password_hash, role, country, preferred_language)
+(name, email, password_hash, role, country, preferred_language, preferred_currency) -- Include currency preference for fresh imports
 VALUES
-('Ama Mensah', 'ama@example.com', 'DEMO_HASH_AMA', 'tourist', 'Ghana', 'en'),
-('Kwame Asante', 'kwame@example.com', 'DEMO_HASH_KWAME', 'tourist', 'Ghana', 'tw'),
-('Yaa Boateng', 'yaa@example.com', 'DEMO_HASH_YAA', 'guide', 'Ghana', 'en'),
-('Admin User', 'admin@example.com', 'DEMO_HASH_ADMIN', 'admin', 'Ghana', 'en');
+('Ama Mensah', 'ama@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'tourist', 'Ghana', 'en', 'GHS'), -- Sample English tourist account (Password123!)
+('Kwame Asante', 'kwame@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'tourist', 'Ghana', 'tw', 'GHS'), -- Sample Twi tourist account (Password123!)
+('Yaa Boateng', 'yaa@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'Ghana', 'en', 'GHS'), -- Sample tour guide account (Password123!)
+('Admin User', 'admin@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'admin', 'Ghana', 'en', 'GHS'); -- Sample administrator account (Password123!)
 
 
 -- ============================================
@@ -136,26 +137,50 @@ VALUES
 INSERT INTO guide_languages
 (guide_id, language_id)
 VALUES
--- Yaa Boateng speaks English.
-(1, 1),
-
--- Yaa Boateng also speaks Twi.
-(1, 2);
+-- Yaa Boateng speaks English, Twi, French and Spanish.
+(1, 1), -- Assign English (language_id 1) to guide 1
+(1, 2), -- Assign Twi (language_id 2) to guide 1
+(1, 3), -- Assign French (language_id 3) to guide 1
+(1, 4); -- Assign Spanish (language_id 4) to guide 1
 
 
 -- ============================================
 -- SAMPLE DATA 7: TOUR_SLOTS
--- Creates sample guided-tour schedules.
+-- Creates sample guided-tour schedules across all sites & languages.
 -- ============================================
 
 INSERT INTO tour_slots
 (site_id, guide_id, language_id, tour_date, start_time, capacity, booked_count)
 VALUES
--- First tour session: English-speaking visitors.
-(1, 1, 1, '2026-12-05', '09:00:00', 15, 0),
+-- Cape Coast Castle (English, Twi, French, Spanish)
+(1, 1, 1, '2026-12-05', '09:00:00', 15, 0), -- Cape Coast Castle English tour (Dec 5, 9:00 AM)
+(1, 1, 2, '2026-12-05', '11:00:00', 15, 0), -- Cape Coast Castle Twi tour (Dec 5, 11:00 AM)
+(1, 1, 3, '2026-12-05', '13:00:00', 15, 0), -- Cape Coast Castle French tour (Dec 5, 1:00 PM)
+(1, 1, 4, '2026-12-05', '15:00:00', 15, 0), -- Cape Coast Castle Spanish tour (Dec 5, 3:00 PM)
+(1, 1, 1, '2026-12-12', '09:00:00', 15, 0), -- Cape Coast Castle English tour (Dec 12, 9:00 AM)
+(1, 1, 2, '2026-12-12', '11:00:00', 15, 0), -- Cape Coast Castle Twi tour (Dec 12, 11:00 AM)
+(1, 1, 3, '2026-12-12', '13:00:00', 15, 0), -- Cape Coast Castle French tour (Dec 12, 1:00 PM)
+(1, 1, 4, '2026-12-12', '15:00:00', 15, 0), -- Cape Coast Castle Spanish tour (Dec 12, 3:00 PM)
 
--- Second tour session: Twi-speaking visitors.
-(1, 1, 2, '2026-12-05', '11:00:00', 15, 0);
+-- Kakum National Park (English, Twi, French, Spanish)
+(2, 1, 1, '2026-12-06', '09:00:00', 15, 0), -- Kakum National Park English tour (Dec 6, 9:00 AM)
+(2, 1, 2, '2026-12-06', '11:00:00', 15, 0), -- Kakum National Park Twi tour (Dec 6, 11:00 AM)
+(2, 1, 3, '2026-12-06', '13:00:00', 15, 0), -- Kakum National Park French tour (Dec 6, 1:00 PM)
+(2, 1, 4, '2026-12-06', '15:00:00', 15, 0), -- Kakum National Park Spanish tour (Dec 6, 3:00 PM)
+(2, 1, 1, '2026-12-13', '09:00:00', 15, 0), -- Kakum National Park English tour (Dec 13, 9:00 AM)
+(2, 1, 2, '2026-12-13', '11:00:00', 15, 0), -- Kakum National Park Twi tour (Dec 13, 11:00 AM)
+(2, 1, 3, '2026-12-13', '13:00:00', 15, 0), -- Kakum National Park French tour (Dec 13, 1:00 PM)
+(2, 1, 4, '2026-12-13', '15:00:00', 15, 0), -- Kakum National Park Spanish tour (Dec 13, 3:00 PM)
+
+-- Mole National Park (English, Twi, French, Spanish)
+(3, 1, 1, '2026-12-07', '08:00:00', 15, 0), -- Mole National Park English tour (Dec 7, 8:00 AM)
+(3, 1, 2, '2026-12-07', '10:00:00', 15, 0), -- Mole National Park Twi tour (Dec 7, 10:00 AM)
+(3, 1, 3, '2026-12-07', '14:00:00', 15, 0), -- Mole National Park French tour (Dec 7, 2:00 PM)
+(3, 1, 4, '2026-12-07', '16:00:00', 15, 0), -- Mole National Park Spanish tour (Dec 7, 4:00 PM)
+(3, 1, 1, '2026-12-14', '08:00:00', 15, 0), -- Mole National Park English tour (Dec 14, 8:00 AM)
+(3, 1, 2, '2026-12-14', '10:00:00', 15, 0), -- Mole National Park Twi tour (Dec 14, 10:00 AM)
+(3, 1, 3, '2026-12-14', '14:00:00', 15, 0), -- Mole National Park French tour (Dec 14, 2:00 PM)
+(3, 1, 4, '2026-12-14', '16:00:00', 15, 0); -- Mole National Park Spanish tour (Dec 14, 4:00 PM)
 
 
 
@@ -383,12 +408,6 @@ SET
     status = 'active'
 WHERE name = 'Mole National Park';
 
--- Display the updated destination records.
-SELECT id, name, category, status
-FROM sites
-ORDER BY id;
-
-
 -- Cape Coast Castle images
 UPDATE site_images
 SET image_path = 'images/destinations/cape-coast-castle/aerial-view.jpg.jpeg'
@@ -445,3 +464,31 @@ WHERE id = 2;
 UPDATE sites
 SET tour_embed_url = 'https://www.google.com/maps/embed?pb=!4v1795908306576!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ3NtYl9EdHdF!2m2!1d5.103602568601501!2d-1.240942743270341!3f164.68916019007924!4f-6.479506051426156!5f0.7820865974627469'
 WHERE id = 1;
+
+-- Save the interactive 360° satellite/map view for Mole National Park.
+UPDATE sites -- Populate Mole National Park embed URL for fresh database imports
+SET tour_embed_url = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15714.6!2d-1.8555!3d9.2610!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xfd41c24e4b2b11d%3A0x49c96c7e7c5a18a2!2sMole%20National%20Park!5e1!3m2!1sen!2sgh!4v1700000000000' -- Google Maps satellite embed centered on Mole National Park
+WHERE id = 3; -- Target Mole National Park (site ID 3)
+
+-- ============================================
+-- SAMPLE DATA 16: SITE_PANORAMAS
+-- Stores the 9 interactive 360° equirectangular photo viewpoints (3 per destination).
+-- ============================================
+
+INSERT INTO site_panoramas -- Seed 360° photo viewpoints for all 3 active destinations
+    (site_id, image_path, title_key, desc_key, start_lon, start_lat, sort_order) -- Columns matching site_panoramas schema
+VALUES
+-- Cape Coast Castle 360° panoramic photo viewpoints (site ID 1)
+(1, 'images/panoramas/cape-coast-courtyard-360.jpg', 'vt_p1_1_title', 'vt_s1_h1_desc', 0, 0, 1), -- Main Courtyard 360°
+(1, 'images/panoramas/cape-coast-cannons-360.jpg', 'vt_p1_2_title', 'vt_s1_h2_desc', 15, -2, 2), -- Seaward Cannons & Coast 360°
+(1, 'images/panoramas/cape-coast-veranda-360.jpg', 'vt_p1_3_title', 'vt_s1_h4_desc', -10, 2, 3), -- Upper Veranda Overlook 360°
+
+-- Kakum National Park 360° panoramic photo viewpoints (site ID 2)
+(2, 'images/panoramas/kakum-canopy-bridge-360.jpg', 'vt_p2_1_title', 'vt_s2_h2_desc', 0, 0, 1), -- Canopy Walkway Bridge 360°
+(2, 'images/panoramas/kakum-treehouse-360.jpg', 'vt_p2_2_title', 'vt_s2_h3_desc', 10, 0, 2), -- Treehouse Platform 360°
+(2, 'images/panoramas/kakum-rainforest-mist-360.jpg', 'vt_p2_3_title', 'vt_s2_h4_desc', -15, 4, 3), -- Sunrise Rainforest Mist 360°
+
+-- Mole National Park 360° panoramic photo viewpoints (site ID 3)
+(3, 'images/panoramas/mole-watering-hole-360.jpg', 'vt_p3_1_title', 'vt_s3_h2_desc', 0, -2, 1), -- Elephant Watering Hole 360°
+(3, 'images/panoramas/mole-escarpment-360.jpg', 'vt_p3_2_title', 'vt_s3_h1_desc', 10, -3, 2), -- Escarpment Terrace 360°
+(3, 'images/panoramas/mole-safari-trail-360.jpg', 'vt_p3_3_title', 'vt_s3_h4_desc', -12, 0, 3); -- Golden Hour Safari Trail 360°
