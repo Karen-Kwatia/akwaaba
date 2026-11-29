@@ -44,6 +44,28 @@ document.addEventListener('DOMContentLoaded', function () {
     // (data-site-id="1"). We send it to get_slots.php.
     const siteId = languageSelect.dataset.siteId;
 
+    // Text in the tourist's language, printed by book.php as
+    // window.BOOKING_TEXT. If it's missing, fall back to English.
+    const TEXT = window.BOOKING_TEXT || {
+        loading_dates: 'Loading available dates...',
+        load_error: 'Sorry, we could not load the tour dates. Please try again.',
+        no_tours_lang: 'No tours are available in this language right now.',
+        spaces_left_of: '%1$d of %2$d left',
+        guide_label: 'Guide: %s',
+        almost_full: 'Almost full'
+    };
+
+    // Fill the placeholders in a piece of text, the same way PHP's
+    // vsprintf() does: fill('%1$d of %2$d left', 13, 15) -> "13 of 15 left".
+    function fill(text, ...values) {
+        let next = 0;
+        return text.replace(/%(?:(\d)\$)?[sd]/g, function (match, position) {
+            // "%2$d" means "use the 2nd value"; plain "%s" means "the next one".
+            const index = position ? Number(position) - 1 : next++;
+            return values[index];
+        });
+    }
+
     // This will hold the slots we get back, grouped by date:
     // { "2026-12-05": [slot, slot], "2026-12-06": [slot] }
     let slotsByDate = {};
@@ -106,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Let the tourist know we are fetching the slots.
-        showMessage('Loading available dates...');
+        showMessage(TEXT.loading_dates);
 
         // Build the address of get_slots.php with our two values.
         // encodeURIComponent() makes the values safe to put in a web address.
@@ -134,7 +156,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // If anything went wrong (no internet, server error...).
             .catch(function () {
-                showMessage('Sorry, we could not load the tour dates. Please try again.');
+                showMessage(TEXT.load_error);
             });
     });
 
@@ -164,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // If there are no dates, tell the tourist and stop.
         if (dates.length === 0) {
-            showMessage('No tours are available in this language right now.');
+            showMessage(TEXT.no_tours_lang);
             return;
         }
 
@@ -221,11 +243,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const time = document.createElement('strong');
             time.textContent = slot.time_label;
 
-            // Second line: spaces left and guide,
+            // Second line: spaces left and guide, in the tourist's language,
             // e.g. "13 of 15 left · Guide: Yaa Boateng".
+            // Slots with 3 or fewer spaces also say "Almost full".
             const details = document.createElement('span');
-            details.textContent = slot.spaces_left + ' of ' + slot.capacity
-                                + ' left · Guide: ' + slot.guide_name;
+            details.textContent = (slot.spaces_left <= 3 ? TEXT.almost_full + ' · ' : '')
+                                + fill(TEXT.spaces_left_of, slot.spaces_left, slot.capacity)
+                                + ' · ' + fill(TEXT.guide_label, slot.guide_name);
 
             // Put both lines inside the button.
             button.appendChild(time);

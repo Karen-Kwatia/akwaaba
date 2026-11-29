@@ -17,6 +17,9 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations: bt(), bookingDate(), ...
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can see a booking; others go to login.
 requireLogin('../auth/login.php');
 
@@ -34,6 +37,8 @@ $bookingId = isset($_GET['booking_id']) ? (int) $_GET['booking_id'] : 0;
 // Get the booking with its slot, site, language and guide.
 // "bookings.user_id = ?" makes sure people can't see someone
 // else's booking just by changing the number in the address.
+// The guide tables use LEFT JOIN: if a tour has no guide assigned
+// yet, the booking still shows (with "Guide to be confirmed").
 $bookingQuery = $pdo->prepare(
     "SELECT bookings.id,
             bookings.num_people,
@@ -47,13 +52,14 @@ $bookingQuery = $pdo->prepare(
             sites.name      AS site_name,
             sites.region    AS site_region,
             languages.name  AS language_name,
+            languages.code  AS language_code,
             users.name      AS guide_name
      FROM bookings
      INNER JOIN tour_slots ON bookings.slot_id = tour_slots.id
      INNER JOIN sites      ON tour_slots.site_id = sites.id
      INNER JOIN languages  ON tour_slots.language_id = languages.id
-     INNER JOIN guides     ON tour_slots.guide_id = guides.id
-     INNER JOIN users      ON guides.user_id = users.id
+     LEFT JOIN guides      ON tour_slots.guide_id = guides.id
+     LEFT JOIN users       ON guides.user_id = users.id
      WHERE bookings.id = ?
        AND bookings.user_id = ?"
 );
@@ -74,16 +80,8 @@ if ($booking) {
     // with zeros to 6 digits, e.g. booking 3 becomes AK360-000003.
     $reference = 'AK360-' . str_pad($booking['id'], 6, '0', STR_PAD_LEFT);
 
-    // A friendly label for each booking status.
-    $statusLabels = [
-        'pending'   => 'Awaiting payment',
-        'confirmed' => 'Confirmed',
-        'cancelled' => 'Cancelled',
-        'completed' => 'Completed',
-    ];
-
-    // Pick this booking's label (or show the raw status if unknown).
-    $statusLabel = $statusLabels[$booking['status']] ?? $booking['status'];
+    // The booking status in the tourist's language, e.g. "Awaiting payment".
+    $statusLabel = bookingStatus($booking['status']);
 
     // Get the latest successful (or pay-at-site) payment for this
     // booking, if there is one, to show how it was paid.
@@ -97,9 +95,12 @@ if ($booking) {
     $paymentQuery->execute([$booking['id']]);
     $payment = $paymentQuery->fetch();
 
-    // Friendly names for the payment methods and statuses.
-    $methodLabels = ['momo' => 'Mobile Money', 'card' => 'Card', 'pay_at_site' => 'Pay at site'];
-    $paymentStatusLabels = ['paid' => 'Paid', 'pending' => 'To pay at the site', 'refunded' => 'Refunded'];
+    // Payment method and status in the tourist's language,
+    // e.g. 'card' -> "Card", 'paid' -> "Paid".
+    if ($payment) {
+        $methodLabel = bt('method_' . $payment['method']);
+        $paymentStatusLabel = bt('pstatus_' . $payment['status']);
+    }
 }
 
 // Show the shared header and navigation.
@@ -115,9 +116,9 @@ require_once __DIR__ . '/../includes/header.php';
          BOOKING NOT FOUND (wrong id, or not this user's)
          ================================================= -->
     <section class="content-card">
-        <h1>Booking not found</h1>
-        <p class="booking-message">We couldn't find that booking on your account.</p>
-        <a href="book.php" class="btn btn-primary">Book a tour</a>
+        <h1><?php echo htmlspecialchars(bt('booking_not_found')); ?></h1>
+        <p class="booking-message"><?php echo htmlspecialchars(bt('booking_not_found_text')); ?></p>
+        <a href="book.php" class="btn btn-primary"><?php echo htmlspecialchars(bt('book_a_tour')); ?></a>
     </section>
 
 <?php else: ?>
@@ -128,7 +129,7 @@ require_once __DIR__ . '/../includes/header.php';
     <section class="content-card ticket">
 
         <!-- Success message at the top. -->
-        <p class="ticket-success">Your booking has been received!</p>
+        <p class="ticket-success"><?php echo htmlspecialchars(bt('booking_received')); ?></p>
 
         <!-- The booking reference, big and clear. -->
         <h1><?php echo htmlspecialchars($reference); ?></h1>
@@ -144,14 +145,16 @@ require_once __DIR__ . '/../includes/header.php';
 
             <!-- Left side: the tour details. -->
             <ul class="tour-summary">
-                <li><span>Site</span><strong><?php echo htmlspecialchars($booking['site_name']); ?></strong></li>
-                <li><span>Region</span><strong><?php echo htmlspecialchars($booking['site_region']); ?></strong></li>
-                <li><span>Date</span><strong><?php echo date('l j F Y', strtotime($booking['tour_date'])); ?></strong></li>
-                <li><span>Time</span><strong><?php echo date('g:i A', strtotime($booking['start_time'])); ?></strong></li>
-                <li><span>Language</span><strong><?php echo htmlspecialchars($booking['language_name']); ?></strong></li>
-                <li><span>Guide</span><strong><?php echo htmlspecialchars($booking['guide_name']); ?></strong></li>
-                <li><span>People</span><strong><?php echo (int) $booking['num_people']; ?></strong></li>
-                <li><span>Total</span><strong>GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('site')); ?></span><strong><?php echo htmlspecialchars($booking['site_name']); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('region')); ?></span><strong><?php echo htmlspecialchars($booking['site_region']); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('date')); ?></span><strong><?php echo htmlspecialchars(bookingDate($booking['tour_date'])); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('time')); ?></span><strong><?php echo htmlspecialchars(bookingTime($booking['start_time'])); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('language')); ?></span><strong><?php echo htmlspecialchars(bookingLanguageName($booking['language_code'], $booking['language_name'])); ?></strong></li>
+
+                <!-- If no guide is assigned yet, show "Guide to be confirmed". -->
+                <li><span><?php echo htmlspecialchars(bt('guide')); ?></span><strong><?php echo htmlspecialchars($booking['guide_name'] ?? bt('guide_tbc')); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('people')); ?></span><strong><?php echo (int) $booking['num_people']; ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('total')); ?></span><strong>GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?></strong></li>
             </ul>
 
             <!-- Right side: the QR code. -->
@@ -163,7 +166,7 @@ require_once __DIR__ . '/../includes/header.php';
                      will scan it to check the group in. -->
                 <div id="qr-code" data-token="<?php echo htmlspecialchars($booking['qr_token']); ?>"></div>
 
-                <p class="small-print">Show this QR code to your guide at the site.</p>
+                <p class="small-print"><?php echo htmlspecialchars(bt('show_qr')); ?></p>
             </div>
         </div>
 
@@ -171,16 +174,16 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if ($booking['status'] === 'pending'): ?>
 
             <!-- Not paid yet: ask them to pay, with a Pay now button. -->
-            <p class="booking-message">Please pay to confirm your place.</p>
-            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary">Pay now</a>
+            <p class="booking-message"><?php echo htmlspecialchars(bt('please_pay')); ?></p>
+            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary"><?php echo htmlspecialchars(bt('pay_now')); ?></a>
 
         <?php elseif ($payment): ?>
 
             <!-- Paid (or reserved to pay at site): show the payment details. -->
             <ul class="tour-summary payment-summary">
-                <li><span>Payment</span><strong><?php echo htmlspecialchars($methodLabels[$payment['method']] ?? $payment['method']); ?></strong></li>
-                <li><span>Payment status</span><strong><?php echo htmlspecialchars($paymentStatusLabels[$payment['status']] ?? $payment['status']); ?></strong></li>
-                <li><span>Transaction ref</span><strong><?php echo htmlspecialchars($payment['provider_ref']); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('payment')); ?></span><strong><?php echo htmlspecialchars($methodLabel); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('payment_status')); ?></span><strong><?php echo htmlspecialchars($paymentStatusLabel); ?></strong></li>
+                <li><span><?php echo htmlspecialchars(bt('transaction_ref')); ?></span><strong><?php echo htmlspecialchars($payment['provider_ref']); ?></strong></li>
             </ul>
 
         <?php endif; ?>
@@ -189,11 +192,11 @@ require_once __DIR__ . '/../includes/header.php';
              window.print() opens the browser's print window, which can
              also save the ticket as a PDF. -->
         <div class="ticket-actions">
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print ticket</button>
-            <a href="book.php" class="btn btn-secondary">Book another tour</a>
+            <button type="button" class="btn btn-primary" onclick="window.print()"><?php echo htmlspecialchars(bt('print_ticket')); ?></button>
+            <a href="book.php" class="btn btn-secondary"><?php echo htmlspecialchars(bt('book_another')); ?></a>
 
             <!-- Link to the list of all this tourist's bookings. -->
-            <a href="my_bookings.php" class="btn btn-secondary">My bookings</a>
+            <a href="my_bookings.php" class="btn btn-secondary"><?php echo htmlspecialchars(bt('my_bookings')); ?></a>
         </div>
 
     </section>

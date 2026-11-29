@@ -19,6 +19,10 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations, so error messages are in the
+// tourist's language.
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users may continue; others go to the login page.
 requireLogin('../auth/login.php');
 
@@ -55,7 +59,7 @@ $slotId = isset($_POST['slot_id']) ? (int) $_POST['slot_id'] : 0;
 
 // Only tourist accounts can book (not guides or admins).
 if (($_SESSION['user_role'] ?? '') !== 'tourist') {
-    backWithError($slotId, 'Only tourist accounts can book tours.');
+    backWithError($slotId, bt('err_tourist_only'));
 }
 
 // Check the security token matches the one in the session.
@@ -63,7 +67,7 @@ if (($_SESSION['user_role'] ?? '') !== 'tourist') {
 // the form didn't come from our own page.
 $sentToken = $_POST['csrf_token'] ?? '';
 if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $sentToken)) {
-    backWithError($slotId, 'Your session expired. Please try again.');
+    backWithError($slotId, bt('err_session'));
 }
 
 // -----------------------------------------------------
@@ -110,7 +114,7 @@ try {
     // If the slot doesn't exist or has passed, cancel and go back.
     if (!$slot) {
         $pdo->rollBack();
-        backWithError($slotId, 'This tour is no longer available.');
+        backWithError($slotId, bt('err_unavailable'));
     }
 
     // Work out how many spaces are still free right now.
@@ -138,7 +142,7 @@ try {
         // Negative numbers make no sense, so stop.
         if ($count < 0) {
             $pdo->rollBack();
-            backWithError($slotId, 'Ticket numbers cannot be negative.');
+            backWithError($slotId, bt('err_negative'));
         }
 
         // Add these people to the total number of people.
@@ -151,13 +155,13 @@ try {
     // They must book at least one ticket.
     if ($numPeople < 1) {
         $pdo->rollBack();
-        backWithError($slotId, 'Please choose at least one ticket.');
+        backWithError($slotId, bt('err_at_least_one'));
     }
 
     // They can't book more people than there are spaces.
     if ($numPeople > $spacesLeft) {
         $pdo->rollBack();
-        backWithError($slotId, 'Sorry, only ' . $spacesLeft . ' spaces are left on this tour.');
+        backWithError($slotId, bt('only_spaces_left', $spacesLeft));
     }
 
     // Make a unique random code for this booking.
@@ -201,7 +205,7 @@ try {
     }
 
     // Tell the tourist politely instead of showing a scary error.
-    backWithError($slotId, 'Sorry, something went wrong saving your booking. Please try again.');
+    backWithError($slotId, bt('err_generic'));
 }
 
 // -----------------------------------------------------

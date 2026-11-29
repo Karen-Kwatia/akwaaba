@@ -16,6 +16,9 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations: bt(), bookingDate(), ...
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can see their bookings.
 requireLogin('../auth/login.php');
 
@@ -54,6 +57,7 @@ $bookingQuery = $pdo->prepare(
             tour_slots.start_time,
             sites.name     AS site_name,
             languages.name AS language_name,
+            languages.code AS language_code,
 
             -- 1 if the tour hasn't started yet, otherwise 0.
             -- TIMESTAMP() joins the date and time into one moment.
@@ -96,13 +100,6 @@ foreach ($bookingQuery->fetchAll() as $booking) {
 // Show the newest past bookings first (reverse the list).
 $past = array_reverse($past);
 
-// Friendly words for each status (same as the ticket page).
-$statusLabels = [
-    'pending'   => 'Awaiting payment',
-    'confirmed' => 'Confirmed',
-    'cancelled' => 'Cancelled',
-    'completed' => 'Completed',
-];
 
 // Show the shared header.
 require_once __DIR__ . '/../includes/header.php';
@@ -113,7 +110,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="content-card">
 
-    <h1>My bookings</h1>
+    <h1><?php echo htmlspecialchars(bt('my_bookings')); ?></h1>
 
     <!-- Success or error message from cancelling/rescheduling. -->
     <?php if ($successMessage): ?>
@@ -124,13 +121,13 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <!-- ================= UPCOMING BOOKINGS ================= -->
-    <h2>Upcoming</h2>
+    <h2><?php echo htmlspecialchars(bt('upcoming')); ?></h2>
 
     <?php if (!$upcoming): ?>
 
         <!-- No upcoming bookings yet. -->
-        <p>You have no upcoming tours.</p>
-        <a href="book.php" class="btn btn-primary">Book a tour</a>
+        <p><?php echo htmlspecialchars(bt('no_upcoming')); ?></p>
+        <a href="book.php" class="btn btn-primary"><?php echo htmlspecialchars(bt('book_a_tour')); ?></a>
 
     <?php else: ?>
 
@@ -144,17 +141,16 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="booking-card-head">
                         <h3><?php echo htmlspecialchars($booking['site_name']); ?></h3>
                         <span class="status-badge status-<?php echo htmlspecialchars($booking['status']); ?>">
-                            <?php echo htmlspecialchars($statusLabels[$booking['status']] ?? $booking['status']); ?>
+                            <?php echo htmlspecialchars(bookingStatus($booking['status'])); ?>
                         </span>
                     </div>
 
                     <!-- Date, time, language, people and price on one line. -->
                     <p class="booking-card-meta">
                         AK360-<?php echo str_pad($booking['id'], 6, '0', STR_PAD_LEFT); ?>
-                        &middot; <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-                        at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-                        &middot; <?php echo htmlspecialchars($booking['language_name']); ?>
-                        &middot; <?php echo (int) $booking['num_people']; ?> people
+                        &middot; <?php echo htmlspecialchars(bt('date_at_time', bookingDate($booking['tour_date']), bookingTime($booking['start_time']))); ?>
+                        &middot; <?php echo htmlspecialchars(bookingLanguageName($booking['language_code'], $booking['language_name'])); ?>
+                        &middot; <?php echo htmlspecialchars(bt('people_n', (int) $booking['num_people'])); ?>
                         &middot; GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?>
                     </p>
 
@@ -163,31 +159,31 @@ require_once __DIR__ . '/../includes/header.php';
 
                         <!-- Not paid yet: show a Pay now button first. -->
                         <?php if ($booking['status'] === 'pending'): ?>
-                            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary">Pay now</a>
+                            <a href="pay.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-primary"><?php echo htmlspecialchars(bt('pay_now')); ?></a>
                         <?php endif; ?>
 
                         <!-- View the ticket and QR code. -->
-                        <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary">View ticket</a>
+                        <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary"><?php echo htmlspecialchars(bt('view_ticket')); ?></a>
 
                         <?php if ($booking['can_change']): ?>
 
                             <!-- Reschedule: opens a page to pick another time. -->
-                            <a href="reschedule.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary">Reschedule</a>
+                            <a href="reschedule.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary"><?php echo htmlspecialchars(bt('reschedule')); ?></a>
 
                             <!-- Cancel: a small form so it is sent with POST.
                                  onsubmit asks "Are you sure?" first; if they
                                  click Cancel in that box, nothing is sent. -->
                             <form action="cancel.php" method="post" class="inline-form"
-                                  onsubmit="return confirm('Cancel this booking? This cannot be undone.');">
+                                  onsubmit="return confirm(<?php echo htmlspecialchars(json_encode(bt('cancel_confirm'), JSON_UNESCAPED_UNICODE)); ?>);">
                                 <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
                                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
-                                <button type="submit" class="btn btn-danger">Cancel booking</button>
+                                <button type="submit" class="btn btn-danger"><?php echo htmlspecialchars(bt('cancel_booking')); ?></button>
                             </form>
 
                         <?php else: ?>
 
                             <!-- Less than 24 hours to go: explain why the buttons are missing. -->
-                            <span class="small-print">This tour starts within 24 hours, so it can no longer be changed or cancelled online.</span>
+                            <span class="small-print"><?php echo htmlspecialchars(bt('within_24h')); ?></span>
 
                         <?php endif; ?>
                     </div>
@@ -201,7 +197,7 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- ============ PAST AND CANCELLED BOOKINGS ============ -->
     <?php if ($past): ?>
 
-        <h2>Past and cancelled</h2>
+        <h2><?php echo htmlspecialchars(bt('past_cancelled')); ?></h2>
 
         <div class="booking-list">
             <?php foreach ($past as $booking): ?>
@@ -211,14 +207,13 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="booking-card-head">
                         <h3><?php echo htmlspecialchars($booking['site_name']); ?></h3>
                         <span class="status-badge status-<?php echo htmlspecialchars($booking['status']); ?>">
-                            <?php echo htmlspecialchars($statusLabels[$booking['status']] ?? $booking['status']); ?>
+                            <?php echo htmlspecialchars(bookingStatus($booking['status'])); ?>
                         </span>
                     </div>
                     <p class="booking-card-meta">
                         AK360-<?php echo str_pad($booking['id'], 6, '0', STR_PAD_LEFT); ?>
-                        &middot; <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-                        at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-                        &middot; <?php echo (int) $booking['num_people']; ?> people
+                        &middot; <?php echo htmlspecialchars(bt('date_at_time', bookingDate($booking['tour_date']), bookingTime($booking['start_time']))); ?>
+                        &middot; <?php echo htmlspecialchars(bt('people_n', (int) $booking['num_people'])); ?>
                     </p>
                 </article>
 

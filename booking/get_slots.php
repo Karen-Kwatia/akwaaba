@@ -17,6 +17,10 @@
 // We only need the database here, not the login system.
 require_once __DIR__ . '/../includes/db.php';
 
+// Load the booking translations, so dates, times and the
+// guide label come back in the tourist's language.
+require_once __DIR__ . '/booking_lang.php';
+
 // Tell the browser our reply is JSON, not an HTML page.
 header('Content-Type: application/json');
 
@@ -36,7 +40,7 @@ if ($siteId <= 0 || $languageId <= 0) {
     http_response_code(400);
 
     // Send an error message as JSON and stop the script.
-    echo json_encode(['error' => 'Please choose a site and a language.']);
+    echo json_encode(['error' => bt('choose_language')], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -47,6 +51,8 @@ if ($siteId <= 0 || $languageId <= 0) {
 // Get each slot's id, date, time, spaces left and guide name.
 // We join three tables: tour_slots -> guides -> users,
 // because the guide's name is stored in the users table.
+// LEFT JOIN keeps a slot even if no guide is assigned yet
+// (the guide name is then empty and we show "Guide to be confirmed").
 $slotQuery = $pdo->prepare(
     "SELECT tour_slots.id,
             tour_slots.tour_date,
@@ -56,8 +62,8 @@ $slotQuery = $pdo->prepare(
             tour_slots.capacity,
             users.name AS guide_name
      FROM tour_slots
-     INNER JOIN guides ON tour_slots.guide_id = guides.id
-     INNER JOIN users  ON guides.user_id = users.id
+     LEFT JOIN guides ON tour_slots.guide_id = guides.id
+     LEFT JOIN users  ON guides.user_id = users.id
      WHERE tour_slots.site_id = ?
        AND tour_slots.language_id = ?
        -- only slots that are not full
@@ -85,10 +91,6 @@ $slots = [];
 
 foreach ($rows as $row) {
 
-    // Turn the date text (e.g. 2026-12-05) into a timestamp
-    // so we can format it in a friendly way.
-    $dateStamp = strtotime($row['tour_date']);
-
     // Add one slot to the list, with ready-to-show labels.
     $slots[] = [
         // The slot's id, sent to the next step when chosen.
@@ -97,11 +99,11 @@ foreach ($rows as $row) {
         // The raw date, used to group slots by day.
         'date' => $row['tour_date'],
 
-        // Friendly date, e.g. "Sat 5 Dec 2026".
-        'date_label' => date('D j M Y', $dateStamp),
+        // Friendly date in the tourist's language, e.g. "Sat 5 Dec 2026".
+        'date_label' => bookingDate($row['tour_date']),
 
-        // Friendly time, e.g. "9:00 AM".
-        'time_label' => date('g:i A', strtotime($row['start_time'])),
+        // Friendly time in the tourist's language, e.g. "9:00 AM".
+        'time_label' => bookingTime($row['start_time']),
 
         // How many places are still free, e.g. 13.
         'spaces_left' => (int) $row['spaces_left'],
@@ -109,10 +111,11 @@ foreach ($rows as $row) {
         // The maximum group size, e.g. 15.
         'capacity' => (int) $row['capacity'],
 
-        // The guide leading this tour.
-        'guide_name' => $row['guide_name'],
+        // The guide leading this tour, or "Guide to be confirmed"
+        // if no guide has been assigned yet.
+        'guide_name' => $row['guide_name'] ?? bt('guide_tbc'),
     ];
 }
 
 // Convert the list to JSON text and send it to the browser.
-echo json_encode(['slots' => $slots]);
+echo json_encode(['slots' => $slots], JSON_UNESCAPED_UNICODE);

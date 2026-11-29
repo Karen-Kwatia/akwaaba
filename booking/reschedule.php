@@ -20,6 +20,9 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations: bt(), bookingDate(), ...
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can reschedule.
 requireLogin('../auth/login.php');
 
@@ -73,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Check the security token.
     $sentToken = $_POST['csrf_token'] ?? '';
     if (!hash_equals($_SESSION['csrf_token'], $sentToken)) {
-        backToMyBookings('booking_error', 'Your session expired. Please try again.');
+        backToMyBookings('booking_error', bt('err_session'));
     }
 
     // The new slot the tourist picked.
@@ -90,15 +93,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Check the booking can still be changed.
         if (!$booking) {
             $pdo->rollBack();
-            backToMyBookings('booking_error', 'We could not find that booking.');
+            backToMyBookings('booking_error', bt('err_booking_not_found'));
         }
         if (!in_array($booking['status'], ['pending', 'confirmed'], true) || !$booking['can_change']) {
             $pdo->rollBack();
-            backToMyBookings('booking_error', 'This booking can no longer be rescheduled.');
+            backToMyBookings('booking_error', bt('err_cannot_reschedule'));
         }
         if ($newSlotId === (int) $booking['slot_id']) {
             $pdo->rollBack();
-            backToMyBookings('booking_error', 'Please choose a different time.');
+            backToMyBookings('booking_error', bt('err_choose_different'));
         }
 
         // Lock BOTH slots (old and new) so nobody else changes
@@ -127,14 +130,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // more than 24 hours away.
         if (!$newSlot || (int) $newSlot['site_id'] !== (int) $booking['site_id'] || !$newSlot['far_enough']) {
             $pdo->rollBack();
-            backToMyBookings('booking_error', 'That time is not available. Please choose another.');
+            backToMyBookings('booking_error', bt('err_time_unavailable'));
         }
 
         // The new slot must have room for the whole group.
         $spacesLeft = (int) $newSlot['capacity'] - (int) $newSlot['booked_count'];
         if ($spacesLeft < (int) $booking['num_people']) {
             $pdo->rollBack();
-            backToMyBookings('booking_error', 'Sorry, that time no longer has enough spaces for your group.');
+            backToMyBookings('booking_error', bt('err_not_enough_spaces'));
         }
 
         // Give the old slot's spaces back (never below zero).
@@ -164,12 +167,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        backToMyBookings('booking_error', 'Sorry, something went wrong. Please try again.');
+        backToMyBookings('booking_error', bt('err_generic'));
     }
 
     // Success: back to the list with a message.
     $reference = 'AK360-' . str_pad($bookingId, 6, '0', STR_PAD_LEFT);
-    backToMyBookings('booking_success', 'Booking ' . $reference . ' has been moved to the new time.');
+    backToMyBookings('booking_success', bt('msg_moved', $reference));
 }
 
 // =====================================================
@@ -181,7 +184,7 @@ $booking = findMyBooking($pdo, $bookingId);
 
 // If it can't be rescheduled, explain on My bookings.
 if (!$booking || !in_array($booking['status'], ['pending', 'confirmed'], true) || !$booking['can_change']) {
-    backToMyBookings('booking_error', 'This booking can no longer be rescheduled.');
+    backToMyBookings('booking_error', bt('err_cannot_reschedule'));
 }
 
 // Find other times at the same site that:
@@ -192,11 +195,13 @@ $slotQuery = $pdo->prepare(
     "SELECT tour_slots.id, tour_slots.tour_date, tour_slots.start_time,
             (tour_slots.capacity - tour_slots.booked_count) AS spaces_left,
             languages.name AS language_name,
+            languages.code AS language_code,
             users.name     AS guide_name
      FROM tour_slots
      INNER JOIN languages ON tour_slots.language_id = languages.id
-     INNER JOIN guides    ON tour_slots.guide_id = guides.id
-     INNER JOIN users     ON guides.user_id = users.id
+     -- LEFT JOIN keeps times that have no guide assigned yet.
+     LEFT JOIN guides     ON tour_slots.guide_id = guides.id
+     LEFT JOIN users      ON guides.user_id = users.id
      WHERE tour_slots.site_id = ?
        AND tour_slots.id <> ?
        AND (tour_slots.capacity - tour_slots.booked_count) >= ?
@@ -215,21 +220,20 @@ require_once __DIR__ . '/../includes/header.php';
 
 <section class="content-card">
 
-    <h1>Reschedule your tour</h1>
+    <h1><?php echo htmlspecialchars(bt('reschedule_title')); ?></h1>
 
     <!-- The booking's current details. -->
     <p>
         <strong><?php echo htmlspecialchars($booking['site_name']); ?></strong>
-        &middot; currently <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-        at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-        &middot; <?php echo (int) $booking['num_people']; ?> people
+        &middot; <?php echo htmlspecialchars(bt('currently', bt('date_at_time', bookingDate($booking['tour_date']), bookingTime($booking['start_time'])))); ?>
+        &middot; <?php echo htmlspecialchars(bt('people_n', (int) $booking['num_people'])); ?>
     </p>
 
     <?php if (!$slots): ?>
 
         <!-- No other time has room for the group. -->
-        <p class="booking-message">Sorry, there are no other times with enough spaces for your group right now.</p>
-        <a href="my_bookings.php" class="btn btn-secondary">Back to my bookings</a>
+        <p class="booking-message"><?php echo htmlspecialchars(bt('no_other_times')); ?></p>
+        <a href="my_bookings.php" class="btn btn-secondary"><?php echo htmlspecialchars(bt('back_to_bookings')); ?></a>
 
     <?php else: ?>
 
@@ -240,7 +244,7 @@ require_once __DIR__ . '/../includes/header.php';
             <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
-            <p class="step-label">Choose a new time</p>
+            <p class="step-label"><?php echo htmlspecialchars(bt('choose_new_time')); ?></p>
 
             <!-- One radio button per available time. Radio buttons
                  with the same name let you pick only one. -->
@@ -250,12 +254,11 @@ require_once __DIR__ . '/../includes/header.php';
                         <input type="radio" name="new_slot_id" value="<?php echo (int) $slot['id']; ?>" required>
                         <span>
                             <strong>
-                                <?php echo date('D j M Y', strtotime($slot['tour_date'])); ?>
-                                at <?php echo date('g:i A', strtotime($slot['start_time'])); ?>
+                                <?php echo htmlspecialchars(bt('date_at_time', bookingDate($slot['tour_date']), bookingTime($slot['start_time']))); ?>
                             </strong>
-                            <?php echo htmlspecialchars($slot['language_name']); ?>
-                            &middot; Guide: <?php echo htmlspecialchars($slot['guide_name']); ?>
-                            &middot; <?php echo (int) $slot['spaces_left']; ?> spaces left
+                            <?php echo htmlspecialchars(bookingLanguageName($slot['language_code'], $slot['language_name'])); ?>
+                            &middot; <?php echo htmlspecialchars(bt('guide_label', $slot['guide_name'] ?? bt('guide_tbc'))); ?>
+                            &middot; <?php echo htmlspecialchars(bt('spaces_left_n', (int) $slot['spaces_left'])); ?>
                         </span>
                     </label>
                 <?php endforeach; ?>
@@ -263,8 +266,8 @@ require_once __DIR__ . '/../includes/header.php';
 
             <!-- Submit, or go back without changing anything. -->
             <div class="ticket-actions">
-                <button type="submit" class="btn btn-primary">Move my booking</button>
-                <a href="my_bookings.php" class="btn btn-secondary">Keep current time</a>
+                <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(bt('move_booking')); ?></button>
+                <a href="my_bookings.php" class="btn btn-secondary"><?php echo htmlspecialchars(bt('keep_time')); ?></a>
             </div>
         </form>
 

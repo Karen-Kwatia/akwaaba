@@ -16,6 +16,10 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations, so messages are in the
+// tourist's language.
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can cancel bookings.
 requireLogin('../auth/login.php');
 
@@ -47,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Check the security token matches the one in the session.
 $sentToken = $_POST['csrf_token'] ?? '';
 if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $sentToken)) {
-    backToMyBookings('booking_error', 'Your session expired. Please try again.');
+    backToMyBookings('booking_error', bt('err_session'));
 }
 
 // Which booking to cancel. (int) makes it a safe number.
@@ -81,19 +85,19 @@ try {
     // Not found, or not this tourist's booking.
     if (!$booking) {
         $pdo->rollBack();
-        backToMyBookings('booking_error', 'We could not find that booking.');
+        backToMyBookings('booking_error', bt('err_booking_not_found'));
     }
 
     // Only pending or confirmed bookings can be cancelled.
     if (!in_array($booking['status'], ['pending', 'confirmed'], true)) {
         $pdo->rollBack();
-        backToMyBookings('booking_error', 'This booking can no longer be cancelled.');
+        backToMyBookings('booking_error', bt('err_cannot_cancel'));
     }
 
     // Too close to the tour (less than 24 hours).
     if (!$booking['can_change']) {
         $pdo->rollBack();
-        backToMyBookings('booking_error', 'Tours can only be cancelled more than 24 hours before they start.');
+        backToMyBookings('booking_error', bt('err_24h_cancel'));
     }
 
     // Mark the booking as cancelled.
@@ -128,7 +132,7 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    backToMyBookings('booking_error', 'Sorry, something went wrong. Please try again.');
+    backToMyBookings('booking_error', bt('err_generic'));
 }
 
 // -----------------------------------------------------
@@ -137,4 +141,4 @@ try {
 
 // Booking reference for the message, e.g. AK360-000005.
 $reference = 'AK360-' . str_pad($bookingId, 6, '0', STR_PAD_LEFT);
-backToMyBookings('booking_success', 'Booking ' . $reference . ' has been cancelled.');
+backToMyBookings('booking_success', bt('msg_cancelled', $reference));

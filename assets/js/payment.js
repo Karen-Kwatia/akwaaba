@@ -33,6 +33,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const message = document.getElementById('payment-message');
     const amount = payButton.dataset.amount;
 
+    // Text in the tourist's language, printed by pay.php.
+    // Falls back to English if it's missing.
+    const TEXT = window.BOOKING_TEXT || {
+        pay_amount: 'Pay GHS %s',
+        reserve_site: 'Reserve and pay at site',
+        processing: 'Processing payment...',
+        err_momo_number: 'Please enter a valid 10-digit Mobile Money number, e.g. 0241234567.',
+        err_card_number: 'Please enter a valid card number.',
+        err_card_name: 'Please enter the name on the card.',
+        err_expiry: 'Please enter the expiry date as MM/YY, e.g. 08/28.',
+        err_cvv: 'Please enter the 3 or 4 digit CVV.'
+    };
+
     // The individual fields we check or format.
     const momoNumber = document.getElementById('momo-number');
     const cardName = document.getElementById('card-name');
@@ -61,9 +74,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Match the button text to the method.
         if (method === 'pay_at_site') {
-            payButton.textContent = 'Reserve and pay at site';
+            payButton.textContent = TEXT.reserve_site;
         } else {
-            payButton.textContent = 'Pay GHS ' + amount;
+            payButton.textContent = TEXT.pay_amount.replace('%s', amount);
         }
 
         // Clear any old message.
@@ -118,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // 10 digits starting with 0, e.g. 0241234567.
             if (!/^0\d{9}$/.test(momoNumber.value)) {
-                return 'Please enter a valid 10-digit Mobile Money number, e.g. 0241234567.';
+                return TEXT.err_momo_number;
             }
         }
 
@@ -126,17 +139,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Card number without spaces: 13 to 19 digits.
             if (!/^\d{13,19}$/.test(cardNumber.value.replace(/\s/g, ''))) {
-                return 'Please enter a valid card number.';
+                return TEXT.err_card_number;
             }
             if (cardName.value.trim() === '') {
-                return 'Please enter the name on the card.';
+                return TEXT.err_card_name;
             }
             // Month 01-12, a "/", then 2 digits for the year.
             if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry.value)) {
-                return 'Please enter the expiry date as MM/YY, e.g. 08/28.';
+                return TEXT.err_expiry;
             }
             if (!/^\d{3,4}$/.test(cardCvv.value)) {
-                return 'Please enter the 3 or 4 digit CVV.';
+                return TEXT.err_cvv;
             }
         }
 
@@ -160,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // All good: turn the button off (no double payments)
         // and show that the payment is being processed.
         payButton.disabled = true;
-        payButton.textContent = 'Processing payment...';
+        payButton.textContent = TEXT.processing;
     });
 
     // Set up the page correctly when it first opens.

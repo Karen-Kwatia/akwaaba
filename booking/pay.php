@@ -20,6 +20,9 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations: bt(), bookingDate(), ...
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can pay.
 requireLogin('../auth/login.php');
 
@@ -72,9 +75,9 @@ require_once __DIR__ . '/../includes/header.php';
          or the tour has passed)
          ================================================= -->
     <section class="content-card">
-        <h1>Payment not needed</h1>
-        <p class="booking-message">This booking doesn't need paying for. It may already be paid, cancelled or in the past.</p>
-        <a href="my_bookings.php" class="btn btn-primary">Back to my bookings</a>
+        <h1><?php echo htmlspecialchars(bt('payment_not_needed')); ?></h1>
+        <p class="booking-message"><?php echo htmlspecialchars(bt('payment_not_needed_text')); ?></p>
+        <a href="my_bookings.php" class="btn btn-primary"><?php echo htmlspecialchars(bt('back_to_bookings')); ?></a>
     </section>
 
 <?php else: ?>
@@ -82,16 +85,15 @@ require_once __DIR__ . '/../includes/header.php';
     <section class="content-card">
 
         <!-- Clear warning that this is a demo. -->
-        <p class="demo-banner">Demo payment: no real money is charged.</p>
+        <p class="demo-banner"><?php echo htmlspecialchars(bt('demo_banner')); ?></p>
 
-        <h1>Pay for your tour</h1>
+        <h1><?php echo htmlspecialchars(bt('pay_for_tour')); ?></h1>
 
         <!-- What they are paying for. -->
         <p>
             <strong><?php echo htmlspecialchars($booking['site_name']); ?></strong>
-            &middot; <?php echo date('D j M Y', strtotime($booking['tour_date'])); ?>
-            at <?php echo date('g:i A', strtotime($booking['start_time'])); ?>
-            &middot; <?php echo (int) $booking['num_people']; ?> people
+            &middot; <?php echo htmlspecialchars(bt('date_at_time', bookingDate($booking['tour_date']), bookingTime($booking['start_time']))); ?>
+            &middot; <?php echo htmlspecialchars(bt('people_n', (int) $booking['num_people'])); ?>
             &middot; AK360-<?php echo str_pad($booking['id'], 6, '0', STR_PAD_LEFT); ?>
         </p>
 
@@ -111,22 +113,22 @@ require_once __DIR__ . '/../includes/header.php';
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
             <!-- ============ CHOOSE A PAYMENT METHOD ============ -->
-            <p class="step-label">How would you like to pay?</p>
+            <p class="step-label"><?php echo htmlspecialchars(bt('how_pay')); ?></p>
 
             <!-- Three radio buttons with the same name, so only one can
                  be chosen. payment.js shows the matching fields below. -->
             <div class="pay-methods">
                 <label class="pay-method">
                     <input type="radio" name="method" value="momo" checked>
-                    <span><strong>Mobile Money</strong>MTN, Telecel or AT</span>
+                    <span><strong><?php echo htmlspecialchars(bt('method_momo')); ?></strong><?php echo htmlspecialchars(bt('momo_sub')); ?></span>
                 </label>
                 <label class="pay-method">
                     <input type="radio" name="method" value="card">
-                    <span><strong>Card</strong>Visa or Mastercard</span>
+                    <span><strong><?php echo htmlspecialchars(bt('method_card')); ?></strong><?php echo htmlspecialchars(bt('card_sub')); ?></span>
                 </label>
                 <label class="pay-method">
                     <input type="radio" name="method" value="pay_at_site">
-                    <span><strong>Pay at site</strong>Pay your guide on the day</span>
+                    <span><strong><?php echo htmlspecialchars(bt('method_pay_at_site')); ?></strong><?php echo htmlspecialchars(bt('site_sub')); ?></span>
                 </label>
             </div>
 
@@ -135,7 +137,7 @@ require_once __DIR__ . '/../includes/header.php';
                  only when Mobile Money is chosen. -->
             <div class="pay-fields" data-method="momo">
 
-                <label for="network">Network</label>
+                <label for="network"><?php echo htmlspecialchars(bt('network')); ?></label>
                 <select id="network" name="network">
                     <option value="MTN">MTN Mobile Money</option>
                     <option value="Telecel">Telecel Cash</option>
@@ -143,42 +145,42 @@ require_once __DIR__ . '/../includes/header.php';
                 </select>
 
                 <!-- inputmode="numeric" shows a number keypad on phones. -->
-                <label for="momo-number">Mobile Money number</label>
+                <label for="momo-number"><?php echo htmlspecialchars(bt('momo_number')); ?></label>
                 <input type="tel" id="momo-number" name="momo_number"
                        inputmode="numeric" maxlength="10" placeholder="024 123 4567">
-                <p class="small-print">Demo tip: a number ending in 0000 is declined, to show a failed payment.</p>
+                <p class="small-print"><?php echo htmlspecialchars(bt('momo_tip')); ?></p>
             </div>
 
             <!-- ============ CARD FIELDS ============ -->
             <!-- hidden: payment.js shows this box only when Card is chosen. -->
             <div class="pay-fields" data-method="card" hidden>
 
-                <label for="card-name">Name on card</label>
+                <label for="card-name"><?php echo htmlspecialchars(bt('name_on_card')); ?></label>
                 <input type="text" id="card-name" name="card_name" autocomplete="cc-name">
 
-                <label for="card-number">Card number</label>
+                <label for="card-number"><?php echo htmlspecialchars(bt('card_number')); ?></label>
                 <input type="text" id="card-number" name="card_number"
                        inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="cc-number">
 
                 <!-- Expiry and CVV side by side. -->
                 <div class="pay-row">
                     <div>
-                        <label for="card-expiry">Expiry (MM/YY)</label>
+                        <label for="card-expiry"><?php echo htmlspecialchars(bt('expiry')); ?></label>
                         <input type="text" id="card-expiry" name="card_expiry"
                                inputmode="numeric" maxlength="5" placeholder="08/28" autocomplete="cc-exp">
                     </div>
                     <div>
-                        <label for="card-cvv">CVV</label>
+                        <label for="card-cvv"><?php echo htmlspecialchars(bt('cvv')); ?></label>
                         <input type="password" id="card-cvv" name="card_cvv"
                                inputmode="numeric" maxlength="4" placeholder="123" autocomplete="cc-csc">
                     </div>
                 </div>
-                <p class="small-print">Demo tip: use 4242 4242 4242 4242 to succeed, or 4000 0000 0000 0002 to see a declined card.</p>
+                <p class="small-print"><?php echo htmlspecialchars(bt('card_tip')); ?></p>
             </div>
 
             <!-- ============ PAY AT SITE ============ -->
             <div class="pay-fields" data-method="pay_at_site" hidden>
-                <p>Your place will be reserved. Please pay your guide in cash or Mobile Money when you arrive.</p>
+                <p><?php echo htmlspecialchars(bt('site_text')); ?></p>
             </div>
 
             <!-- Messages from payment.js, e.g. "Enter a 10-digit number". -->
@@ -189,12 +191,17 @@ require_once __DIR__ . '/../includes/header.php';
                  e.g. "Pay GHS 105.00" on the button. -->
             <button type="submit" id="pay-button" class="btn btn-primary"
                     data-amount="<?php echo number_format((float) $booking['total_ghs'], 2); ?>">
-                Pay GHS <?php echo number_format((float) $booking['total_ghs'], 2); ?>
+                <?php echo htmlspecialchars(bt('pay_amount', number_format((float) $booking['total_ghs'], 2))); ?>
             </button>
-            <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary">Pay later</a>
+            <a href="confirmation.php?booking_id=<?php echo (int) $booking['id']; ?>" class="btn btn-secondary"><?php echo htmlspecialchars(bt('pay_later')); ?></a>
         </form>
 
     </section>
+
+    <!-- Text the JavaScript shows, in the tourist's language. -->
+    <script>
+        window.BOOKING_TEXT = <?php echo bookingJsText(['pay_amount', 'reserve_site', 'processing', 'err_momo_number', 'err_card_number', 'err_card_name', 'err_expiry', 'err_cvv']); ?>;
+    </script>
 
     <!-- JavaScript that shows the right fields and checks them. -->
     <script src="/akwaaba/assets/js/payment.js"></script>

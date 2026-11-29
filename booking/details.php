@@ -19,6 +19,9 @@
 // gives us $pdo (database) and requireLogin()/requireRole().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations: bt(), bookingDate(), ...
+require_once __DIR__ . '/booking_lang.php';
+
 // -----------------------------------------------------
 // 1. READ THE CHOSEN SLOT FROM THE ADDRESS
 // -----------------------------------------------------
@@ -44,12 +47,14 @@ if ($slotId > 0) {
                 (tour_slots.capacity - tour_slots.booked_count) AS spaces_left,
                 sites.name      AS site_name,
                 languages.name  AS language_name,
+                languages.code  AS language_code,
                 users.name      AS guide_name
          FROM tour_slots
          INNER JOIN sites     ON tour_slots.site_id = sites.id
          INNER JOIN languages ON tour_slots.language_id = languages.id
-         INNER JOIN guides    ON tour_slots.guide_id = guides.id
-         INNER JOIN users     ON guides.user_id = users.id
+         -- LEFT JOIN keeps the tour even if no guide is assigned yet.
+         LEFT JOIN guides     ON tour_slots.guide_id = guides.id
+         LEFT JOIN users      ON guides.user_id = users.id
          WHERE tour_slots.id = ?
            -- the tour must still be in the future
            AND (tour_slots.tour_date > CURDATE()
@@ -134,11 +139,11 @@ require_once __DIR__ . '/../includes/header.php';
          SLOT NOT FOUND (wrong id, or the tour has passed)
          ================================================= -->
     <section class="content-card">
-        <h1>Tour not available</h1>
-        <p class="booking-message">Sorry, we couldn't find that tour, or it has already taken place.</p>
+        <h1><?php echo htmlspecialchars(bt('tour_not_available')); ?></h1>
+        <p class="booking-message"><?php echo htmlspecialchars(bt('tour_not_found_text')); ?></p>
 
         <!-- Send them back to choose a site and time again. -->
-        <a href="book.php" class="btn btn-primary">Choose a tour</a>
+        <a href="book.php" class="btn btn-primary"><?php echo htmlspecialchars(bt('choose_a_tour')); ?></a>
     </section>
 
 <?php else: ?>
@@ -148,24 +153,26 @@ require_once __DIR__ . '/../includes/header.php';
          ================================================= -->
     <section class="content-card">
 
-        <h1>Your tour</h1>
+        <h1><?php echo htmlspecialchars(bt('your_tour')); ?></h1>
 
         <!-- A simple list of the tour details. -->
         <ul class="tour-summary">
-            <li><span>Site</span><strong><?php echo htmlspecialchars($slot['site_name']); ?></strong></li>
+            <li><span><?php echo htmlspecialchars(bt('site')); ?></span><strong><?php echo htmlspecialchars($slot['site_name']); ?></strong></li>
 
-            <!-- date('l j F Y') shows e.g. "Sunday 6 December 2026". -->
-            <li><span>Date</span><strong><?php echo date('l j F Y', strtotime($slot['tour_date'])); ?></strong></li>
+            <!-- bookingDate() shows the date in the tourist's language, e.g. "Sun 6 Dec 2026". -->
+            <li><span><?php echo htmlspecialchars(bt('date')); ?></span><strong><?php echo htmlspecialchars(bookingDate($slot['tour_date'])); ?></strong></li>
 
-            <!-- date('g:i A') shows e.g. "9:00 AM". -->
-            <li><span>Time</span><strong><?php echo date('g:i A', strtotime($slot['start_time'])); ?></strong></li>
-            <li><span>Language</span><strong><?php echo htmlspecialchars($slot['language_name']); ?></strong></li>
-            <li><span>Guide</span><strong><?php echo htmlspecialchars($slot['guide_name']); ?></strong></li>
-            <li><span>Spaces left</span><strong><?php echo (int) $slot['spaces_left']; ?> of <?php echo (int) $slot['capacity']; ?></strong></li>
+            <!-- bookingTime() shows the time in the tourist's language, e.g. "9:00 AM". -->
+            <li><span><?php echo htmlspecialchars(bt('time')); ?></span><strong><?php echo htmlspecialchars(bookingTime($slot['start_time'])); ?></strong></li>
+            <li><span><?php echo htmlspecialchars(bt('language')); ?></span><strong><?php echo htmlspecialchars(bookingLanguageName($slot['language_code'], $slot['language_name'])); ?></strong></li>
+
+            <!-- If no guide is assigned yet, say "Guide to be confirmed". -->
+            <li><span><?php echo htmlspecialchars(bt('guide')); ?></span><strong><?php echo htmlspecialchars($slot['guide_name'] ?? bt('guide_tbc')); ?></strong></li>
+            <li><span><?php echo htmlspecialchars(bt('spaces_left')); ?></span><strong><?php echo htmlspecialchars(bt('spaces_of', (int) $slot['spaces_left'], (int) $slot['capacity'])); ?></strong></li>
         </ul>
 
         <!-- Let them go back and pick a different time. -->
-        <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>">&larr; Choose a different time</a>
+        <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>"><?php echo htmlspecialchars(bt('choose_different_time')); ?></a>
 
     </section>
 
@@ -174,30 +181,30 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if ((int) $slot['spaces_left'] <= 0): ?>
 
             <!-- The slot filled up after they chose it. -->
-            <h2>This tour is full</h2>
-            <p class="booking-message">Sorry, all spaces on this tour have just been taken.</p>
-            <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>" class="btn btn-primary">Choose another time</a>
+            <h2><?php echo htmlspecialchars(bt('tour_full')); ?></h2>
+            <p class="booking-message"><?php echo htmlspecialchars(bt('tour_full_text')); ?></p>
+            <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>" class="btn btn-primary"><?php echo htmlspecialchars(bt('choose_another_time')); ?></a>
 
         <?php elseif (!$isLoggedIn): ?>
 
             <!-- Not logged in: ask them to log in or register first. -->
-            <h2>Log in to book</h2>
-            <p>You need an Akwaaba 360 account to book a tour. After logging in, come back to this page to finish your booking.</p>
-            <a href="/akwaaba/auth/login.php" class="btn btn-primary">Log in</a>
-            <a href="/akwaaba/auth/register.php" class="btn btn-secondary">Create an account</a>
+            <h2><?php echo htmlspecialchars(bt('login_to_book')); ?></h2>
+            <p><?php echo htmlspecialchars(bt('login_to_book_text')); ?></p>
+            <a href="/akwaaba/auth/login.php" class="btn btn-primary"><?php echo htmlspecialchars(bt('log_in')); ?></a>
+            <a href="/akwaaba/auth/register.php" class="btn btn-secondary"><?php echo htmlspecialchars(bt('create_account')); ?></a>
 
         <?php elseif (!$isTourist): ?>
 
             <!-- Logged in, but as a guide or admin. -->
-            <h2>Tourist accounts only</h2>
-            <p class="booking-message">Only tourist accounts can book tours. Please log in with a tourist account.</p>
+            <h2><?php echo htmlspecialchars(bt('tourist_only')); ?></h2>
+            <p class="booking-message"><?php echo htmlspecialchars(bt('tourist_only_text')); ?></p>
 
         <?php else: ?>
 
             <!-- =============================================
                  TICKET FORM (logged-in tourists only)
                  ============================================= -->
-            <h2>Choose your tickets</h2>
+            <h2><?php echo htmlspecialchars(bt('choose_tickets')); ?></h2>
 
             <!-- Show the error from process_booking.php, if any. -->
             <?php if ($errorMessage): ?>
@@ -225,8 +232,9 @@ require_once __DIR__ . '/../includes/header.php';
 
                             <!-- Ticket name and price. -->
                             <label for="<?php echo $inputId; ?>">
-                                <strong><?php echo htmlspecialchars(ucfirst($price['ticket_type'])); ?></strong>
-                                <span>GHS <?php echo number_format((float) $price['price_ghs'], 2); ?> each</span>
+                                <!-- Ticket type and price in the tourist's language, e.g. "Étudiant", "GHS 10.00 chacun". -->
+                                <strong><?php echo htmlspecialchars(bt('ticket_' . strtolower($price['ticket_type']))); ?></strong>
+                                <span><?php echo htmlspecialchars(bt('each', 'GHS ' . number_format((float) $price['price_ghs'], 2))); ?></span>
                             </label>
 
                             <!-- Number box for how many tickets of this type.
@@ -248,9 +256,9 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <!-- Live totals, filled in by booking-details.js. -->
                 <p class="ticket-total">
-                    People: <strong id="people-count">0</strong>
+                    <?php echo htmlspecialchars(bt('people_label')); ?> <strong id="people-count">0</strong>
                     &middot;
-                    Total: <strong>GHS <span id="total-price">0.00</span></strong>
+                    <?php echo htmlspecialchars(bt('total_label')); ?> <strong>GHS <span id="total-price">0.00</span></strong>
                 </p>
 
                 <!-- Warnings such as "Only 5 spaces left". -->
@@ -258,12 +266,17 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <!-- Disabled until at least one ticket is chosen. -->
                 <button type="submit" id="book-button" class="btn btn-primary" disabled>
-                    Confirm booking
+                    <?php echo htmlspecialchars(bt('confirm_booking')); ?>
                 </button>
 
                 <!-- Reminder that the server re-checks everything. -->
-                <p class="small-print">Prices are checked again when you confirm.</p>
+                <p class="small-print"><?php echo htmlspecialchars(bt('prices_rechecked')); ?></p>
             </form>
+
+            <!-- Text the JavaScript shows, in the tourist's language. -->
+            <script>
+                window.BOOKING_TEXT = <?php echo bookingJsText(['only_spaces_left', 'booking_wait']); ?>;
+            </script>
 
             <!-- JavaScript for the live total. Only loaded when the form is shown. -->
             <script src="/akwaaba/assets/js/booking-details.js"></script>

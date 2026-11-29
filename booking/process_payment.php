@@ -23,6 +23,10 @@
 // Load the shared login system: session, $pdo and requireLogin().
 require_once __DIR__ . '/../includes/auth.php';
 
+// Load the booking translations, so messages are in the
+// tourist's language.
+require_once __DIR__ . '/booking_lang.php';
+
 // Only logged-in users can pay.
 requireLogin('../auth/login.php');
 
@@ -89,13 +93,13 @@ $bookingId = isset($_POST['booking_id']) ? (int) $_POST['booking_id'] : 0;
 // Check the security token matches the one in the session.
 $sentToken = $_POST['csrf_token'] ?? '';
 if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $sentToken)) {
-    backToPayment($bookingId, 'Your session expired. Please try again.');
+    backToPayment($bookingId, bt('err_session'));
 }
 
 // Which payment method was chosen. Only these three are allowed.
 $method = $_POST['method'] ?? '';
 if (!in_array($method, ['momo', 'card', 'pay_at_site'], true)) {
-    backToPayment($bookingId, 'Please choose a payment method.');
+    backToPayment($bookingId, bt('err_choose_method'));
 }
 
 // -----------------------------------------------------
@@ -116,18 +120,18 @@ if ($method === 'momo') {
     // Ghana mobile numbers are 10 digits starting with 0, e.g. 0241234567.
     // preg_match checks the text matches that pattern.
     if (!preg_match('/^0\d{9}$/', $momoNumber)) {
-        backToPayment($bookingId, 'Please enter a valid 10-digit Mobile Money number, e.g. 0241234567.');
+        backToPayment($bookingId, bt('err_momo_number'));
     }
 
     // The network must be one of the three we offer.
     if (!in_array($_POST['network'] ?? '', ['MTN', 'Telecel', 'AT'], true)) {
-        backToPayment($bookingId, 'Please choose your Mobile Money network.');
+        backToPayment($bookingId, bt('err_network'));
     }
 
     // Demo rule: numbers ending in 0000 are declined.
     if (substr($momoNumber, -4) === '0000') {
         $approved = false;
-        $declineReason = 'Mobile Money payment declined: insufficient balance (demo).';
+        $declineReason = bt('declined_momo');
     }
 
 } elseif ($method === 'card') {
@@ -137,17 +141,17 @@ if ($method === 'momo') {
 
     // Card numbers are 13 to 19 digits and must pass the Luhn check.
     if (!preg_match('/^\d{13,19}$/', $cardNumber) || !passesLuhnCheck($cardNumber)) {
-        backToPayment($bookingId, 'Please enter a valid card number.');
+        backToPayment($bookingId, bt('err_card_number'));
     }
 
     // A name must be given.
     if (trim($_POST['card_name'] ?? '') === '') {
-        backToPayment($bookingId, 'Please enter the name on the card.');
+        backToPayment($bookingId, bt('err_card_name'));
     }
 
     // Expiry must look like MM/YY, e.g. 08/28.
     if (!preg_match('/^(0[1-9]|1[0-2])\/(\d{2})$/', $_POST['card_expiry'] ?? '', $parts)) {
-        backToPayment($bookingId, 'Please enter the expiry date as MM/YY, e.g. 08/28.');
+        backToPayment($bookingId, bt('err_expiry'));
     }
 
     // The card must not have expired. A card is valid until the
@@ -155,18 +159,18 @@ if ($method === 'momo') {
     // number, e.g. August 2028 -> 202808.
     $expiry = (int) ('20' . $parts[2] . $parts[1]);
     if ($expiry < (int) date('Ym')) {
-        backToPayment($bookingId, 'This card has expired.');
+        backToPayment($bookingId, bt('err_card_expired'));
     }
 
     // The CVV is the 3 or 4 digit code on the back of the card.
     if (!preg_match('/^\d{3,4}$/', $_POST['card_cvv'] ?? '')) {
-        backToPayment($bookingId, 'Please enter the 3 or 4 digit CVV.');
+        backToPayment($bookingId, bt('err_cvv'));
     }
 
     // Demo rule: cards ending in 0002 are declined.
     if (substr($cardNumber, -4) === '0002') {
         $approved = false;
-        $declineReason = 'Card declined by the bank (demo).';
+        $declineReason = bt('declined_card');
     }
 }
 // "pay_at_site" needs no details: the tourist pays the guide on the day.
@@ -195,7 +199,7 @@ try {
     // This also stops paying twice for the same booking.
     if (!$booking || $booking['status'] !== 'pending' || !$booking['is_upcoming']) {
         $pdo->rollBack();
-        $_SESSION['booking_error'] = 'This booking does not need paying for.';
+        $_SESSION['booking_error'] = bt('err_no_payment_needed');
         header('Location: my_bookings.php');
         exit;
     }
@@ -239,7 +243,7 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    backToPayment($bookingId, 'Sorry, something went wrong with the payment. Please try again.');
+    backToPayment($bookingId, bt('err_generic'));
 }
 
 // -----------------------------------------------------

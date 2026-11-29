@@ -36,6 +36,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const message = document.getElementById('ticket-message');
     const bookButton = document.getElementById('book-button');
 
+    // Text in the tourist's language, printed by details.php.
+    // Falls back to English if it's missing.
+    const TEXT = window.BOOKING_TEXT || {
+        only_spaces_left: 'Only %d spaces are left on this tour.',
+        booking_wait: 'Booking...'
+    };
+
     // How many spaces are left, stored on the form by details.php
     // (data-spaces-left="13"). Number() turns the text into a number.
     const spacesLeft = Number(form.dataset.spacesLeft);
@@ -81,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (people > spacesLeft) {
 
             // Too many people: warn and turn the button off.
-            message.textContent = 'Only ' + spacesLeft + ' spaces are left on this tour.';
+            message.textContent = TEXT.only_spaces_left.replace('%d', spacesLeft);
             bookButton.disabled = true;
 
         } else if (people === 0) {
@@ -111,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // sent, turn the button off and show that it's working.
     form.addEventListener('submit', function () {
         bookButton.disabled = true;
-        bookButton.textContent = 'Booking...';
+        bookButton.textContent = TEXT.booking_wait;
     });
 
     // Run once at the start so the totals show 0 correctly.
