@@ -329,39 +329,60 @@ textarea:focus-visible { /* Begin rules for textarea:focus-visible */
     border-top: 0; /* Draw top border (0) */
 }
 
-/* Full-width authentic Ghana flag ribbon across the top edge of the footer. */
-.site-footer::before { /* Render Ghana flag red-gold-green horizontal stripe along footer top */
+/* Full-width animated Ghana flag ribbon across the top edge of the footer. */
+.site-footer::before { /* Render moving Ghana flag waving ribbon along footer top */
     content: ''; /* Insert generated pseudo-element content */
     position: absolute; /* Pin ribbon across top of footer */
     left: 0; /* Span from left edge */
     right: 0; /* Span to right edge */
     top: 0; /* Anchor at top of footer */
     height: 12px; /* Give each of the 3 flag bands 4px crisp height */
-    background: linear-gradient( /* Authentic horizontal Ghana flag tricolor bands */
-        180deg, /* Top to bottom band direction */
-        #CE1126 0 4px, /* Ghana flag red stripe */
-        #FCD116 4px 8px, /* Ghana flag gold stripe */
-        #006B3F 8px 12px /* Ghana flag green stripe */
-    ); /* End Ghana flag gradient */
+    background-image: /* Layer flowing flag-breeze wave ripple over authentic horizontal Ghana tricolor */
+        linear-gradient( /* Flowing diagonal fabric wave sheen simulating a waving flag */
+            110deg, /* Slight wave angle for natural flag motion */
+            rgba(255, 255, 255, 0) 0%, /* Transparent start */
+            rgba(255, 255, 255, 0.42) 18%, /* Bright wave crest */
+            rgba(0, 0, 0, 0.28) 32%, /* Subtle wave trough shadow */
+            rgba(255, 255, 255, 0) 50%, /* Clear transition */
+            rgba(255, 255, 255, 0.36) 68%, /* Second wave crest */
+            rgba(0, 0, 0, 0.24) 82%, /* Second wave trough */
+            rgba(255, 255, 255, 0) 100% /* Transparent loop seam */
+        ),
+        linear-gradient( /* Authentic horizontal Ghana flag tricolor bands */
+            180deg, /* Top to bottom band direction */
+            #CE1126 0 4px, /* Ghana flag red stripe */
+            #FCD116 4px 8px, /* Ghana flag gold stripe */
+            #006B3F 8px 12px /* Ghana flag green stripe */
+        ); /* End layered Ghana flag gradient */
+    background-size: 260px 100%, 100% 100%; /* Repeat wave pattern seamlessly across full width */
+    background-repeat: repeat-x, no-repeat; /* Scroll wave horizontally while keeping tricolor solid */
+    animation: ak360GhanaFlagWave 2.8s linear infinite; /* Continuously animate waving Ghana flag ribbon */
 }
 
-/* Matching Ghana flag bottom edge line closing every page. */
-.site-footer::after { /* Render Ghana flag ribbon along the very bottom edge of every page */
+/* Matching continuously gliding Ghana flag bottom edge line closing every page. */
+.site-footer::after { /* Render moving Ghana flag ribbon along the very bottom edge of every page */
     content: ''; /* Insert generated pseudo-element content */
     position: absolute; /* Pin ribbon along bottom edge */
     left: 0; /* Span from left edge */
     right: 0; /* Span to right edge */
     bottom: 0; /* Anchor at bottom of page */
-    height: 9px; /* 3px per flag band along the bottom line */
-    background: linear-gradient( /* Horizontal Ghana flag red-gold-green tricolor */
-        180deg, /* Top to bottom band direction */
-        #CE1126 0 3px, /* Ghana flag red band */
-        #FCD116 3px 6px, /* Ghana flag gold band */
-        #006B3F 6px 9px /* Ghana flag green band */
-    ); /* End Ghana flag bottom stripe */
+    height: 9px; /* Crisp 9px height along the very bottom edge */
+    background: linear-gradient( /* Seamless horizontal flowing Ghana flag tricolor ribbon */
+        90deg, /* Left-to-right flowing color direction */
+        #CE1126 0%, /* Ghana Red */
+        #CE1126 16%, /* Hold Ghana Red */
+        #FCD116 25%, /* Transition into Ghana Gold */
+        #FCD116 42%, /* Hold Ghana Gold */
+        #006B3F 50%, /* Transition into Ghana Green */
+        #006B3F 67%, /* Hold Ghana Green */
+        #FCD116 78%, /* Gleam back through Gold */
+        #CE1126 100% /* Seamless loop back to Ghana Red */
+    ); /* End flowing bottom Ghana flag ribbon */
+    background-size: 200% 100%; /* Double width for seamless infinite gliding motion */
+    animation: ak360GhanaRibbonSlide 4.5s linear infinite; /* Smooth continuous left-to-right flag motion */
 }
 
-/* Centered Black Star emblem seated in the middle of the footer Ghana flag ribbon. */
+/* Centered Black Star emblem with gentle breathing pulse over the moving Ghana flag ribbon. */
 .footer-ghana-star { /* Style centered Ghana Black Star emblem on the top flag band */
     position: absolute; /* Position centered over the gold stripe */
     top: -5px; /* Center star vertically on the 12px Ghana flag bar */
@@ -377,6 +398,29 @@ textarea:focus-visible { /* Begin rules for textarea:focus-visible */
     font-size: 13px; /* Crisp star size */
     line-height: 1; /* Prevent vertical shift */
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); /* Soft drop shadow */
+    animation: ak360GhanaStarPulse 2.8s ease-in-out infinite; /* Gentle synchronized glow pulse */
+}
+
+/* Keyframes driving the moving Ghana flag wave and gliding bottom tricolor line. */
+@keyframes ak360GhanaFlagWave { /* Slide the fabric wave crest smoothly across the top flag ribbon */
+    0% { background-position: 0 0, 0 0; } /* Start wave at left origin */
+    100% { background-position: 260px 0, 0 0; } /* Advance by one exact seamless wave cycle */
+}
+
+@keyframes ak360GhanaRibbonSlide { /* Glide the bottom Ghana tricolor ribbon continuously across */
+    0% { background-position: 0% 50%; } /* Start gradient cycle at 0% */
+    100% { background-position: 200% 50%; } /* Seamless infinite loop across full width */
+}
+
+@keyframes ak360GhanaStarPulse { /* Subtle float and gold halo pulse on the centered Black Star */
+    0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); } /* Resting state */
+    50% { transform: translateX(-50%) scale(1.1); box-shadow: 0 0 14px rgba(252, 209, 22, 0.72); } /* Soft gold gleam peak */
+}
+
+@media (prefers-reduced-motion: reduce) { /* Respect users who prefer reduced motion */
+    .site-footer::before,
+    .site-footer::after,
+    .footer-ghana-star { animation: none; } /* Disable footer flag animation when reduced motion is requested */
 }
 
 .footer-inner { /* Begin rules for .footer-inner */
