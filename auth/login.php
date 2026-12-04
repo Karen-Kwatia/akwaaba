@@ -1,8 +1,7 @@
 <?php
-// Start a new session or resume an existing session.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Load the serverless-safe MySQL session helper and start the session.
+require_once __DIR__ . '/../includes/session_handler.php'; // Register MySQL session handler on Vercel
+ak360_start_session(); // Start or resume session cleanly across serverless requests
 
 // Load the reusable database connection.
 require_once __DIR__ . '/../includes/db.php';

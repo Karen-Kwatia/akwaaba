@@ -74,6 +74,8 @@ if ($ext === 'php') { // Execute target PHP page
     $_SERVER['SCRIPT_FILENAME'] = $candidatePath; // Match Apache SCRIPT_FILENAME
     $_SERVER['SCRIPT_NAME'] = '/akwaaba/' . $normalizedRel; // Keep /akwaaba/* prefix for active-nav checks
     $_SERVER['PHP_SELF'] = $_SERVER['SCRIPT_NAME']; // Sync PHP_SELF with SCRIPT_NAME
+    require_once $rootDir . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'session_handler.php'; // Preload MySQL session handler before any page executes
+    ak360_start_session(); // Ensure serverless MySQL session is active for every route
     chdir(dirname($candidatePath)); // Set working directory to target script folder for relative paths
     require $candidatePath; // Execute the requested Akwaaba 360 PHP page
     exit; // Finish cleanly

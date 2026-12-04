@@ -1,6 +1,7 @@
 <?php
-// Start or resume the current user's session.
-session_start();
+// Load the serverless-safe MySQL session helper and resume the user's session.
+require_once __DIR__ . '/../includes/session_handler.php'; // Register MySQL session handler on Vercel
+ak360_start_session(); // Resume session cleanly before destroying it on logout
 
 // Load the database connection.
 require_once __DIR__ . '/../includes/db.php';

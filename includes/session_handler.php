@@ -116,10 +116,14 @@ if (!function_exists('ak360_start_session')) { // Define unified session bootstr
                 session_set_save_handler($handler, true); // Register handler with shutdown flush
             }
             if (!headers_sent()) { // Set cross-route cookie parameters cleanly before starting session
+                $isHttps = ( // Detect HTTPS directly or behind Vercel's reverse proxy
+                    (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || // Direct TLS indicator
+                    strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https' // Reverse-proxy TLS header
+                );
                 session_set_cookie_params([ // Configure secure session cookie for root path
                     'lifetime' => 0, // Session cookie expires on browser close
                     'path' => '/', // Work across both / and /akwaaba/* routes
-                    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // Enforce HTTPS when on TLS
+                    'secure' => $isHttps, // Enforce Secure flag when served over HTTPS
                     'httponly' => true, // Prevent JavaScript access to session cookie
                     'samesite' => 'Lax' // Protect against CSRF while keeping normal links working
                 ]);
