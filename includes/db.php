@@ -14,15 +14,15 @@ if (is_file($localConfigFile)) { // Use local config/config.php when running on 
         $GLOBALS['pdo'] = $pdo; // Export PDO handle to $GLOBALS
     }
 } else { // Cloud / Vercel mode: read database & SMTP credentials from environment variables
-    $host = getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1'); // Cloud MySQL hostname
-    $port = getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306'); // Cloud MySQL port
-    $dbname = getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'akwaaba360'); // Cloud MySQL database name
-    $username = getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root'); // Cloud MySQL username
+    $host = trim((string) (getenv('DB_HOST') ?: (getenv('MYSQLHOST') ?: '127.0.0.1'))); // Cloud MySQL hostname (trimmed)
+    $port = trim((string) (getenv('DB_PORT') ?: (getenv('MYSQLPORT') ?: '3306'))); // Cloud MySQL port (trimmed)
+    $dbname = trim((string) (getenv('DB_NAME') ?: (getenv('MYSQLDATABASE') ?: 'akwaaba360'))); // Cloud MySQL database name (trimmed)
+    $username = trim((string) (getenv('DB_USER') ?: (getenv('MYSQLUSER') ?: 'root'))); // Cloud MySQL username (trimmed)
     $envPass = getenv('DB_PASS'); // Read primary DB_PASS environment variable
     if ($envPass === false) { // Fall back to MYSQLPASSWORD when DB_PASS is unset
         $envPass = getenv('MYSQLPASSWORD'); // Read secondary password variable
     }
-    $password = ($envPass !== false) ? $envPass : ''; // Final MySQL password string
+    $password = ($envPass !== false) ? trim((string) $envPass) : ''; // Final MySQL password string (trimmed)
 
     $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4"; // Build UTF-8 PDO MySQL DSN
     $options = [ // Configure safe PDO error handling and associative fetching
@@ -31,14 +31,29 @@ if (is_file($localConfigFile)) { // Use local config/config.php when running on 
         PDO::ATTR_EMULATE_PREPARES => false, // Enforce native MySQL prepared statements
     ];
 
-    $dbSsl = strtolower((string) (getenv('DB_SSL') ?: '')); // Read optional TLS/SSL flag for managed cloud DBs
-    if (in_array($dbSsl, ['1', 'true', 'yes', 'required'], true)) { // Enable TLS when required (Aiven, TiDB, etc.)
-        $sslCaPath = getenv('DB_SSL_CA') ?: ''; // Optional CA certificate path
-        if ($sslCaPath !== '' && is_file($sslCaPath)) { // Use explicit CA bundle if available
-            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCaPath; // Attach CA bundle
-        } else { // Allow encrypted TLS without local CA bundle inside serverless containers
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false; // Enable TLS encryption cleanly
+    $dbSsl = strtolower(trim((string) (getenv('DB_SSL') ?: ''))); // Read optional TLS/SSL flag for managed cloud DBs
+    $needsManagedTls = str_contains(strtolower($host), 'tidbcloud.com') || str_contains(strtolower($host), 'aivencloud.com'); // Auto-enable TLS for TiDB Cloud & Aiven
+    if ($needsManagedTls || in_array($dbSsl, ['1', 'true', 'yes', 'required'], true)) { // Enable TLS when required (TiDB Cloud, Aiven, etc.)
+        $sslCaPath = getenv('DB_SSL_CA') ?: ''; // Optional explicit CA certificate path from env
+        if ($sslCaPath === '' || !is_file($sslCaPath)) { // Auto-detect standard Linux/Vercel Lambda system CA bundle so mysqlnd actually initiates TLS
+            $systemCaPaths = [ // Common system CA bundle locations across Vercel AL2023, Debian, and Alpine
+                '/etc/pki/tls/certs/ca-bundle.crt', // Amazon Linux 2 / AL2023 (Vercel Serverless default)
+                '/etc/ssl/certs/ca-certificates.crt', // Debian / Ubuntu CA bundle
+                '/etc/ssl/cert.pem', // Alpine / generic OpenSSL CA bundle
+            ];
+            foreach ($systemCaPaths as $candidateCa) { // Pick the first readable system CA bundle
+                if (is_file($candidateCa) && is_readable($candidateCa)) { // Confirm CA file exists and is readable
+                    $sslCaPath = $candidateCa; // Use detected system CA bundle
+                    break; // Stop after finding valid CA file
+                }
+            }
         }
+        if ($sslCaPath !== '' && is_file($sslCaPath)) { // Supply CA bundle so PHP PDO MySQL forces a real TLS handshake
+            $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCaPath; // Attach CA bundle to force TLS negotiation
+        } else { // Fallback cipher hint so mysqlnd still enables TLS if no system CA file exists
+            $options[PDO::MYSQL_ATTR_SSL_CIPHER] = 'DEFAULT'; // Force TLS cipher negotiation
+        }
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false; // Avoid strict hostname-mismatch failures on serverless gateways
     }
 
     // Export optional SMTP configuration from environment variables for booking & reset emails.
