@@ -693,3 +693,11 @@ CREATE TABLE IF NOT EXISTS site_reviews ( -- Store 1-5 star ratings and visitor 
     FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE ON UPDATE CASCADE, -- Link to destination
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE -- Link to user
 ) ENGINE=InnoDB; -- Use InnoDB for foreign keys
+
+-- Create a table storing PHP sessions for serverless deployments (e.g. Vercel).
+CREATE TABLE IF NOT EXISTS php_sessions ( -- Persist PHP session payloads in MySQL on serverless hosts
+    id VARCHAR(128) NOT NULL PRIMARY KEY, -- PHP session identifier
+    data MEDIUMTEXT NOT NULL, -- Serialized PHP session data
+    updated_at INT UNSIGNED NOT NULL, -- Unix timestamp of last session write
+    INDEX idx_php_sessions_updated (updated_at) -- Index supporting garbage collection
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; -- Use InnoDB with full UTF-8 support

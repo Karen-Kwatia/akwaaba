@@ -124,7 +124,7 @@ if (isset($_GET['language'])) {
         // Save the selected language in the browser cookie.
         setcookie('preferred_language', $selectedPageLanguage, [
             'expires' => $expiry,
-            'path' => '/akwaaba',
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'httponly' => true,
             'samesite' => 'Lax'
@@ -189,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Expire the old browser cookie.
             setcookie('remember_token', '', [
                 'expires' => time() - 3600,
-                'path' => '/akwaaba',
+                'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
                 'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'httponly' => true,
                 'samesite' => 'Lax'
@@ -227,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Save the original token in the browser for 30 days.
             setcookie('remember_token', $token, [
                 'expires' => $expiresTimestamp,
-                'path' => '/akwaaba',
+                'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
                 'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'httponly' => true,
                 'samesite' => 'Lax'
@@ -272,7 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Update the browser cookie to match the chosen language.
         setcookie('preferred_language', $chosenLoginLang, [
             'expires' => time() + (365 * 24 * 60 * 60),
-            'path' => '/akwaaba',
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'httponly' => true,
             'samesite' => 'Lax'

@@ -29,7 +29,7 @@ if (isset($_COOKIE['remember_token'])) {
     // Expire the remember-me cookie in the browser.
     setcookie('remember_token', '', [
         'expires' => time() - 3600,
-        'path' => '/akwaaba',
+        'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
         'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
         'httponly' => true,
         'samesite' => 'Lax'

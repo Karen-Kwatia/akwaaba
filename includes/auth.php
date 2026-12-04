@@ -4,10 +4,9 @@
 // CENTRAL AUTHENTICATION AND ACCESS CONTROL
 // =====================================================
 
-// Start the session if one has not already been started.
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Load the serverless-safe MySQL session helper and start the session.
+require_once __DIR__ . '/session_handler.php'; // Provide ak360_start_session() for local & Vercel
+ak360_start_session(); // Start session (uses MySQL php_sessions automatically on Vercel)
 
 // Load the database connection.
 require_once __DIR__ . '/db.php';
@@ -94,7 +93,7 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_token'])) {
             // Remove the invalid Remember Me cookie.
             setcookie('remember_token', '', [
                 'expires' => time() - 3600,
-                'path' => '/akwaaba',
+                'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
                 'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'httponly' => true,
                 'samesite' => 'Lax'
@@ -106,7 +105,7 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_token'])) {
         // Remove a cookie containing an invalid token format.
         setcookie('remember_token', '', [
             'expires' => time() - 3600,
-            'path' => '/akwaaba',
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'httponly' => true,
             'samesite' => 'Lax'
@@ -168,7 +167,7 @@ if (isset($_SESSION['user_id'])) {
         // Expire the Remember Me cookie.
         setcookie('remember_token', '', [
             'expires' => time() - 3600,
-            'path' => '/akwaaba',
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'httponly' => true,
             'samesite' => 'Lax'

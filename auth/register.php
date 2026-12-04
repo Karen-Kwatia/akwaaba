@@ -104,7 +104,7 @@ if (isset($_GET['language'])) {
         // Save the selected language in the browser.
         setcookie('preferred_language', $selectedPageLanguage, [
             'expires' => time() + (365 * 24 * 60 * 60),
-            'path' => '/akwaaba',
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'httponly' => true,
             'samesite' => 'Lax'
@@ -220,7 +220,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Save the account language in a browser cookie.
             setcookie('preferred_language', $language, [
                 'expires' => time() + (365 * 24 * 60 * 60),
-                'path' => '/akwaaba',
+                'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
                 'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 'httponly' => true,
                 'samesite' => 'Lax'

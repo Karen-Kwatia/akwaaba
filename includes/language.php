@@ -1,8 +1,7 @@
 <?php
-// Start the session if it has not already been started.
-if (session_status() === PHP_SESSION_NONE) { // Check whether a PHP session has not started yet
-    session_start(); // Start the PHP session to store language preferences
-}
+// Load the serverless-safe session helper and start the session if not already active.
+require_once __DIR__ . '/session_handler.php'; // Provide ak360_start_session() for local & Vercel
+ak360_start_session(); // Start the PHP session to store language preferences
 
 // Store all English, Twi, French and Spanish translations across every Akwaaba 360 page.
 $languageTranslations = [ // Initialize the 4-language translation dictionary array
@@ -2607,7 +2606,7 @@ if (
     if (!headers_sent()) { // Verify HTTP headers have not already been sent before setting a cookie
         setcookie('preferred_language', $chosenLang, [ // Store the chosen language in a browser cookie
             'expires' => time() + (365 * 24 * 60 * 60), // Keep the language preference cookie for one year
-            'path' => '/akwaaba', // Scope the cookie to the entire Akwaaba 360 app path
+            'path' => '/', // Root cookie path compatible with both local XAMPP and Vercel
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // Mark the cookie secure automatically when served over HTTPS
             'httponly' => true, // Prevent client-side scripts from reading the cookie directly
             'samesite' => 'Lax' // Protect against CSRF while preserving normal navigation
