@@ -75,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postId = filter_input(INPUT_POST, 'post_id', FILTER_VALIDATE_INT);
     $action = $_POST['moderation_action'] ?? '';
     $submittedToken = $_POST['csrf_token'] ?? '';
+    $returnStatus = $_POST['return_status'] ?? 'pending'; // Preserve active filter tab after permanent deletion
 
     // Validate the security token before changing anything.
     if (
@@ -87,12 +88,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $_SESSION['admin_experience_moderation_type'] = 'error';
 
-    } elseif (!$postId || !in_array($action, ['approve', 'remove'], true)) {
+    } elseif (!$postId || !in_array($action, ['approve', 'remove', 'delete'], true)) { // Allow approve, remove, and permanent delete actions
 
         $_SESSION['admin_experience_moderation_message'] =
             'Invalid moderation request. Please try again.';
 
         $_SESSION['admin_experience_moderation_type'] = 'error';
+
+    } elseif ($action === 'delete') { // Permanently delete video post and its uploaded file from disk
+
+        try { // Execute permanent video deletion safely
+
+            // Fetch stored media path before deleting the database record.
+            $lookupPost = $pdo->prepare("SELECT id, media_url FROM posts WHERE id = ? LIMIT 1"); // Query target video post
+            $lookupPost->execute([$postId]); // Bind target post ID
+            $targetPost = $lookupPost->fetch(PDO::FETCH_ASSOC); // Load target row
+
+            if ($targetPost) { // Delete record and physical upload when found
+
+                // Delete the database record (cascades likes and comments).
+                $deletePost = $pdo->prepare("DELETE FROM posts WHERE id = ?"); // Prepare permanent SQL DELETE
+                $deletePost->execute([$postId]); // Execute parameterized delete
+
+                // Safely unlink local uploaded video file if confined within uploads/.
+                $rawMedia = ltrim(trim((string) ($targetPost['media_url'] ?? '')), '/'); // Normalize media path
+                if (strpos($rawMedia, 'akwaaba/') === 0) { // Remove optional app prefix
+                    $rawMedia = substr($rawMedia, strlen('akwaaba/')); // Keep relative path
+                }
+                if ($rawMedia !== '' && !filter_var($rawMedia, FILTER_VALIDATE_URL)) { // Restrict file cleanup to local paths
+                    $uploadsRoot = realpath(__DIR__ . '/../uploads'); // Canonical uploads root
+                    $candidatePath = realpath(__DIR__ . '/../' . $rawMedia); // Canonical target file path
+                    if ($uploadsRoot !== false && $candidatePath !== false && str_starts_with($candidatePath, $uploadsRoot . DIRECTORY_SEPARATOR) && is_file($candidatePath)) { // Verify file lies inside uploads/
+                        @unlink($candidatePath); // Delete physical video file from server disk
+                    }
+                }
+
+                $_SESSION['admin_experience_moderation_message'] = 'The experience video has been permanently deleted.'; // Flash confirmation message
+                $_SESSION['admin_experience_moderation_type'] = 'success'; // Success flash style
+
+            } else { // Video no longer exists
+
+                $_SESSION['admin_experience_moderation_message'] = 'This video could not be deleted because it no longer exists.'; // Flash not-found error
+                $_SESSION['admin_experience_moderation_type'] = 'error'; // Error flash style
+            }
+
+        } catch (PDOException $exception) { // Handle database errors cleanly
+
+            error_log('Experience permanent delete error: ' . $exception->getMessage()); // Log technical detail privately
+            $_SESSION['admin_experience_moderation_message'] = 'A database error occurred while deleting the video. Please try again.'; // Friendly error flash
+            $_SESSION['admin_experience_moderation_type'] = 'error'; // Error flash style
+        }
 
     } else {
 
@@ -156,9 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Redirect to prevent the browser from resubmitting the POST request.
-    $redirectStatus = (
-        $action === 'approve' ? 'approved' :
-        ($action === 'remove' ? 'removed' : 'pending')
+    $safeReturnStatus = in_array($returnStatus, ['pending', 'approved', 'removed'], true) ? $returnStatus : 'pending'; // Validate return tab parameter
+    $redirectStatus = ( // Choose destination tab after moderation action
+        $action === 'approve' ? 'approved' : // Show approved tab after approving
+        ($action === 'remove' ? 'removed' : // Show removed tab after removing
+        ($action === 'delete' ? $safeReturnStatus : 'pending')) // Stay on current tab after permanent deletion
     );
 
     header(
@@ -512,6 +559,10 @@ require_once __DIR__ . '/../includes/header.php';
 
 .moderation-action-button.remove {
     background: #B42318;
+}
+
+.moderation-action-button.delete { /* Dark crimson styling for permanent delete button */
+    background: #7A1212; /* High-contrast deep crimson background */
 }
 
 /* =====================================================
@@ -938,6 +989,46 @@ require_once __DIR__ . '/../includes/header.php';
                                     </form>
 
                                 <?php endif; ?>
+
+                                <!-- Permanently delete the visitor's video from the database and disk. -->
+                                <form
+                                    method="POST"
+                                    class="moderation-action-form"
+                                    onsubmit="return confirm(<?= moderationEscape(json_encode(ak360_translate('mod_delete_confirm'))) ?>);"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= moderationEscape($csrfToken) ?>"
+                                    > <!-- CSRF token for permanent delete -->
+
+                                    <input
+                                        type="hidden"
+                                        name="post_id"
+                                        value="<?= (int) $video['id'] ?>"
+                                    > <!-- Video post ID to delete -->
+
+                                    <input
+                                        type="hidden"
+                                        name="return_status"
+                                        value="<?= moderationEscape($selectedStatus) ?>"
+                                    > <!-- Preserve current filter tab after delete -->
+
+                                    <input
+                                        type="hidden"
+                                        name="moderation_action"
+                                        value="delete"
+                                    > <!-- Permanent delete moderation action -->
+
+                                    <button
+                                        type="submit"
+                                        class="moderation-action-button delete"
+                                    >
+                                        <?php echo ak360_t('mod_delete_btn'); // Output translated Delete Permanently button label ?>
+                                    </button> <!-- Submit permanent delete -->
+
+                                </form>
 
                             </div>
 

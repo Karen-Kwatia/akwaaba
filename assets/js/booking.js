@@ -95,8 +95,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // 3. LOAD FRESH SLOTS FOR THE CHOSEN LANGUAGE
     // -------------------------------------------------
 
+    // Track the latest AJAX request so overlapping fetches can never duplicate date buttons.
+    let activeRequestSeq = 0; // Monotonic counter identifying the newest slot lookup
+
     // Fetch real-time slot availability from MySQL with caching disabled.
     function loadSlotsForSelectedLanguage() { // Query get_slots.php for the currently selected language
+
+        // Increment request sequence to discard any older in-flight response.
+        const mySeq = ++activeRequestSeq; // Stamp this fetch with a unique sequence number
 
         // A new language means earlier date/time choices no longer apply.
         resetChosenSlot(); // Clear hidden slot_id and disable Continue
@@ -135,13 +141,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 return response.json();
             })
 
-            // Now we have the data: build the date buttons.
+            // Now we have the data: render dates only if this is still the latest request.
             .then(function (data) {
-                showDates(data.slots);
+                if (mySeq !== activeRequestSeq) return; // Ignore stale overlapping fetch response
+                showDates(data.slots); // Render deduplicated date buttons
             })
 
             // If anything went wrong (no internet, server error...).
             .catch(function () {
+                if (mySeq !== activeRequestSeq) return; // Ignore errors from superseded requests
                 showMessage(msgError); // Show translated network error status
             });
     }
@@ -149,11 +157,30 @@ document.addEventListener('DOMContentLoaded', function () {
     // Reload live slot availability whenever the tourist chooses a language.
     languageSelect.addEventListener('change', loadSlotsForSelectedLanguage); // Bind dropdown change event
 
-    // If the user returns via browser Back/Forward cache with a language selected,
-    // immediately re-fetch live remaining spaces from the database.
-    window.addEventListener('pageshow', function () { // Trigger on initial load and bfcache restore
-        if (languageSelect.value) { // Check if the browser preserved a selected language
-            loadSlotsForSelectedLanguage(); // Refresh slot counts from MySQL immediately
+    // Wire interactive language pill buttons on book.php to sync with the select and load slots immediately.
+    const langPills = Array.from(document.querySelectorAll('.bk-lang-pill')); // Collect interactive language pills
+    langPills.forEach(function (pill) { // Bind click handler to each language pill
+        pill.addEventListener('click', function () { // Select language and fetch live dates/times
+            const chosenId = pill.dataset.langId || ''; // Read clicked language ID
+            langPills.forEach(function (other) { // Update active highlight across pills
+                other.classList.toggle('is-selected', other === pill); // Highlight active pill
+            });
+            languageSelect.value = chosenId; // Sync hidden select value
+            loadSlotsForSelectedLanguage(); // Immediately load fresh MySQL dates & times
+        });
+    });
+
+    // On initial load, either load the preselected language or auto-select the first language pill once.
+    if (languageSelect.value) { // Language was preselected via ?language_id=
+        loadSlotsForSelectedLanguage(); // Fetch slots once for preselected language
+    } else if (langPills.length > 0) { // No preselection: open first available language immediately
+        langPills[0].click(); // Select first language pill and load its dates once
+    }
+
+    // Only refresh on Back/Forward cache restore (event.persisted) so initial page load never fires twice!
+    window.addEventListener('pageshow', function (event) { // Trigger refresh only on bfcache restore
+        if (event.persisted && languageSelect.value) { // Prevent duplicate fetch on initial page load
+            loadSlotsForSelectedLanguage(); // Re-fetch live spaces after browser Back navigation
         }
     });
 
@@ -162,6 +189,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // -------------------------------------------------
 
     function showDates(slots) {
+
+        // Always clear date and time containers right before rendering so dates can never duplicate.
+        dateOptions.innerHTML = ''; // Reset date buttons cleanly
+        timeOptions.innerHTML = ''; // Reset time buttons cleanly
+        timeStep.hidden = true; // Hide time step until a date is selected
 
         // Start with an empty grouping each time.
         slotsByDate = {};
@@ -216,6 +248,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Reveal the date step now that it has buttons.
         dateStep.hidden = false;
+
+        // Automatically open the first available date's time slots so available times are immediately visible!
+        const firstDateBtn = dateOptions.querySelector('button'); // Find first available date button
+        if (firstDateBtn) { // Expand first date's times automatically
+            firstDateBtn.click(); // Select first date and render its live time slots
+        }
     }
 
     // -------------------------------------------------
@@ -269,5 +307,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Reveal the time step now that it has buttons.
         timeStep.hidden = false;
+
+        // Auto-select the first available time slot so Continue activates immediately when a language/date is picked!
+        const firstTimeBtn = timeOptions.querySelector('button'); // Find first open time button
+        if (firstTimeBtn) { // Pre-select first open slot while letting user switch freely
+            firstTimeBtn.click(); // Sets slot_id and enables the Continue button right away
+        }
     }
 });

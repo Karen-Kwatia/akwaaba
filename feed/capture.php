@@ -946,61 +946,87 @@ function showPreviewControls() {
 }
 
 // =====================================================
-// OPEN CAMERA
+// OPEN CAMERA (WITH MULTI-DEVICE FALLBACK CONSTRAINTS)
 // =====================================================
 
-async function openCamera() {
+async function openCamera() { // Open webcam/phone camera with progressive fallback for desktop & mobile browsers
 
-    if (!cameraSupported()) {
-
-        alert(
+    if (!cameraSupported()) { // Verify browser supports MediaDevices + MediaRecorder
+        alert( // Explain browser requirement cleanly
             'Your browser does not support live camera recording. ' +
-            'Please use an updated browser.'
+            'Please use Chrome, Edge, or Firefox on localhost or HTTPS, or choose an existing video.'
         );
-
-        return false;
+        return false; // Abort camera open
     }
 
-    try {
+    // Stop any existing camera tracks cleanly before requesting a fresh stream.
+    stopCamera(); // Release prior hardware lock if switching cameras
 
-        // Request the selected camera and microphone.
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: {
-                facingMode: { ideal: cameraFacingMode },
-                width: { ideal: 1080 },
-                height: { ideal: 1920 }
+    // Try progressive constraints so laptops without rear cameras or microphones still open smoothly!
+    const constraintAttempts = [ // Ordered list from ideal HD+audio down to video-only fallback
+        { audio: true, video: { facingMode: { ideal: cameraFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } } }, // Attempt 1: HD camera + mic
+        { audio: true, video: true }, // Attempt 2: Any default camera + mic
+        { audio: false, video: { facingMode: { ideal: cameraFacingMode } } }, // Attempt 3: Preferred camera video-only (no mic required)
+        { audio: false, video: true } // Attempt 4: Any webcam video-only fallback
+    ];
+
+    let lastError = null; // Capture last error for actionable diagnostics
+    for (const constraints of constraintAttempts) { // Loop through fallback constraints until one succeeds
+        try { // Attempt opening stream with current constraint set
+            cameraStream = await navigator.mediaDevices.getUserMedia(constraints); // Request hardware stream
+            if (cameraStream) { // Break out as soon as a live stream is granted
+                break; // Stream acquired successfully
             }
-        });
+        } catch (err) { // Record error and try next simpler constraint (unless user explicitly denied permission)
+            lastError = err; // Remember failure reason
+            if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) { // Stop retrying if user clicked Block
+                break; // Respect browser permission denial immediately
+            }
+        }
+    }
 
-        // Connect the camera stream to the live preview.
-        cameraPreview.srcObject = cameraStream;
+    if (!cameraStream) { // Explain exact camera issue cleanly when every attempt fails
+        console.error('Camera access error:', lastError); // Log technical error to DevTools
+        const errName = lastError && lastError.name ? lastError.name : ''; // Read DOMException name
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') { // Permission blocked
+            alert('Camera permission was denied. Click the camera/lock icon in your browser address bar to allow camera access, then click Open Camera again.');
+        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') { // No camera detected
+            alert('No camera was detected on this device. You can still use "Choose Existing Video" to upload a clip from your device.');
+        } else if (errName === 'NotReadableError' || errName === 'TrackStartError') { // Camera in use by another app
+            alert('Your camera appears to be in use by another application (such as Zoom, Teams, or Camera). Close the other app and try again.');
+        } else { // Generic fallback notice
+            alert('Unable to open your camera (' + (errName || 'unknown error') + '). Make sure you are on http://localhost or HTTPS and allow camera permission.');
+        }
+        return false; // Signal failure
+    }
 
-        await cameraPreview.play();
+    try { // Reveal the <video> BEFORE calling play() so Chromium/Edge never blocks playback on hidden elements
+        cameraPreview.hidden = false; // Unhide live preview first
+        recordedPreview.hidden = true; // Hide recorded playback element
+        cameraPlaceholder.hidden = true; // Hide initial placeholder overlay
+        cameraPreview.muted = true; // Guarantee muted attribute for autoplay compliance
+        cameraPreview.setAttribute('playsinline', ''); // Guarantee inline mobile playback
+        cameraPreview.srcObject = cameraStream; // Attach live MediaStream
 
-        // Show the live camera and hide the recorded video.
-        cameraPreview.hidden = false;
-        recordedPreview.hidden = true;
-        cameraPlaceholder.hidden = true;
+        await cameraPreview.play(); // Start live camera playback
 
-        // Restore the recording controls.
-        showCameraControls();
+        // Enable recording and camera-flip controls now that the live stream is playing.
+        showCameraControls(); // Display Gallery, Record, and Flip controls
+        recordButton.disabled = false; // Enable red record button
+        switchCameraButton.disabled = false; // Enable camera flip button
 
-        recordButton.disabled = false;
-        switchCameraButton.disabled = false;
+        // Inform user politely if recording in video-only mode (no microphone detected).
+        if (cameraStream.getAudioTracks().length === 0) { // Check if audio track was omitted
+            selectedFile.textContent = 'Camera ready (video only — no microphone detected).'; // Friendly status hint
+        } else { // Both camera and microphone active
+            selectedFile.textContent = 'Camera ready — press the red button to record!'; // Friendly ready prompt
+        }
 
-        return true;
-
-    } catch (error) {
-
-        console.error('Camera access error:', error);
-
-        alert(
-            'Unable to open your camera. Check camera permissions ' +
-            'and make sure you are using HTTPS or localhost.'
-        );
-
-        return false;
+        return true; // Camera opened cleanly
+    } catch (playErr) { // Handle rare play() interruption cleanly
+        console.error('Camera preview play error:', playErr); // Log playback error
+        alert('Camera connected, but preview playback was blocked by the browser. Click Open Camera again to retry.'); // Helpful notice
+        return false; // Signal failure
     }
 }
 

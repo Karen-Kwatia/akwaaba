@@ -32,7 +32,6 @@ $isFeedNav = $isExperiencePage; // True when viewing any Experience Feed page
 $isMyBookingsNav = in_array($currentPage, ['my_bookings.php', 'confirmation.php', 'reschedule.php'], true); // True when viewing tourist bookings
 $isBookNav = in_array($currentPage, ['book.php', 'details.php', 'pay.php'], true); // True when inside the tour booking flow
 $isTouristDashNav = str_ends_with($currentScript, '/auth/dashboard.php'); // True when viewing the tourist dashboard
-$isPrefsNav = $currentPage === 'preferences.php'; // True when viewing user preferences
 $isGuideDashNav = str_contains($currentScript, '/guide/'); // True when inside the guide section
 $isAdminDashNav = str_contains($currentScript, '/admin/'); // True when inside the admin section
 $isLoginNav = $currentPage === 'login.php'; // True when viewing the login page
@@ -58,16 +57,16 @@ $isRegisterNav = $currentPage === 'register.php'; // True when viewing the regis
         content="<?php echo htmlspecialchars(ak360_translate('site_description'), ENT_QUOTES, 'UTF-8'); ?>"
     >
 
-    <!-- Load the shared Akwaaba 360 base stylesheet and Calm Premium design system. -->
+    <!-- Load the shared Akwaaba 360 base stylesheet and Calm Premium design system with automatic cache-busting. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="/akwaaba/assets/css/style.css">
-    <link rel="stylesheet" href="/akwaaba/assets/css/calm.css">
+    <link rel="stylesheet" href="/akwaaba/assets/css/style.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
+    <link rel="stylesheet" href="/akwaaba/assets/css/calm.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/calm.css'); ?>">
 
     <?php if ($isExperiencePage): ?>
 
         <!-- Load additional styles for the Experience Feed, upload, and capture pages. -->
-        <link rel="stylesheet" href="/akwaaba/feed/feed.css">
+        <link rel="stylesheet" href="/akwaaba/feed/feed.css?v=<?php echo (int) @filemtime(__DIR__ . '/../feed/feed.css'); ?>">
 
     <?php endif; ?>
 
@@ -243,9 +242,20 @@ $isRegisterNav = $currentPage === 'register.php'; // True when viewing the regis
 
         <div class="nav-container">
 
-            <!-- Display the Akwaaba 360 brand name. -->
+            <!-- Display the Akwaaba 360 brand with the Ghana flag emblem. -->
             <a href="/akwaaba/index.php" class="logo">
-                Akwaaba 360
+                <!-- Authentic Ghana flag SVG emblem beside Akwaaba 360. -->
+                <svg class="logo-ghana-flag" viewBox="0 0 36 24" width="28" height="19" aria-hidden="true">
+                    <!-- Top red stripe representing Ghana's independence struggle. -->
+                    <rect width="36" height="8" y="0" fill="#CE1126"/>
+                    <!-- Middle gold stripe representing Ghana's mineral wealth. -->
+                    <rect width="36" height="8" y="8" fill="#FCD116"/>
+                    <!-- Bottom green stripe representing Ghana's rich forests. -->
+                    <rect width="36" height="8" y="16" fill="#006B3F"/>
+                    <!-- Centered Black Star of African freedom. -->
+                    <polygon points="18,8.7 19.1,11.8 22.4,11.8 19.7,13.7 20.7,16.8 18,14.9 15.3,16.8 16.3,13.7 13.6,11.8 16.9,11.8" fill="#111111"/>
+                </svg>
+                <span>Akwaaba 360</span>
             </a>
 
             <!-- Mobile navigation button. -->
@@ -371,18 +381,6 @@ $isRegisterNav = $currentPage === 'register.php'; // True when viewing the regis
                                 </svg>
 
                                 <?php echo htmlspecialchars(ak360_translate('dashboard')); ?>
-                            </a>
-                        </li>
-
-                        <!-- Tourist preferences link. -->
-                        <li>
-                            <a href="/akwaaba/auth/preferences.php" class="<?php echo $isPrefsNav ? 'is-active' : ''; ?>"<?php echo $isPrefsNav ? ' aria-current="page"' : ''; ?>>
-                                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.2l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.3-.1-1.7-2.9.1-.2a1.7 1.7 0 0 0-.3-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.3 2.9-1.7.2.1a1.7 1.7 0 0 0 1.8-.3l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.3.1 1.7 2.9-.1.2a1.7 1.7 0 0 0 .3 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1 1.5"/>
-                                </svg>
-
-                                <?php echo htmlspecialchars(ak360_translate('preferences')); ?>
                             </a>
                         </li>
 

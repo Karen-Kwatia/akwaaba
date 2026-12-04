@@ -653,3 +653,43 @@ CREATE TABLE IF NOT EXISTS site_panoramas ( -- Store 360° equirectangular panor
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Record creation timestamp
     FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE ON UPDATE CASCADE -- Remove panoramas if parent site is deleted
 ) ENGINE=InnoDB; -- Use InnoDB for foreign key integrity
+
+-- Support YouTube embeds alongside local videos, images, and TikTok posts in Experience Feed.
+ALTER TABLE posts -- Extend posts.post_type enum
+MODIFY COLUMN post_type ENUM('image', 'video', 'tiktok', 'youtube') NOT NULL; -- Allow YouTube showcase videos in feed
+
+-- Create a table storing advance tour guide contact & large-group / school excursion inquiries (>15 guests).
+CREATE TABLE IF NOT EXISTS guide_inquiries ( -- Store advance group & school excursion messages for guides
+    id INT AUTO_INCREMENT PRIMARY KEY, -- Unique inquiry ID
+    site_id INT NOT NULL, -- Target destination ID
+    guide_id INT NULL, -- Optional specific tour guide ID
+    user_id INT NULL, -- Optional logged-in visitor user ID
+    sender_name VARCHAR(120) NOT NULL, -- Visitor or school coordinator name
+    sender_email VARCHAR(150) NOT NULL, -- Contact email address
+    sender_phone VARCHAR(40) NULL, -- Optional phone or WhatsApp number
+    preferred_date DATE NOT NULL, -- Requested excursion date
+    group_size INT NOT NULL, -- Number of visitors coming (supports large excursions beyond 15)
+    group_type VARCHAR(80) NOT NULL DEFAULT 'School Excursion', -- Group category label
+    message TEXT NOT NULL, -- Excursion notes and special requests
+    status ENUM('pending', 'replied', 'approved', 'declined') NOT NULL DEFAULT 'pending', -- Inquiry workflow status
+    guide_reply TEXT NULL, -- Guide response note
+    booking_id INT NULL, -- Linked confirmed booking ID created when the tour guide approves the group request
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Submission timestamp
+    FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE ON UPDATE CASCADE, -- Link to destination
+    FOREIGN KEY (guide_id) REFERENCES guides(id) ON DELETE SET NULL ON UPDATE CASCADE, -- Link to guide
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE, -- Link to user account
+    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL ON UPDATE CASCADE -- Link to auto-created confirmed group booking
+) ENGINE=InnoDB; -- Use InnoDB for foreign keys
+
+-- Create a table storing visitor destination ratings & written feedback.
+CREATE TABLE IF NOT EXISTS site_reviews ( -- Store 1-5 star ratings and visitor feedback per destination
+    id INT AUTO_INCREMENT PRIMARY KEY, -- Unique review ID
+    site_id INT NOT NULL, -- Destination being reviewed
+    user_id INT NOT NULL, -- Reviewer account ID
+    rating TINYINT NOT NULL, -- Star rating (1 to 5)
+    comment TEXT NOT NULL, -- Written visitor feedback
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, -- Submission timestamp
+    CHECK (rating BETWEEN 1 AND 5), -- Enforce 1-5 star range
+    FOREIGN KEY (site_id) REFERENCES sites(id) ON DELETE CASCADE ON UPDATE CASCADE, -- Link to destination
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE -- Link to user
+) ENGINE=InnoDB; -- Use InnoDB for foreign keys

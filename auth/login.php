@@ -249,20 +249,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Store the user's role in the session.
         $_SESSION['user_role'] = $user['role'];
 
-        // Retrieve the user's saved language from the database.
-        $savedLanguage = $user['preferred_language'] ?? 'en';
-
-        // Use English if the saved language is not supported.
-        if (!array_key_exists($savedLanguage, $availableLanguages)) {
-            $savedLanguage = 'en';
+        // Keep the language chosen on the login screen (POST hidden field, GET query, or active session/cookie).
+        $chosenLoginLang = trim((string) ($_POST['selected_language'] ?? $_GET['language'] ?? $currentLanguage)); // Read active language on login screen
+        if (!array_key_exists($chosenLoginLang, $availableLanguages)) { // Fall back to stored user preference if invalid
+            $chosenLoginLang = $user['preferred_language'] ?? 'en'; // Read account language fallback
+        }
+        if (!array_key_exists($chosenLoginLang, $availableLanguages)) { // Final safety fallback to English
+            $chosenLoginLang = 'en'; // Default to English
         }
 
-        // The user's saved database language and currency preferences take priority after login.
-        $_SESSION['preferred_language'] = $savedLanguage;
-        $_SESSION['preferred_currency'] = $user['preferred_currency'] ?? 'GHS';
+        // Persist the chosen login-screen language to session, cookie, and the user's database record.
+        $_SESSION['preferred_language'] = $chosenLoginLang; // Keep chosen language active after signing in
+        $_SESSION['preferred_currency'] = $user['preferred_currency'] ?? 'GHS'; // Restore user display currency
 
-        // Update the language cookie to match the saved account preference.
-        setcookie('preferred_language', $savedLanguage, [
+        try { // Sync the user's database preferred_language with the language chosen on login
+            $syncLangStmt = $pdo->prepare("UPDATE users SET preferred_language = ? WHERE id = ?"); // Prepare DB language sync
+            $syncLangStmt->execute([$chosenLoginLang, (int) $user['id']]); // Persist chosen language to user profile
+        } catch (Throwable $langSyncErr) { // Log cleanly without interrupting login
+            error_log('Login language sync warning: ' . $langSyncErr->getMessage()); // Record warning privately
+        }
+
+        // Update the browser cookie to match the chosen language.
+        setcookie('preferred_language', $chosenLoginLang, [
             'expires' => time() + (365 * 24 * 60 * 60),
             'path' => '/akwaaba',
             'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -270,18 +278,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'samesite' => 'Lax'
         ]);
 
-        // If a valid destination was supplied, return the user there.
-        if ($redirectDestination !== null) {
-            header('Location: ../' . $redirectDestination);
-
-        } elseif ($user['role'] === 'admin') {
-            header('Location: ../admin/dashboard.php');
-
-        } elseif ($user['role'] === 'guide') {
-            header('Location: ../guide/dashboard.php');
-
-        } else {
-            header('Location: dashboard.php');
+        // If an explicit protected-page redirect was supplied, return there; otherwise go straight to the homepage.
+        if ($redirectDestination !== null) { // Honor explicit return destination (e.g. booking/upload)
+            header('Location: ../' . $redirectDestination); // Redirect back to requested flow
+        } else { // Default post-login destination for all users is the homepage
+            header('Location: ../index.php'); // Take user directly to Akwaaba 360 homepage
         }
 
         // Stop executing the remaining code after redirection.
@@ -387,15 +388,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .brand-symbol {
-            width: 42px;
-            height: 42px;
-            border: 1px solid rgba(217, 162, 39, .65);
-            border-radius: 50%;
+            width: 36px;
+            height: 48px;
             display: grid;
             place-items: center;
-            color: var(--gold, #d9a227);
-            font-family: var(--f-display, 'Cormorant Garamond', serif);
-            font-size: 24px;
+            color: var(--gold, #FCD116);
+            flex-shrink: 0;
         }
 
         .login-visual-brand strong {
@@ -1014,14 +1012,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div
                 class="login-slide"
-                data-caption="Nzulezo Stilt Village · Western Region"
+                data-caption="Nzulezu Stilt Village · Western Region"
                 style="background-image: url('/akwaaba/images/home/nz_hero.jpg');"
             ></div>
 
             <!-- Display the Akwaaba 360 brand over the photographs. -->
             <a href="/akwaaba/index.php" class="login-visual-brand">
 
-                <span class="brand-symbol" aria-hidden="true">A</span>
+                <!-- Geographically accurate outline of the map of Ghana (no outer circle) beside Akwaaba 360. -->
+                <span class="brand-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 100 145" width="32" height="44" fill="none" aria-hidden="true">
+                        <!-- Authentic geographic silhouette of Ghana from Lawra/Bawku down to Cape Three Points & Keta. -->
+                        <path d="M13 8 L48 8 L69 5 L78 16 L79 36 L82 60 L84 80 L83 99 L96 111 L84 118 L67 123 L45 132 L27 140 L6 134 L13 128 L3 110 L7 82 L15 58 L12 27 Z" stroke="#FCD116" stroke-width="4.2" stroke-linejoin="round" fill="rgba(252,209,22,0.14)"/>
+                        <!-- Subtle star marking the heart of Ghana. -->
+                        <polygon points="48,56 51.2,65.5 61.2,65.5 53.1,71.4 56.2,80.9 48,75 39.8,80.9 42.9,71.4 34.8,65.5 44.8,65.5" fill="#FCD116"/>
+                    </svg>
+                </span>
 
                 <span>
                     <strong>Akwaaba 360</strong>
@@ -1146,6 +1152,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         type="hidden"
                         name="redirect"
                         value="<?php echo htmlspecialchars($redirectDestination ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                    >
+                    <!-- Preserve the language selected on the login screen through POST sign-in. -->
+                    <input
+                        type="hidden"
+                        name="selected_language"
+                        value="<?php echo htmlspecialchars($currentLanguage, ENT_QUOTES, 'UTF-8'); ?>"
                     >
 
                     <!-- Collect the user's email address. -->

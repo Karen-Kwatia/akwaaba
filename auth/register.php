@@ -226,8 +226,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'samesite' => 'Lax'
             ]);
 
-            // Continue to the existing account preferences page.
-            header('Location: preferences.php');
+            // Redirect newly registered users straight to the Akwaaba 360 homepage.
+            header('Location: ../index.php'); // Land on homepage instead of removed preferences page
             exit;
         }
     }
@@ -328,15 +328,12 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
         }
 
         .brand-symbol {
-            width: 42px;
-            height: 42px;
+            width: 36px;
+            height: 48px;
             display: grid;
             place-items: center;
-            border: 1px solid rgba(217, 162, 39, .65);
-            border-radius: 50%;
-            color: var(--gold, #d9a227);
-            font-family: var(--f-display, 'Cormorant Garamond', serif);
-            font-size: 24px;
+            color: var(--gold, #FCD116);
+            flex-shrink: 0;
         }
 
         .register-visual-brand strong {
@@ -832,13 +829,21 @@ $visibilityLabels = $passwordVisibilityText[$currentLanguage]
 
             <div
                 class="register-slide"
-                data-caption="Nzulezo Stilt Village · Western Region"
+                data-caption="Nzulezu Stilt Village · Western Region"
                 style="background-image: url('/akwaaba/images/home/nz_hero.jpg');"
             ></div>
 
             <!-- Display the brand over the photographs. -->
             <a href="/akwaaba/index.php" class="register-visual-brand">
-                <span class="brand-symbol" aria-hidden="true">A</span>
+                <!-- Geographically accurate outline of the map of Ghana (no outer circle) beside Akwaaba 360. -->
+                <span class="brand-symbol" aria-hidden="true">
+                    <svg viewBox="0 0 100 145" width="32" height="44" fill="none" aria-hidden="true">
+                        <!-- Authentic geographic silhouette of Ghana from Lawra/Bawku down to Cape Three Points & Keta. -->
+                        <path d="M13 8 L48 8 L69 5 L78 16 L79 36 L82 60 L84 80 L83 99 L96 111 L84 118 L67 123 L45 132 L27 140 L6 134 L13 128 L3 110 L7 82 L15 58 L12 27 Z" stroke="#FCD116" stroke-width="4.2" stroke-linejoin="round" fill="rgba(252,209,22,0.14)"/>
+                        <!-- Subtle star marking the heart of Ghana. -->
+                        <polygon points="48,56 51.2,65.5 61.2,65.5 53.1,71.4 56.2,80.9 48,75 39.8,80.9 42.9,71.4 34.8,65.5 44.8,65.5" fill="#FCD116"/>
+                    </svg>
+                </span>
 
                 <span>
                     <strong>Akwaaba 360</strong>

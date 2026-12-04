@@ -84,6 +84,18 @@ $landmarksBySite = [ // Map site ID to its 4 translated landmark stories and 3D 
         ['sceneIndex' => 0, 'lon' => -48, 'lat' => 4, 'title' => ak360_translate('vt_s3_h3_title'), 'desc' => ak360_translate('vt_s3_h3_desc')], // Acacia & Baobab Savannah
         ['sceneIndex' => 2, 'lon' => -10, 'lat' => -4, 'title' => ak360_translate('vt_s3_h4_title'), 'desc' => ak360_translate('vt_s3_h4_desc')], // Guided Walking Safari Trail
     ],
+    4 => [ // Kwame Nkrumah Memorial Park heritage stop
+        ['sceneIndex' => 0, 'lon' => 0, 'lat' => 2, 'title' => ak360_translate('vt_p4_1_title'), 'desc' => ak360_translate('vt_p4_1_desc')], // Mausoleum & Reflecting Pools
+    ],
+    5 => [ // Manhyia Palace Museum heritage stop
+        ['sceneIndex' => 0, 'lon' => 0, 'lat' => 2, 'title' => ak360_translate('vt_p5_1_title'), 'desc' => ak360_translate('vt_p5_1_desc')], // Royal Palace Courtyard
+    ],
+    6 => [ // Nzulezu Stilt Village heritage stop
+        ['sceneIndex' => 0, 'lon' => 0, 'lat' => 0, 'title' => ak360_translate('vt_p6_1_title'), 'desc' => ak360_translate('vt_p6_1_desc')], // Lake Tadane Stilt Walkways
+    ],
+    7 => [ // Wli Waterfalls heritage stop
+        ['sceneIndex' => 0, 'lon' => 0, 'lat' => 4, 'title' => ak360_translate('vt_p7_1_title'), 'desc' => ak360_translate('vt_p7_1_desc')], // Agumatsa Waterfall Pool
+    ],
 ];
 
 // Select the active site's localized landmark stories (falling back to site 1 for newly added sites).

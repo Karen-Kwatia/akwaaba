@@ -205,20 +205,27 @@ try {
 }
 
 // -----------------------------------------------------
-// 4. SEND THE CONFIRMATION EMAIL (IF EMAIL IS SET UP)
+// 4. REDIRECT INSTANTLY TO TICKET CONFIRMATION PAGE
+//    (Dispatch optional email AFTER flushing the redirect
+//    so the tourist sees their ticket & QR code immediately!)
 // -----------------------------------------------------
 
-// Load the function that sends the booking email.
-require_once __DIR__ . '/booking_email.php';
+// Flush the redirect response immediately so slow SMTP never delays ticket display.
+ignore_user_abort(true); // Allow optional email dispatch to finish in background after browser redirects
+session_write_close(); // Release PHP session lock immediately so confirmation.php loads without waiting
+header('Location: confirmation.php?booking_id=' . (int) $bookingId); // Redirect straight to ticket details
+header('Connection: close'); // Tell browser the response is complete right away
+header('Content-Length: 0'); // Zero body length so client follows redirect instantly
+if (function_exists('fastcgi_finish_request')) { // Use FastCGI finish when available
+    fastcgi_finish_request(); // Finish HTTP response immediately
+} else { // Standard Apache mod_php flush
+    while (ob_get_level() > 0) { // Clear any active output buffers
+        ob_end_flush(); // Flush buffer
+    }
+    flush(); // Push redirect headers immediately to browser
+}
 
-// Try to send it. If email isn't set up on this computer it
-// quietly does nothing, so the booking still works.
-sendBookingConfirmationEmail($pdo, $bookingId);
-
-// -----------------------------------------------------
-// 5. GO TO THE CONFIRMATION PAGE
-// -----------------------------------------------------
-
-// Send the tourist to the confirmation page for their new booking.
-header('Location: confirmation.php?booking_id=' . (int) $bookingId);
+// Send optional booking confirmation email in the background without delaying the user.
+require_once __DIR__ . '/booking_email.php'; // Load optional PHPMailer helper
+sendBookingConfirmationEmail($pdo, $bookingId); // Attempt background email send
 exit;

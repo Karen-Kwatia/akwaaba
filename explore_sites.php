@@ -152,7 +152,7 @@ require_once __DIR__ . '/includes/header.php'; // Render shared top navigation a
                                 value="<?= escapeSiteOutput($regionOption); ?>"
                                 <?= $selectedRegion === $regionOption ? 'selected' : ''; ?>
                             >
-                                <?= escapeSiteOutput($regionOption); // Display escaped region name ?>
+                                <?= ak360_t_value('region', $regionOption); // Display translated region name ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -253,7 +253,7 @@ require_once __DIR__ . '/includes/header.php'; // Render shared top navigation a
                             <?php if ($siteRegion !== ''): // Show region eyebrow when available ?>
                                 <!-- Destination region label. -->
                                 <p class="destination-card-region">
-                                    <?= escapeSiteOutput($siteRegion); ?>
+                                    <?= ak360_t_value('region', $siteRegion); // Output translated region name ?>
                                 </p>
                             <?php endif; ?>
 
@@ -264,12 +264,10 @@ require_once __DIR__ . '/includes/header.php'; // Render shared top navigation a
                                 </a>
                             </h3>
 
-                            <!-- Destination description with fallback summary if blank. -->
+                            <!-- Destination description localized in active language with DB fallback. -->
                             <p class="destination-card-desc">
-                                <?= escapeSiteOutput( // Escape destination summary for safe HTML rendering
-                                    $siteDescription !== '' // Check whether a custom description exists
-                                        ? $siteDescription // Display stored description
-                                        : 'Discover this destination and explore its unique attractions and experiences.' // Default summary fallback
+                                <?= escapeSiteOutput( // Escape localized destination summary for safe HTML rendering
+                                    ak360_site_desc($siteId, $siteDescription) // Display translated site description in active language
                                 ); ?>
                             </p>
 

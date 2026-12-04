@@ -49,6 +49,7 @@ if ($slotId > 0) {
     $slotQuery = $pdo->prepare( // Prepare live slot summary query
         "SELECT tour_slots.id,
                 tour_slots.site_id,
+                tour_slots.language_id,
                 tour_slots.tour_date,
                 tour_slots.start_time,
                 tour_slots.capacity,
@@ -59,9 +60,11 @@ if ($slotId > 0) {
                     WHERE b.slot_id = tour_slots.id
                       AND b.status IN ('pending', 'confirmed', 'completed')
                 ), 0)) AS spaces_left,
-                sites.name      AS site_name,
-                languages.name  AS language_name,
-                users.name      AS guide_name
+                sites.name        AS site_name,
+                sites.region      AS site_region,
+                sites.cover_image AS site_cover,
+                languages.name    AS language_name,
+                users.name        AS guide_name
          FROM tour_slots
          INNER JOIN sites     ON tour_slots.site_id = sites.id
          INNER JOIN languages ON tour_slots.language_id = languages.id
@@ -87,6 +90,7 @@ if ($slotId > 0) {
 
 // Start with an empty list, in case there is no slot.
 $prices = [];
+$altSlots = []; // Holds other upcoming available time slots at this site for instant inline switching
 
 if ($slot) {
 
@@ -99,6 +103,25 @@ if ($slot) {
     );
     $priceQuery->execute([$slot['site_id']]);
     $prices = $priceQuery->fetchAll();
+
+    // Load all other upcoming open time slots at this same destination so "Choose a different time" shows available times immediately!
+    $altQuery = $pdo->prepare( // Fetch alternative live open slots for instant time switching
+        "SELECT ts.id, ts.tour_date, ts.start_time, ts.capacity, l.name AS language_name, u.name AS guide_name,
+                GREATEST(0, ts.capacity - COALESCE((
+                    SELECT SUM(b.num_people) FROM bookings b
+                    WHERE b.slot_id = ts.id AND b.status IN ('pending', 'confirmed', 'completed')
+                ), 0)) AS spaces_left
+         FROM tour_slots ts
+         INNER JOIN languages l ON l.id = ts.language_id
+         INNER JOIN guides g ON g.id = ts.guide_id
+         INNER JOIN users u ON u.id = g.user_id
+         WHERE ts.site_id = ?
+           AND (ts.tour_date > CURDATE() OR (ts.tour_date = CURDATE() AND ts.start_time > CURTIME()))
+         HAVING spaces_left > 0
+         ORDER BY ts.tour_date ASC, ts.start_time ASC"
+    );
+    $altQuery->execute([(int) $slot['site_id']]); // Bind active site ID
+    $altSlots = $altQuery->fetchAll(PDO::FETCH_ASSOC); // Fetch available time slots
 }
 
 // -----------------------------------------------------
@@ -164,12 +187,54 @@ require_once __DIR__ . '/../includes/header.php';
             <li><span><?php echo ak360_t('label_site'); ?></span><strong><?php echo htmlspecialchars($slot['site_name']); ?></strong></li>
             <li><span><?php echo ak360_t('label_date'); ?></span><strong><?php echo date('l j F Y', strtotime($slot['tour_date'])); ?></strong></li>
             <li><span><?php echo ak360_t('label_time'); ?></span><strong><?php echo date('g:i A', strtotime($slot['start_time'])); ?></strong></li>
-            <li><span><?php echo ak360_t('label_language'); ?></span><strong><?php echo htmlspecialchars($slot['language_name']); ?></strong></li>
+            <li><span><?php echo ak360_t('label_language'); ?></span><strong><?php echo ak360_t_value('lang', $slot['language_name']); // Translated tour language name ?></strong></li>
             <li><span><?php echo ak360_t('label_guide'); ?></span><strong><?php echo htmlspecialchars($slot['guide_name']); ?></strong></li>
             <li><span><?php echo ak360_t('label_spaces_left'); ?></span><strong><?php echo (int) $slot['spaces_left']; ?> / <?php echo (int) $slot['capacity']; ?></strong></li>
         </ul>
 
-        <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>">&larr; <?php echo ak360_t('choose_different_time'); ?></a>
+        <!-- Button opens an inline drawer of all available times right here (instead of sending back to the old page). -->
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top: 16px;">
+            <button type="button" id="toggle-alt-times-btn" class="btn btn-outline">
+                &#128337; <?php echo ak360_t('choose_different_time'); // Open inline available times picker ?>
+            </button>
+            <a href="/akwaaba/destination.php?id=<?php echo (int) $slot['site_id']; ?>#contact-guide" class="btn btn-secondary">
+                <?php echo ak360_t('contact_guide_btn'); // Contact guide for 15+ large groups ?>
+            </a>
+        </div>
+
+        <!-- Inline Available Times Switcher Panel (revealed immediately on click without leaving details.php). -->
+        <div id="inline-alt-times" hidden style="margin-top: 20px; padding: 20px; border-radius: 8px; background: var(--paper, #f4ede1); border: 1px solid var(--gold, #d9a227);">
+            <h3 style="margin: 0 0 12px; font-family: var(--f-display); font-size: 24px; color: var(--ink);">
+                <?php echo ak360_t('step_time'); // Available Times heading ?> — <?php echo htmlspecialchars($slot['site_name']); ?>
+            </h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;">
+                <?php foreach ($altSlots as $alt): // Render one clickable time card per live available slot ?>
+                    <?php $isCurrentSlot = ((int) $alt['id'] === (int) $slot['id']); // Highlight currently selected slot ?>
+                    <a
+                        href="details.php?slot_id=<?php echo (int) $alt['id']; ?>"
+                        style="display: block; padding: 12px 14px; border-radius: 6px; text-decoration: none; border: 2px solid <?php echo $isCurrentSlot ? '#006B3F' : 'rgba(27,24,19,0.14)'; ?>; background: <?php echo $isCurrentSlot ? '#e5efe9' : '#ffffff'; ?>; color: var(--ink);"
+                    >
+                        <strong style="display:block; font-size:15px; color:#006B3F;"><?php echo date('D j M', strtotime($alt['tour_date'])); ?> &middot; <?php echo date('g:i A', strtotime($alt['start_time'])); ?></strong>
+                        <span style="display:block; font-size:12px; color:var(--ink-soft); margin-top:4px;">
+                            <?php echo ak360_t_value('lang', $alt['language_name']); ?> &middot; <?php echo (int) $alt['spaces_left']; ?> <?php echo ak360_t('js_spaces_left_suffix'); ?>
+                        </span>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <script>
+        (function () { // Toggle the inline Available Times picker right on details.php
+            const btn = document.getElementById('toggle-alt-times-btn'); // Choose different time button
+            const panel = document.getElementById('inline-alt-times'); // Inline available times grid
+            if (btn && panel) { // Bind click toggle
+                btn.addEventListener('click', function () { // Reveal/hide available times smoothly
+                    panel.hidden = !panel.hidden; // Toggle visibility
+                    if (!panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); // Scroll smoothly to times
+                });
+            }
+        })();
+        </script>
 
     </section>
 
@@ -179,7 +244,9 @@ require_once __DIR__ . '/../includes/header.php';
 
             <h2><?php echo ak360_t('tour_full'); ?></h2>
             <p class="booking-message"><?php echo ak360_t('tour_full_desc'); ?></p>
-            <a href="book.php?site_id=<?php echo (int) $slot['site_id']; ?>" class="btn btn-primary"><?php echo ak360_t('choose_another_time'); ?></a>
+            <button type="button" class="btn btn-primary" onclick="var p = document.getElementById('inline-alt-times'); if (p) { p.hidden = false; p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }">
+                <?php echo ak360_t('choose_another_time'); // Open inline available times directly ?>
+            </button>
 
         <?php elseif (!$isLoggedIn): ?>
 

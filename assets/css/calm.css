@@ -185,20 +185,19 @@ textarea:focus-visible { /* Begin rules for textarea:focus-visible */
     color: var(--gold); /* Set foreground text color to var(--gold) */
 }
 
-/* Vertical Kente-inspired stripe placed to the left of the logo text. */
-.site-header .logo::before { /* Begin rules for .site-header .logo::before */
-    content: ''; /* Insert generated pseudo-element content ('') */
-    width: 11px; /* Set element width to 11px */
-    height: 22px; /* Set element height to 22px */
-    display: inline-block; /* Set layout display mode to inline-block */
-    flex-shrink: 0; /* Control how much item shrinks in flex row (0) */
-    background: repeating-linear-gradient( /* Begin multi-line background value */
-        180deg, /* Continuation of multi-line value */
-        var(--gold) 0 4px, /* Continuation of multi-line value */
-        var(--forest) 4px 8px, /* Continuation of multi-line value */
-        var(--clay) 8px 11px, /* Continuation of multi-line value */
-        #000 11px 12px /* Continuation of multi-line value */
-    ); /* End multi-line property value */
+/* Guarantee no leftover decorative color bar appears beside the Ghana flag logo. */
+.site-header .logo::before { /* Explicitly suppress any legacy Kente pseudo-element beside the logo */
+    content: none !important; /* Remove generated content */
+    display: none !important; /* Hide completely */
+}
+
+/* Authentic Ghana flag SVG emblem placed beside the Akwaaba 360 brand text. */
+.site-header .logo-ghana-flag { /* Style the Ghana flag icon beside Akwaaba 360 */
+    display: inline-block; /* Align SVG cleanly in flex row */
+    flex-shrink: 0; /* Keep flag crisp without shrinking */
+    border-radius: 2px; /* Soften flag corners slightly */
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); /* Lift flag softly against dark obsidian navbar */
+    border: 1px solid rgba(255, 255, 255, 0.16); /* Add subtle hairline frame */
 }
 
 /* Horizontal list of primary navigation links. */
@@ -330,22 +329,54 @@ textarea:focus-visible { /* Begin rules for textarea:focus-visible */
     border-top: 0; /* Draw top border (0) */
 }
 
-/* Horizontal Kente-inspired heritage ribbon across the top edge of the footer. */
-.site-footer::before { /* Begin rules for .site-footer::before */
-    content: ''; /* Insert generated pseudo-element content ('') */
-    position: absolute; /* Set element positioning context to absolute */
-    left: 0; /* Offset element from the left edge by 0 */
-    right: 0; /* Offset element from the right edge by 0 */
-    top: 0; /* Offset element from the top edge by 0 */
-    height: 8px; /* Set element height to 8px */
-    background: repeating-linear-gradient( /* Begin multi-line background value */
-        90deg, /* Continuation of multi-line value */
-        var(--gold) 0 26px, /* Continuation of multi-line value */
-        var(--forest) 26px 40px, /* Continuation of multi-line value */
-        var(--clay) 40px 48px, /* Continuation of multi-line value */
-        #000 48px 52px, /* Continuation of multi-line value */
-        var(--gold) 52px 60px /* Continuation of multi-line value */
-    ); /* End multi-line property value */
+/* Full-width authentic Ghana flag ribbon across the top edge of the footer. */
+.site-footer::before { /* Render Ghana flag red-gold-green horizontal stripe along footer top */
+    content: ''; /* Insert generated pseudo-element content */
+    position: absolute; /* Pin ribbon across top of footer */
+    left: 0; /* Span from left edge */
+    right: 0; /* Span to right edge */
+    top: 0; /* Anchor at top of footer */
+    height: 12px; /* Give each of the 3 flag bands 4px crisp height */
+    background: linear-gradient( /* Authentic horizontal Ghana flag tricolor bands */
+        180deg, /* Top to bottom band direction */
+        #CE1126 0 4px, /* Ghana flag red stripe */
+        #FCD116 4px 8px, /* Ghana flag gold stripe */
+        #006B3F 8px 12px /* Ghana flag green stripe */
+    ); /* End Ghana flag gradient */
+}
+
+/* Matching Ghana flag bottom edge line closing every page. */
+.site-footer::after { /* Render Ghana flag ribbon along the very bottom edge of every page */
+    content: ''; /* Insert generated pseudo-element content */
+    position: absolute; /* Pin ribbon along bottom edge */
+    left: 0; /* Span from left edge */
+    right: 0; /* Span to right edge */
+    bottom: 0; /* Anchor at bottom of page */
+    height: 9px; /* 3px per flag band along the bottom line */
+    background: linear-gradient( /* Horizontal Ghana flag red-gold-green tricolor */
+        180deg, /* Top to bottom band direction */
+        #CE1126 0 3px, /* Ghana flag red band */
+        #FCD116 3px 6px, /* Ghana flag gold band */
+        #006B3F 6px 9px /* Ghana flag green band */
+    ); /* End Ghana flag bottom stripe */
+}
+
+/* Centered Black Star emblem seated in the middle of the footer Ghana flag ribbon. */
+.footer-ghana-star { /* Style centered Ghana Black Star emblem on the top flag band */
+    position: absolute; /* Position centered over the gold stripe */
+    top: -5px; /* Center star vertically on the 12px Ghana flag bar */
+    left: 50%; /* Align horizontally to center */
+    transform: translateX(-50%); /* Shift back by half width for true centering */
+    width: 22px; /* Crisp circular medallion width */
+    height: 22px; /* Crisp circular medallion height */
+    border-radius: 50%; /* Round gold badge framing the Black Star */
+    background: #FCD116; /* Ghana flag gold background */
+    color: #111111; /* Authentic Black Star fill */
+    display: grid; /* Center star glyph */
+    place-items: center; /* Align star vertically and horizontally */
+    font-size: 13px; /* Crisp star size */
+    line-height: 1; /* Prevent vertical shift */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); /* Soft drop shadow */
 }
 
 .footer-inner { /* Begin rules for .footer-inner */

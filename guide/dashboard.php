@@ -1,625 +1,193 @@
 <?php
 // =====================================================
 // AKWAABA 360
-// TOUR GUIDE DASHBOARD
+// TOUR GUIDE DASHBOARD — VIBRANT FULL-CLICKABLE WORKSPACE
 // =====================================================
 
-// Load the reusable authentication functions.
-require_once __DIR__ . '/../includes/auth.php';
+// Load reusable authentication and PDO connection.
+require_once __DIR__ . '/../includes/auth.php'; // Start session and load $pdo
 
 // Allow only logged-in guides to access this dashboard.
-requireRole(['guide'], '../auth/login.php');
+requireRole(['guide'], '../auth/login.php'); // Enforce guide-only access
 
-// Load the central language translation system.
-require_once __DIR__ . '/../includes/language.php';
+// Load central 4-language translation system.
+require_once __DIR__ . '/../includes/language.php'; // Load ak360_t() and $languageTranslations
 
-// =====================================================
-// RETRIEVE GUIDE ACCOUNT INFORMATION
-// =====================================================
-
-// Get the guide's account role from the session.
-$userRole = strtolower($_SESSION['user_role'] ?? 'guide');
-
-// Get the logged-in guide's name safely.
-$userName = $_SESSION['user_name'] ?? '';
-
-// Build the translation key for the account role.
-$roleTranslationKey = 'role_' . $userRole;
-
-// Translate the account role.
-// Fall back to English if the selected language has no translation.
+// Retrieve guide identity and translated role label.
+$userId = (int) ($_SESSION['user_id'] ?? 0); // Active guide's user ID
+$userRole = strtolower($_SESSION['user_role'] ?? 'guide'); // Role slug
+$userName = (string) ($_SESSION['user_name'] ?? ''); // Guide full name
+$roleTranslationKey = 'role_' . $userRole; // Role translation key
 $translatedRole = $languageTranslations[$currentLanguage][$roleTranslationKey]
     ?? $languageTranslations['en'][$roleTranslationKey]
     ?? ucfirst($userRole);
 
-// Safely prepare the guide's name for display.
-$safeUserName = htmlspecialchars(
-    $userName,
-    ENT_QUOTES,
-    'UTF-8'
-);
+$safeUserName = htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); // Escaped guide name
+$safeTranslatedRole = htmlspecialchars($translatedRole, ENT_QUOTES, 'UTF-8'); // Escaped role label
 
-// Safely prepare the translated role.
-$safeTranslatedRole = htmlspecialchars(
-    $translatedRole,
-    ENT_QUOTES,
-    'UTF-8'
-);
+// Fetch live guide metrics (assigned site, upcoming sessions, booked guests, group inquiries).
+$assignedSiteName = '—'; // Assigned destination display name
+$upcomingSlotsCount = 0; // Upcoming scheduled sessions count
+$activeGuestsCount = 0; // Total active booked visitors across guide's sessions
+$pendingInquiriesCount = 0; // Pending group/excursion contact inquiries
+try { // Load guide KPIs safely
+    $gStmt = $pdo->prepare("SELECT g.id, s.name AS site_name FROM guides g LEFT JOIN sites s ON s.id = g.site_id WHERE g.user_id = ? LIMIT 1"); // Lookup guide record
+    $gStmt->execute([$userId]); // Bind user ID
+    $gRow = $gStmt->fetch(PDO::FETCH_ASSOC); // Fetch guide row
+    if ($gRow) { // Compute guide KPIs when profile exists
+        $gId = (int) $gRow['id']; // Guide ID
+        $assignedSiteName = (string) ($gRow['site_name'] ?? '—'); // Assigned site name
 
-// Load the shared website header and navigation.
-require_once __DIR__ . '/../includes/header.php';
+        $s1 = $pdo->prepare("SELECT COUNT(*) FROM tour_slots WHERE guide_id = ? AND TIMESTAMP(tour_date, start_time) > NOW()"); // Upcoming sessions count
+        $s1->execute([$gId]); // Bind guide ID
+        $upcomingSlotsCount = (int) $s1->fetchColumn(); // Read session count
+
+        $s2 = $pdo->prepare("SELECT COALESCE(SUM(b.num_people), 0) FROM bookings b INNER JOIN tour_slots ts ON ts.id = b.slot_id WHERE ts.guide_id = ? AND b.status IN ('pending','confirmed')"); // Active guests count
+        $s2->execute([$gId]); // Bind guide ID
+        $activeGuestsCount = (int) $s2->fetchColumn(); // Read guest count
+
+        // Check guide_inquiries count safely once table is present.
+        try { // Guard against missing table before migration
+            $s3 = $pdo->prepare("SELECT COUNT(*) FROM guide_inquiries WHERE guide_id = ? AND status = 'pending'"); // Pending excursion inquiries
+            $s3->execute([$gId]); // Bind guide ID
+            $pendingInquiriesCount = (int) $s3->fetchColumn(); // Read inquiry count
+        } catch (Throwable $ignore) { // Ignore if table not yet created
+            $pendingInquiriesCount = 0; // Default zero
+        }
+    }
+} catch (Throwable $e) { // Keep default KPIs cleanly on error
+    error_log('Guide dashboard stats error: ' . $e->getMessage()); // Log privately
+}
+
+// Load shared website header and navigation.
+require_once __DIR__ . '/../includes/header.php'; // Render shared header
 ?>
 
 <style>
+/* Vibrant Ghanaian editorial Guide Dashboard styles. */
+.guide-dashboard { min-height: 75vh; padding: 12px 0 48px; } /* Outer spacing */
+.guide-container { width: 100%; max-width: 1180px; margin: 0 auto; } /* Centered editorial container */
 
-/* =====================================================
-   GUIDE DASHBOARD BASE
-   ===================================================== */
+/* Rich photographic welcome banner with emerald rainforest overlay and Ghana flag bottom bar. */
+.guide-welcome { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: 290px; padding: 52px 56px; border-radius: 10px; background: linear-gradient(125deg, rgba(18, 16, 12, 0.86) 0%, rgba(0, 107, 63, 0.78) 60%, rgba(217, 162, 39, 0.52) 100%), url('/akwaaba/images/panoramas/kakum-canopy-bridge-360.jpg') center/cover no-repeat; color: var(--paper); box-shadow: 0 22px 48px rgba(18, 16, 12, 0.22); } /* Vivid photographic guide hero */
+.guide-welcome::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #CE1126 0 33.3%, #FCD116 33.3% 66.6%, #006B3F 66.6% 100%); } /* Ghana flag accent bar */
+.guide-eyebrow { margin: 0 0 14px; color: #FCD116; font-size: 11px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; } /* Gold eyebrow */
+.guide-welcome h1 { max-width: 760px; margin: 0 0 14px; color: #ffffff; font-family: var(--f-display); font-size: clamp(34px, 5vw, 54px); font-weight: 400; line-height: 1.08; } /* Display greeting */
+.guide-welcome-description { max-width: 640px; margin: 0; color: #f2e8d6; font-size: 15px; line-height: 1.75; } /* Guide subtitle */
 
-.guide-dashboard { /* Begin rules for .guide-dashboard */
-    min-height: 75vh; /* Ensure minimum height of 75vh */
-    padding: 12px 0 40px; /* Set inner padding to 12px 0 40px */
-    background: transparent; /* Set background fill to transparent */
-}
+/* Vivid 4-column KPI strip. */
+.guide-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 24px; } /* 4-column stats */
+.guide-kpi-card { padding: 22px 24px; border-radius: 8px; background: #ffffff; border: 1px solid var(--hairline); border-top: 4px solid var(--kpi-accent, #006B3F); box-shadow: 0 10px 26px rgba(18, 16, 12, 0.06); } /* KPI tile */
+.guide-kpi-card span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; } /* KPI label */
+.guide-kpi-card strong { display: block; font-family: var(--f-display); font-size: 32px; font-weight: 600; color: var(--ink); line-height: 1.1; } /* KPI metric */
 
-.guide-container { /* Begin rules for .guide-container */
-    width: 100%; /* Set width to 100% */
-    max-width: 1160px; /* Constrain maximum width to 1160px */
-    margin: 0 auto; /* Set outer margin spacing to 0 auto */
-}
+/* Workspace cards section. */
+.guide-section { margin-top: 44px; } /* Section spacing */
+.guide-section-heading { margin: 0 0 8px; color: var(--ink); font-family: var(--f-display); font-size: 32px; font-weight: 500; } /* Section headline */
+.guide-heading-line { width: 64px; height: 4px; margin: 12px 0 24px; border-radius: 2px; background: linear-gradient(90deg, #CE1126, #FCD116, #006B3F); } /* Ghana tricolor rule */
 
-/* =====================================================
-   GUIDE WELCOME PANEL
-   ===================================================== */
+/* Full-clickable vibrant guide workspace cards. */
+.guide-information-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } /* 2-column grid */
+.guide-information-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 230px; padding: 30px; border: 1px solid var(--hairline); border-left: 5px solid var(--card-accent, #006B3F); border-radius: 8px; background: linear-gradient(180deg, #ffffff 0%, #fbf7ef 100%); color: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px rgba(18, 16, 12, 0.06); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; } /* Entire card clickable */
+.guide-information-card:hover { transform: translateY(-4px); border-color: var(--card-accent, #d9a227); box-shadow: 0 22px 44px rgba(18, 16, 12, 0.14); } /* Hover lift */
+.guide-card-icon { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 10px; background: var(--card-icon-bg, rgba(0, 107, 63, 0.12)); color: var(--card-accent, #006B3F); transition: transform 0.22s ease; } /* Vivid icon box */
+.guide-information-card:hover .guide-card-icon { transform: scale(1.08); } /* Pop icon on hover */
+.guide-card-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } /* Crisp icons */
+.guide-information-card h3 { margin: 0 0 10px; color: var(--ink); font-family: var(--f-display); font-size: 26px; font-weight: 600; } /* Card title */
+.guide-information-card p { margin: 0 0 20px; color: var(--ink-soft); font-size: 14px; line-height: 1.75; } /* Card summary */
+.guide-card-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; color: var(--card-accent, #006B3F); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; } /* Action link cue */
+.guide-card-cta span { font-size: 18px; transition: transform 0.2s ease; } /* Sliding arrow */
+.guide-information-card:hover .guide-card-cta span { transform: translateX(6px); } /* Slide arrow on card hover */
 
-.guide-welcome { /* Begin rules for .guide-welcome */
-    position: relative; /* Set positioning context to relative */
-    overflow: hidden; /* Control content overflow (hidden) */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    justify-content: center; /* Distribute items along main axis (center) */
-    min-height: 310px; /* Ensure minimum height of 310px */
-    padding: 55px 60px; /* Set inner padding to 55px 60px */
-    border-radius: 7px; /* Round corners by 7px */
-    background: linear-gradient(135deg, var(--night, #12100c) 0%, var(--night-soft, #1d1a14) 100%); /* Set background fill to linear-gradient(135deg, var(--night, #12100c) 0%, var(--night-soft, #1d1a14) 100%) */
-    color: var(--paper, #f4ede1); /* Set foreground text color to var(--paper, #f4ede1) */
-}
+/* Account badge strip. */
+.guide-account-panel { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin-top: 40px; padding: 26px 32px; border: 1px solid var(--hairline); border-radius: 8px; background: #ffffff; box-shadow: 0 10px 24px rgba(18, 16, 12, 0.05); } /* Account strip */
+.guide-account-heading { margin: 0 0 6px; color: var(--ink); font-family: var(--f-display); font-size: 26px; font-weight: 500; } /* Account heading */
+.guide-account-description { margin: 0; color: var(--ink-soft); font-size: 14px; } /* Account description */
+.guide-role-display { display: flex; flex-direction: column; gap: 6px; min-width: 170px; padding: 14px 20px; border-left: 4px solid #d9a227; border-radius: 4px; background: var(--gold-soft); } /* Role badge */
+.guide-role-label { color: #7c5607; font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; } /* Role eyebrow */
+.guide-role-value { color: var(--ink); font-size: 15px; font-weight: 700; } /* Role label */
 
-/* Decorative heritage-inspired circular detail. */
-.guide-welcome::before { /* Begin rules for .guide-welcome::before */
-    content: ""; /* Insert pseudo-element content ("") */
-    position: absolute; /* Set positioning context to absolute */
-    right: -100px; /* Offset from right edge by -100px */
-    bottom: -200px; /* Offset from bottom edge by -200px */
-    width: 430px; /* Set width to 430px */
-    height: 430px; /* Set height to 430px */
-    border: 1px solid rgba(217, 162, 39, 0.28); /* Draw border (1px solid rgba(217, 162, 39, 0.28)) */
-    border-radius: 50%; /* Round corners by 50% */
-    pointer-events: none; /* Disable pointer hit-testing (none) */
-}
-
-.guide-welcome::after { /* Begin rules for .guide-welcome::after */
-    content: ""; /* Insert pseudo-element content ("") */
-    position: absolute; /* Set positioning context to absolute */
-    right: 25px; /* Offset from right edge by 25px */
-    bottom: -145px; /* Offset from bottom edge by -145px */
-    width: 290px; /* Set width to 290px */
-    height: 290px; /* Set height to 290px */
-    border: 1px solid rgba(244, 237, 225, 0.09); /* Draw border (1px solid rgba(244, 237, 225, 0.09)) */
-    border-radius: 50%; /* Round corners by 50% */
-    pointer-events: none; /* Disable pointer hit-testing (none) */
-}
-
-/* Small heading above the welcome message. */
-.guide-eyebrow { /* Begin rules for .guide-eyebrow */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    margin: 0 0 18px; /* Set outer margin spacing to 0 0 18px */
-    color: var(--gold, #d9a227); /* Set foreground text color to var(--gold, #d9a227) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 12px; /* Set text size to 12px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 2.5px; /* Adjust letter spacing to 2.5px */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-}
-
-/* Main dashboard heading. */
-.guide-welcome h1 { /* Begin rules for .guide-welcome h1 */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    max-width: 750px; /* Constrain maximum width to 750px */
-    margin: 0 0 18px; /* Set outer margin spacing to 0 0 18px */
-    color: var(--white, #ffffff); /* Set foreground text color to var(--white, #ffffff) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: clamp(35px, 5vw, 52px); /* Set text size to clamp(35px, 5vw, 52px) */
-    font-weight: 500; /* Set font weight to 500 */
-    line-height: 1.15; /* Set line height to 1.15 */
-}
-
-/* Guide introduction. */
-.guide-welcome-description { /* Begin rules for .guide-welcome-description */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    max-width: 620px; /* Constrain maximum width to 620px */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: #e4d9c7; /* Set foreground text color to #e4d9c7 */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 15px; /* Set text size to 15px */
-    line-height: 1.8; /* Set line height to 1.8 */
-}
-
-/* =====================================================
-   GUIDE WORKSPACE INTRODUCTION
-   ===================================================== */
-
-.guide-section { /* Begin rules for .guide-section */
-    margin-top: 55px; /* Add top margin of 55px */
-}
-
-.guide-section-heading { /* Begin rules for .guide-section-heading */
-    margin: 0 0 10px; /* Set outer margin spacing to 0 0 10px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 30px; /* Set text size to 30px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.guide-heading-line { /* Begin rules for .guide-heading-line */
-    width: 48px; /* Set width to 48px */
-    height: 3px; /* Set height to 3px */
-    margin: 18px 0 25px; /* Set outer margin spacing to 18px 0 25px */
-    background: var(--gold, #d9a227); /* Set background fill to var(--gold, #d9a227) */
-}
-
-/* =====================================================
-   GUIDE INFORMATION CARDS
-   ===================================================== */
-
-.guide-information-grid { /* Begin rules for .guide-information-grid */
-    display: grid; /* Set layout display mode to grid */
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Define CSS grid columns (repeat(2, minmax(0, 1fr))) */
-    gap: 22px; /* Set spacing gap to 22px */
-}
-
-/* Individual information card. */
-.guide-information-card { /* Begin rules for .guide-information-card */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    align-items: flex-start; /* Align items along cross axis (flex-start) */
-    min-height: 225px; /* Ensure minimum height of 225px */
-    padding: 30px; /* Set inner padding to 30px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-    color: inherit; /* Inherit editorial ink colors when rendered as an anchor link */
-    text-decoration: none; /* Remove default underline on clickable card links */
-    transition: /* Begin multi-line transition value */
-        transform 0.2s ease, /* Continuation of multi-line value */
-        border-color 0.2s ease, /* Continuation of multi-line value */
-        box-shadow 0.2s ease; /* End multi-line property value */
-}
-
-/* Subtle card hover effect. */
-.guide-information-card:hover { /* Begin rules for .guide-information-card:hover */
-    transform: translateY(-3px); /* Apply 2D transform (translateY(-3px)) */
-    border-color: var(--gold, #d9a227); /* Set border color to var(--gold, #d9a227) */
-    box-shadow: var(--shadow-calm-hover, 0 22px 48px rgba(18, 16, 12, 0.12)); /* Apply elevation shadow (var(--shadow-calm-hover, 0 22px 48px rgba(18, 16, 12, 0.12))) */
-}
-
-/* Icon background. */
-.guide-card-icon { /* Begin rules for .guide-card-icon */
-    display: flex; /* Set layout display mode to flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: center; /* Distribute items along main axis (center) */
-    width: 49px; /* Set width to 49px */
-    height: 49px; /* Set height to 49px */
-    margin-bottom: 22px; /* Add bottom margin of 22px */
-    border-radius: 4px; /* Round corners by 4px */
-    background: var(--gold-soft, rgba(217, 162, 39, 0.14)); /* Set background fill to var(--gold-soft, rgba(217, 162, 39, 0.14)) */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-}
-
-/* SVG icon appearance. */
-.guide-card-icon svg { /* Begin rules for .guide-card-icon svg */
-    width: 24px; /* Set width to 24px */
-    height: 24px; /* Set height to 24px */
-    fill: none; /* Set SVG fill to none */
-    stroke: currentColor; /* Set SVG stroke color to currentColor */
-    stroke-width: 1.7; /* Set SVG stroke thickness to 1.7 */
-    stroke-linecap: round; /* Round SVG line ends (round) */
-    stroke-linejoin: round; /* Round SVG path corners (round) */
-}
-
-/* Card heading. */
-.guide-information-card h3 { /* Begin rules for .guide-information-card h3 */
-    margin: 0 0 10px; /* Set outer margin spacing to 0 0 10px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 24px; /* Set text size to 24px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-/* Card description. */
-.guide-information-card p { /* Begin rules for .guide-information-card p */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.8; /* Set line height to 1.8 */
-}
-
-/* =====================================================
-   GUIDE ACCOUNT DETAILS
-   ===================================================== */
-
-.guide-account-panel { /* Begin rules for .guide-account-panel */
-    display: flex; /* Set layout display mode to flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: space-between; /* Distribute items along main axis (space-between) */
-    gap: 25px; /* Set spacing gap to 25px */
-    margin-top: 55px; /* Add top margin of 55px */
-    padding: 30px 32px; /* Set inner padding to 30px 32px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-}
-
-.guide-account-heading { /* Begin rules for .guide-account-heading */
-    margin: 0 0 8px; /* Set outer margin spacing to 0 0 8px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 25px; /* Set text size to 25px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.guide-account-description { /* Begin rules for .guide-account-description */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.7; /* Set line height to 1.7 */
-}
-
-/* Role information display. */
-.guide-role-display { /* Begin rules for .guide-role-display */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    gap: 7px; /* Set spacing gap to 7px */
-    min-width: 155px; /* Set minimum width to 155px */
-    padding: 15px 20px; /* Set inner padding to 15px 20px */
-    border-left: 3px solid var(--gold, #d9a227); /* Draw left accent border (3px solid var(--gold, #d9a227)) */
-    background: var(--paper, #f4ede1); /* Set background fill to var(--paper, #f4ede1) */
-}
-
-.guide-role-label { /* Begin rules for .guide-role-label */
-    color: var(--ink-muted, #7a7062); /* Set foreground text color to var(--ink-muted, #7a7062) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 11px; /* Set text size to 11px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 1px; /* Adjust letter spacing to 1px */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-}
-
-.guide-role-value { /* Begin rules for .guide-role-value */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    font-weight: 600; /* Set font weight to 600 */
-}
-
-/* =====================================================
-   PREFERENCES ACTION
-   ===================================================== */
-
-.guide-preferences { /* Begin rules for .guide-preferences */
-    display: flex; /* Set layout display mode to flex */
-    justify-content: space-between; /* Distribute items along main axis (space-between) */
-    align-items: center; /* Align items along cross axis (center) */
-    gap: 25px; /* Set spacing gap to 25px */
-    margin-top: 22px; /* Add top margin of 22px */
-    padding: 27px 32px; /* Set inner padding to 27px 32px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-}
-
-.guide-preferences h3 { /* Begin rules for .guide-preferences h3 */
-    margin: 0 0 7px; /* Set outer margin spacing to 0 0 7px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 23px; /* Set text size to 23px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.guide-preferences p { /* Begin rules for .guide-preferences p */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.7; /* Set line height to 1.7 */
-}
-
-/* Preferences button. */
-.guide-preferences-button { /* Begin rules for .guide-preferences-button */
-    display: inline-flex; /* Set layout display mode to inline-flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: center; /* Distribute items along main axis (center) */
-    gap: 9px; /* Set spacing gap to 9px */
-    flex-shrink: 0; /* Control flex shrinking (0) */
-    min-height: 44px; /* Ensure minimum height of 44px */
-    padding: 0 22px; /* Set inner padding to 0 22px */
-    border: 1px solid var(--night, #12100c); /* Draw border (1px solid var(--night, #12100c)) */
-    border-radius: 3px; /* Round corners by 3px */
-    background: var(--night, #12100c); /* Set background fill to var(--night, #12100c) */
-    color: var(--paper, #f4ede1); /* Set foreground text color to var(--paper, #f4ede1) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 12px; /* Set text size to 12px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 0.12em; /* Adjust letter spacing to 0.12em */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-    text-decoration: none; /* Set text decoration to none */
-    transition: background 0.2s, border-color 0.2s, color 0.2s; /* Smoothly animate state changes (background 0.2s, border-color 0.2s, color 0.2s) */
-}
-
-.guide-preferences-button:hover { /* Begin rules for .guide-preferences-button:hover */
-    border-color: var(--gold, #d9a227); /* Set border color to var(--gold, #d9a227) */
-    background: var(--gold, #d9a227); /* Set background fill to var(--gold, #d9a227) */
-    color: var(--night, #12100c); /* Set foreground text color to var(--night, #12100c) */
-}
-
-/* =====================================================
-   RESPONSIVE DESIGN
-   ===================================================== */
-
-@media (max-width: 768px) { /* Apply responsive layout for (max-width: 768px) */
-
-    .guide-dashboard { /* Begin rules for .guide-dashboard */
-        padding: 35px 18px 55px; /* Set inner padding to 35px 18px 55px */
-    }
-
-    .guide-welcome { /* Begin rules for .guide-welcome */
-        min-height: 275px; /* Ensure minimum height of 275px */
-        padding: 38px 30px; /* Set inner padding to 38px 30px */
-    }
-
-    .guide-welcome h1 { /* Begin rules for .guide-welcome h1 */
-        font-size: 37px; /* Set text size to 37px */
-    }
-
-    .guide-section { /* Begin rules for .guide-section */
-        margin-top: 42px; /* Add top margin of 42px */
-    }
-
-    .guide-information-grid { /* Begin rules for .guide-information-grid */
-        grid-template-columns: 1fr; /* Define CSS grid columns (1fr) */
-        gap: 16px; /* Set spacing gap to 16px */
-    }
-
-    .guide-information-card { /* Begin rules for .guide-information-card */
-        min-height: 190px; /* Ensure minimum height of 190px */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .guide-account-panel { /* Begin rules for .guide-account-panel */
-        align-items: flex-start; /* Align items along cross axis (flex-start) */
-        flex-direction: column; /* Arrange flex items along column axis */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .guide-role-display { /* Begin rules for .guide-role-display */
-        width: 100%; /* Set width to 100% */
-        box-sizing: border-box; /* Include padding and border in size (border-box) */
-    }
-
-    .guide-preferences { /* Begin rules for .guide-preferences */
-        align-items: flex-start; /* Align items along cross axis (flex-start) */
-        flex-direction: column; /* Arrange flex items along column axis */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .guide-preferences-button { /* Begin rules for .guide-preferences-button */
-        width: 100%; /* Set width to 100% */
-        box-sizing: border-box; /* Include padding and border in size (border-box) */
-    }
-}
-
-@media (max-width: 480px) { /* Apply responsive layout for (max-width: 480px) */
-
-    .guide-dashboard { /* Begin rules for .guide-dashboard */
-        padding: 25px 14px 45px; /* Set inner padding to 25px 14px 45px */
-    }
-
-    .guide-welcome { /* Begin rules for .guide-welcome */
-        min-height: 255px; /* Ensure minimum height of 255px */
-        padding: 30px 23px; /* Set inner padding to 30px 23px */
-    }
-
-    .guide-welcome h1 { /* Begin rules for .guide-welcome h1 */
-        font-size: 31px; /* Set text size to 31px */
-    }
-
-    .guide-welcome-description { /* Begin rules for .guide-welcome-description */
-        font-size: 13px; /* Set text size to 13px */
-    }
-
-    .guide-section-heading { /* Begin rules for .guide-section-heading */
-        font-size: 25px; /* Set text size to 25px */
-    }
-
-    .guide-account-panel, /* Also target .guide-account-panel */
-    .guide-preferences { /* Begin rules for .guide-preferences */
-        padding: 22px; /* Set inner padding to 22px */
-    }
-}
-
+/* Responsive breakpoints. */
+@media (max-width: 900px) { .guide-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 2-col KPIs on tablets */
+@media (max-width: 768px) { .guide-welcome { padding: 36px 26px; } .guide-information-grid { grid-template-columns: 1fr; } .guide-account-panel { flex-direction: column; align-items: flex-start; } .guide-role-display { width: 100%; } } /* Mobile stack */
+@media (max-width: 520px) { .guide-kpi-strip { grid-template-columns: 1fr; } } /* Single-col KPIs on phones */
 </style>
 
-<!-- =====================================================
-     GUIDE DASHBOARD CONTENT
-     ===================================================== -->
-
+<!-- Main Guide Dashboard content wrapper. -->
 <div class="guide-dashboard">
-
     <div class="guide-container">
 
-        <!-- =================================================
-             PERSONAL WELCOME PANEL
-             ================================================= -->
-
+        <!-- Photographic welcome banner. -->
         <section class="guide-welcome">
-
-            <!-- Identify the guide's workspace. -->
-            <p class="guide-eyebrow">
-                <?php echo ak360_t('guide_dashboard_title'); ?>
-            </p>
-
-            <!-- Display a personalised greeting. -->
-            <h1>
-                <?php echo ak360_t('guide_welcome'); ?>
-                <?php echo $safeUserName; ?>!
-            </h1>
-
-            <!-- Introduce the guide's workspace. -->
-            <p class="guide-welcome-description">
-                <?php echo ak360_t('guide_welcome_desc'); ?>
-            </p>
-
+            <p class="guide-eyebrow"><?php echo ak360_t('guide_dashboard_title'); // Guide eyebrow ?></p>
+            <h1><?php echo ak360_t('guide_welcome'); // Guide greeting ?> <?php echo $safeUserName; ?>!</h1>
+            <p class="guide-welcome-description"><?php echo ak360_t('guide_welcome_desc'); // Guide subtitle ?></p>
         </section>
 
-        <!-- =================================================
-             GUIDE WORKSPACE INFORMATION
-             ================================================= -->
+        <!-- Live Guide KPI metrics strip. -->
+        <section class="guide-kpi-strip" aria-label="Guide summary">
+            <article class="guide-kpi-card" style="--kpi-accent: #006B3F;">
+                <span><?php echo ak360_t('label_site'); // Assigned Site label ?></span>
+                <strong><?php echo htmlspecialchars($assignedSiteName, ENT_QUOTES, 'UTF-8'); // Site name ?></strong>
+            </article>
+            <article class="guide-kpi-card" style="--kpi-accent: #d9a227;">
+                <span><?php echo ak360_t('upcoming_heading'); // Upcoming Sessions label ?></span>
+                <strong><?php echo $upcomingSlotsCount; // Upcoming slot count ?></strong>
+            </article>
+            <article class="guide-kpi-card" style="--kpi-accent: #1f4a35;">
+                <span><?php echo ak360_t('label_people'); // Booked Guests label ?></span>
+                <strong><?php echo $activeGuestsCount; // Active booked guests ?></strong>
+            </article>
+            <article class="guide-kpi-card" style="--kpi-accent: #CE1126;">
+                <span><?php echo ak360_t('group_requests_label'); // Translated Group Requests label ?></span>
+                <strong><?php echo $pendingInquiriesCount; // Pending excursion requests ?></strong>
+            </article>
+        </section>
 
+        <!-- Full-clickable Guide workspace cards (Preferences section removed). -->
         <section class="guide-section">
-
-            <h2 class="guide-section-heading">
-                <?php echo ak360_t('guide_workspace_title'); ?>
-            </h2>
-
+            <h2 class="guide-section-heading"><?php echo ak360_t('guide_workspace_title'); // Workspace heading ?></h2>
             <div class="guide-heading-line"></div>
 
             <div class="guide-information-grid">
-
-                <!-- Guide activities card linking to guide/activities.php. -->
-                <a
-                    href="activities.php"
-                    class="guide-information-card"
-                    aria-label="<?php echo ak360_t('guide_activities_title'); ?>"
-                >
-
+                <!-- Card 1: Guide Activities, Schedule & Group Excursion Inquiries (entire card clickable). -->
+                <a href="activities.php" class="guide-information-card" style="--card-accent: #006B3F; --card-icon-bg: rgba(0, 107, 63, 0.12);" aria-label="<?php echo ak360_t('guide_activities_title'); ?>">
                     <div class="guide-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('guide_activities_title'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('guide_activities_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('guide_activities_title'); // Guide Activities heading ?></h3>
+                    <p><?php echo ak360_t('guide_activities_desc'); // Guide Activities summary ?></p>
+                    <span class="guide-card-cta"><?php echo ak360_t('guide_activities_title'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
 
-                <!-- Professional profile card linking to guide/profile.php. -->
-                <a
-                    href="profile.php"
-                    class="guide-information-card"
-                    aria-label="<?php echo ak360_t('professional_profile'); ?>"
-                >
-
+                <!-- Card 2: Professional Profile & Languages (entire card clickable). -->
+                <a href="profile.php" class="guide-information-card" style="--card-accent: #d9a227; --card-icon-bg: rgba(217, 162, 39, 0.16);" aria-label="<?php echo ak360_t('professional_profile'); ?>">
                     <div class="guide-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4"/>
-                            <path d="M4 21a8 8 0 0 1 16 0"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('professional_profile'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('guide_profile_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('professional_profile'); // Professional Profile heading ?></h3>
+                    <p><?php echo ak360_t('guide_profile_desc'); // Profile summary ?></p>
+                    <span class="guide-card-cta"><?php echo ak360_t('professional_profile'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
-
             </div>
-
         </section>
 
-        <!-- =================================================
-             GUIDE ACCOUNT DETAILS
-             ================================================= -->
-
+        <!-- Guide account role summary panel. -->
         <section class="guide-account-panel">
-
             <div>
-
-                <h2 class="guide-account-heading">
-                    <?php echo ak360_t('guide_account_role'); ?>
-                </h2>
-
-                <p class="guide-account-description">
-                    <?php echo ak360_t('guide_account_desc'); ?>
-                </p>
-
+                <h2 class="guide-account-heading"><?php echo ak360_t('guide_account_role'); // Account role heading ?></h2>
+                <p class="guide-account-description"><?php echo ak360_t('guide_account_desc'); // Account role summary ?></p>
             </div>
-
-            <!-- Display the translated account role. -->
             <div class="guide-role-display">
-
-                <span class="guide-role-label">
-                    <?php echo ak360_t('guide_account_role'); ?>
-                </span>
-
-                <span class="guide-role-value">
-                    <?php echo $safeTranslatedRole; ?>
-                </span>
-
+                <span class="guide-role-label"><?php echo ak360_t('guide_account_role'); // Role label ?></span>
+                <span class="guide-role-value"><?php echo $safeTranslatedRole; // Translated role ?></span>
             </div>
-
-        </section>
-
-        <!-- =================================================
-             GUIDE PREFERENCES
-             ================================================= -->
-
-        <section class="guide-preferences">
-
-            <div>
-
-                <h3>
-                    <?php echo ak360_t('preferences'); ?>
-                </h3>
-
-                <p>
-                    <?php echo ak360_t('manage_lang_currency_desc'); ?>
-                </p>
-
-            </div>
-
-            <!-- Link to the existing preferences page. -->
-            <a
-                href="../auth/preferences.php"
-                class="guide-preferences-button"
-            >
-                <?php echo ak360_t('preferences'); ?>
-
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-
         </section>
 
     </div>
-
 </div>
 
 <?php
 // Include the shared website footer.
-require_once __DIR__ . '/../includes/footer.php';
+require_once __DIR__ . '/../includes/footer.php'; // Render shared footer
 ?>

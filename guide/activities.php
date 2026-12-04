@@ -76,8 +76,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { // Process guide activity form subm
         if ($siteId <= 0 || $languageId <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tourDate) || !preg_match('/^\d{2}:\d{2}:\d{2}$/', $startTime)) { // Validate required fields
             $_SESSION['guide_act_flash'] = 'Please select a destination, language, valid date, and start time.'; // Validation error message
             $_SESSION['guide_act_flash_type'] = 'error'; // Mark banner as error
-        } elseif ($capacity < 1 || $capacity > 100) { // Enforce reasonable group capacity range
-            $_SESSION['guide_act_flash'] = 'Capacity must be between 1 and 100 visitors.'; // Capacity error message
+        } elseif ($capacity < 1 || $capacity > 500) { // Allow custom large group/excursion capacities up to 500 visitors
+            $_SESSION['guide_act_flash'] = 'Capacity must be between 1 and 500 visitors.'; // Capacity error message
             $_SESSION['guide_act_flash_type'] = 'error'; // Mark banner as error
         } elseif (strtotime($tourDate . ' ' . $startTime) <= time()) { // Prevent creating sessions in the past
             $_SESSION['guide_act_flash'] = 'Tour date and time must be in the future.'; // Past-date error message
@@ -145,6 +145,143 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { // Process guide activity form subm
                 $_SESSION['guide_act_flash_type'] = 'error'; // Mark banner as error
             }
         }
+    } elseif ($action === 'update_inquiry') { // Respond to or approve an incoming large-group / school excursion inquiry
+        $inqId = (int) ($_POST['inquiry_id'] ?? 0); // Target inquiry ID
+        $newStatus = trim((string) ($_POST['inquiry_status'] ?? 'replied')); // Desired inquiry status
+        $replyText = trim((string) ($_POST['guide_reply'] ?? '')); // Guide response note
+
+        if ($inqId > 0 && in_array($newStatus, ['approved', 'replied', 'declined'], true)) { // Validate inputs
+            try { // Wrap inquiry update and automatic booking creation in one atomic transaction
+                $pdo->beginTransaction(); // Start database transaction
+
+                // Lock and load the target inquiry addressed to this guide or their assigned site.
+                $inqFetch = $pdo->prepare( // Prepare ownership-checked locked inquiry lookup
+                    "SELECT * FROM guide_inquiries
+                     WHERE id = ? AND (guide_id = ? OR (guide_id IS NULL AND site_id = ?))
+                     LIMIT 1 FOR UPDATE"
+                );
+                $inqFetch->execute([$inqId, $guideId, (int) ($guideProfile['site_id'] ?? 0)]); // Bind inquiry, guide, and site IDs
+                $inqRow = $inqFetch->fetch(PDO::FETCH_ASSOC); // Load locked inquiry row
+
+                if (!$inqRow) { // Abort cleanly if inquiry does not belong to this guide
+                    $pdo->rollBack(); // Release transaction lock
+                    $_SESSION['guide_act_flash'] = 'Group excursion inquiry not found for your account.'; // Error message
+                    $_SESSION['guide_act_flash_type'] = 'error'; // Error style
+                } else { // Update inquiry status and auto-create a confirmed booking upon approval
+                    $updInq = $pdo->prepare( // Persist new inquiry status, guide reply, and assigned guide ID
+                        "UPDATE guide_inquiries
+                         SET status = ?, guide_reply = ?, guide_id = COALESCE(guide_id, ?)
+                         WHERE id = ?"
+                    );
+                    $updInq->execute([$newStatus, $replyText, $guideId, $inqId]); // Execute inquiry update
+
+                    $createdBookingRef = ''; // Optional booking reference when a new booking is generated
+                    $existingBookingId = (int) ($inqRow['booking_id'] ?? 0); // Check if a booking was already created
+
+                    if ($newStatus === 'approved' && $existingBookingId <= 0) { // Create real confirmed booking when approving a group tour
+                        $touristUserId = (int) ($inqRow['user_id'] ?? 0); // Use linked account ID if logged in when requesting
+
+                        if ($touristUserId <= 0 && !empty($inqRow['sender_email'])) { // Fall back to matching tourist account by email
+                            $uMatch = $pdo->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1"); // Match existing user email
+                            $uMatch->execute([trim((string) $inqRow['sender_email'])]); // Bind sender email
+                            $touristUserId = (int) ($uMatch->fetchColumn() ?: 0); // Resolve matching user ID
+                        }
+
+                        if ($touristUserId > 0) { // Create custom high-capacity tour slot and confirmed booking for the tourist
+                            $inqSiteId = (int) $inqRow['site_id']; // Destination site ID
+                            $groupSize = max(1, (int) $inqRow['group_size']); // Requested number of visitors
+                            $prefDate = (string) $inqRow['preferred_date']; // Requested visit date (YYYY-MM-DD)
+                            $groupType = (string) ($inqRow['group_type'] ?? 'Group Excursion'); // Group category label
+
+                            // Pick the guide's primary spoken language (defaulting to English ID 1).
+                            $langStmt = $pdo->prepare("SELECT language_id FROM guide_languages WHERE guide_id = ? ORDER BY language_id ASC LIMIT 1"); // Query guide language
+                            $langStmt->execute([$guideId]); // Bind guide ID
+                            $langId = (int) ($langStmt->fetchColumn() ?: 1); // Fallback to English (1)
+
+                            // Create a dedicated custom-capacity tour slot on the requested date without colliding with existing guide times.
+                            $candidateTimes = ['09:00:00', '10:00:00', '11:00:00', '13:00:00', '14:00:00', '15:00:00', '16:00:00']; // Candidate start times
+                            $slotId = 0; // Resolved tour slot ID
+                            $slotCheck = $pdo->prepare("SELECT id FROM tour_slots WHERE guide_id = ? AND tour_date = ? AND start_time = ? LIMIT 1"); // Check time conflict
+
+                            foreach ($candidateTimes as $tryTime) { // Find first available start time for this guide on the requested date
+                                $slotCheck->execute([$guideId, $prefDate, $tryTime]); // Test guide + date + time uniqueness
+                                if (!$slotCheck->fetchColumn()) { // Time is free — create dedicated group slot
+                                    $slotCap = max(15, $groupSize); // Ensure slot capacity accommodates the entire group
+                                    $insSlot = $pdo->prepare( // Insert custom high-capacity tour slot
+                                        "INSERT INTO tour_slots (site_id, guide_id, language_id, tour_date, start_time, capacity, booked_count)
+                                         VALUES (?, ?, ?, ?, ?, ?, 0)"
+                                    );
+                                    $insSlot->execute([$inqSiteId, $guideId, $langId, $prefDate, $tryTime, $slotCap]); // Create slot
+                                    $slotId = (int) $pdo->lastInsertId(); // Capture new slot ID
+                                    break; // Stop searching once slot is created
+                                }
+                            }
+
+                            if ($slotId <= 0) { // If every standard hour is taken on that date, expand an existing slot on that date
+                                $reuseStmt = $pdo->prepare("SELECT id FROM tour_slots WHERE guide_id = ? AND tour_date = ? ORDER BY start_time ASC LIMIT 1 FOR UPDATE"); // Lock earliest slot
+                                $reuseStmt->execute([$guideId, $prefDate]); // Bind guide and date
+                                $slotId = (int) ($reuseStmt->fetchColumn() ?: 0); // Capture existing slot ID
+                                if ($slotId > 0) { // Expand capacity so the large group fits cleanly
+                                    $pdo->prepare("UPDATE tour_slots SET capacity = capacity + ? WHERE id = ?")->execute([$groupSize, $slotId]); // Raise slot capacity
+                                }
+                            }
+
+                            if ($slotId > 0) { // Insert confirmed booking and pay-at-site payment record
+                                $isStudentGroup = (stripos($groupType, 'school') !== false || stripos($groupType, 'student') !== false); // Detect school/student excursion
+                                $preferredRateType = $isStudentGroup ? 'student' : 'Ghanaian'; // Choose student rate for schools, Adult rate otherwise
+                                $priceStmt = $pdo->prepare("SELECT price_ghs FROM site_prices WHERE site_id = ? AND LOWER(ticket_type) = LOWER(?) LIMIT 1"); // Fetch destination unit rate
+                                $priceStmt->execute([$inqSiteId, $preferredRateType]); // Bind site and ticket type
+                                $unitPrice = $priceStmt->fetchColumn(); // Read unit price in GHS
+                                if ($unitPrice === false) { // Fallback to Adult/Ghanaian rate or GHS 20.00
+                                    $fallbackStmt = $pdo->prepare("SELECT price_ghs FROM site_prices WHERE site_id = ? ORDER BY price_ghs ASC LIMIT 1"); // Query fallback rate
+                                    $fallbackStmt->execute([$inqSiteId]); // Bind site ID
+                                    $unitPrice = $fallbackStmt->fetchColumn() ?: 20.00; // Default to GHS 20.00
+                                }
+                                $totalGhs = round(((float) $unitPrice) * $groupSize, 2); // Total cost for the approved group
+                                $qrToken = 'AK360-GRP-' . strtoupper(bin2hex(random_bytes(8))); // Unique scannable QR token
+
+                                $insBooking = $pdo->prepare( // Insert confirmed booking so it immediately appears under the tourist's My Bookings
+                                    "INSERT INTO bookings (user_id, slot_id, num_people, total_ghs, status, qr_token)
+                                     VALUES (?, ?, ?, ?, 'confirmed', ?)"
+                                );
+                                $insBooking->execute([$touristUserId, $slotId, $groupSize, $totalGhs, $qrToken]); // Save confirmed group booking
+                                $newBookingId = (int) $pdo->lastInsertId(); // Capture created booking ID
+
+                                $providerRef = 'GRP-SITE-' . $newBookingId . '-' . strtoupper(bin2hex(random_bytes(3))); // Reference for pay-at-site payment record
+                                $insPay = $pdo->prepare( // Save pay-at-site payment record so confirmation.php displays complete payment details
+                                    "INSERT INTO payments (booking_id, method, amount_ghs, status, provider_ref)
+                                     VALUES (?, 'pay_at_site', ?, 'pending', ?)"
+                                );
+                                $insPay->execute([$newBookingId, $totalGhs, $providerRef]); // Save payment row
+
+                                syncSlotBookedCount($pdo, $slotId); // Keep tour_slots.booked_count 100% synced
+
+                                $linkStmt = $pdo->prepare("UPDATE guide_inquiries SET booking_id = ?, user_id = COALESCE(user_id, ?) WHERE id = ?"); // Link inquiry to created booking
+                                $linkStmt->execute([$newBookingId, $touristUserId, $inqId]); // Save booking_id on inquiry
+
+                                $createdBookingRef = 'AK360-' . str_pad((string) $newBookingId, 6, '0', STR_PAD_LEFT); // Format readable booking reference
+                            }
+                        }
+                    }
+
+                    $pdo->commit(); // Commit inquiry update and auto-created booking atomically
+
+                    if ($createdBookingRef !== '') { // Inform guide that the confirmed booking is now live in My Bookings
+                        $_SESSION['guide_act_flash'] = 'Group excursion inquiry #' . $inqId . ' approved! Confirmed booking ' . $createdBookingRef . ' has been added to the tourist\'s My Bookings and your roster.'; // Detailed confirmation flash
+                    } else { // Standard status update confirmation
+                        $_SESSION['guide_act_flash'] = 'Group excursion inquiry #' . $inqId . ' updated (' . $newStatus . ').'; // Confirmation flash
+                    }
+                    $_SESSION['guide_act_flash_type'] = 'success'; // Mark success
+                }
+            } catch (Throwable $e) { // Roll back cleanly on any SQL error
+                if ($pdo->inTransaction()) { // Check open transaction
+                    $pdo->rollBack(); // Undo partial updates
+                }
+                error_log('Guide inquiry update error: ' . $e->getMessage()); // Log privately
+                $_SESSION['guide_act_flash'] = 'Could not update the group inquiry. Please try again.'; // Friendly error
+                $_SESSION['guide_act_flash_type'] = 'error'; // Mark error
+            }
+        }
     }
 
     header('Location: activities.php'); // Redirect using Post/Redirect/Get
@@ -161,6 +298,7 @@ $allLanguages = $pdo->query("SELECT id, name FROM languages ORDER BY name ASC")-
 
 $upcomingSlots = []; // Holds this guide's upcoming tour slots
 $guideBookings = []; // Holds reservations on this guide's slots
+$groupInquiries = []; // Holds incoming large-group / school excursion advance contact requests
 $totalBookedGuests = 0; // Sum of active guests booked on upcoming sessions
 $completedCount = 0; // Total completed bookings led by this guide
 
@@ -225,6 +363,21 @@ if ($guideId > 0) { // Query schedule and roster only when guide profile exists
         if ($bkItem['status'] === 'completed') { // Increment when booking status is completed
             $completedCount++; // Track completed tours count
         }
+    }
+
+    // Retrieve incoming large-group / school excursion inquiries addressed to this guide or their destination.
+    try { // Query guide_inquiries safely
+        $inqListStmt = $pdo->prepare( // Load newest inquiries first
+            "SELECT gi.*, s.name AS site_name
+             FROM guide_inquiries gi
+             INNER JOIN sites s ON s.id = gi.site_id
+             WHERE gi.guide_id = ? OR (gi.guide_id IS NULL AND gi.site_id = ?)
+             ORDER BY gi.created_at DESC, gi.id DESC"
+        );
+        $inqListStmt->execute([$guideId, (int) ($guideProfile['site_id'] ?? 0)]); // Bind guide ID & assigned site ID
+        $groupInquiries = $inqListStmt->fetchAll(PDO::FETCH_ASSOC); // Fetch inquiries
+    } catch (Throwable $inqErr) { // Keep empty array cleanly on error
+        $groupInquiries = []; // Fallback empty
     }
 }
 
@@ -346,7 +499,7 @@ require_once __DIR__ . '/../includes/header.php'; // Render shared top navigatio
                     <!-- Maximum group capacity input. -->
                     <div>
                         <label for="slot-cap"><?php echo ak360_t('capacity_label'); // Max Capacity label ?></label>
-                        <input type="number" id="slot-cap" name="capacity" min="1" max="100" value="15" required>
+                        <input type="number" id="slot-cap" name="capacity" min="1" max="500" value="20" required>
                     </div>
                 </div>
 
@@ -392,6 +545,56 @@ require_once __DIR__ . '/../includes/header.php'; // Render shared top navigatio
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <!-- Incoming Large Group & School Excursion Inquiries (for groups beyond 15 visitors). -->
+        <section class="guide-panel" id="group-inquiries">
+            <h2><?php echo ak360_t('guide_inquiries_heading'); // Translated group inquiries heading ?> (<?php echo count($groupInquiries); ?>)</h2>
+            <p style="margin: 0 0 18px; color: var(--ink-soft); font-size: 14px;">
+                <?php echo ak360_t('guide_inquiries_desc'); // Translated group inquiries description ?>
+            </p>
+
+            <?php if (empty($groupInquiries)): // Show clean empty state when no group inquiries have arrived yet ?>
+                <div class="calm-empty-state">
+                    <p><?php echo ak360_t('no_group_inquiries'); // Translated empty inquiries notice ?></p>
+                </div>
+            <?php else: // Render incoming group inquiries with quick Approve / Reply forms ?>
+                <div style="display: grid; gap: 16px;">
+                    <?php foreach ($groupInquiries as $inq): // Render one card per inquiry ?>
+                        <article style="padding: 18px 20px; border-radius: 6px; background: #ffffff; border: 1px solid var(--hairline); border-left: 4px solid #d9a227;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                                <div>
+                                    <strong style="font-size: 17px; color: var(--ink);"><?php echo guideActEsc($inq['sender_name']); ?></strong>
+                                    &middot; <span style="color: #006B3F; font-weight: 700;"><?php echo (int) $inq['group_size']; ?> <?php echo ak360_t('visitors_label'); // Translated visitors label ?> (<?php echo guideActEsc($inq['group_type']); ?>)</span><br>
+                                    <small style="color: var(--ink-soft);">
+                                        <?php echo guideActEsc($inq['site_name']); ?>
+                                        &middot; <?php echo ak360_t('preferred_date_label'); // Translated Preferred Date label ?>: <strong><?php echo date('D j M Y', strtotime($inq['preferred_date'])); ?></strong>
+                                        &middot; <?php echo guideActEsc($inq['sender_email']); ?>
+                                        <?php if (!empty($inq['sender_phone'])): ?> &middot; <?php echo guideActEsc($inq['sender_phone']); ?><?php endif; ?>
+                                    </small>
+                                </div>
+                                <span class="guide-pill <?php echo $inq['status'] === 'approved' ? 'confirmed' : ($inq['status'] === 'declined' ? 'cancelled' : 'pending'); ?>">
+                                    <?php echo guideActEsc(strtoupper($inq['status'])); ?>
+                                    <?php if (!empty($inq['booking_id'])): // Show generated booking ref when approved ?>
+                                        &middot; AK360-<?php echo str_pad((string) $inq['booking_id'], 6, '0', STR_PAD_LEFT); // Linked booking reference ?>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+                            <p style="margin: 0 0 12px; color: var(--ink); font-size: 14px; line-height: 1.6;">
+                                <?php echo nl2br(guideActEsc($inq['message'])); // Escaped group message ?>
+                            </p>
+                            <form method="POST" action="activities.php" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                                <input type="hidden" name="csrf_token" value="<?php echo guideActEsc($csrfToken); ?>">
+                                <input type="hidden" name="action" value="update_inquiry">
+                                <input type="hidden" name="inquiry_id" value="<?php echo (int) $inq['id']; ?>">
+                                <input type="text" name="guide_reply" value="<?php echo guideActEsc($inq['guide_reply'] ?? ''); ?>" placeholder="<?php echo ak360_t('guide_reply_placeholder'); // Translated reply placeholder ?>" style="flex: 1 1 260px; padding: 9px 12px; border: 1px solid var(--hairline-strong); border-radius: 4px;">
+                                <button type="submit" name="inquiry_status" value="approved" class="btn btn-primary" style="margin:0; padding: 9px 14px; font-size: 10px;"><?php echo ak360_t('approve_group_btn'); // Translated Approve Group button ?></button>
+                                <button type="submit" name="inquiry_status" value="replied" class="btn btn-secondary" style="margin:0; padding: 9px 14px; font-size: 10px;"><?php echo ak360_t('save_reply_btn'); // Translated Save Reply button ?></button>
+                            </form>
+                        </article>
+                    <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </section>

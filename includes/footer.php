@@ -1,8 +1,11 @@
 <!-- Close the main content area opened in header.php. -->
 </main>
 
-<!-- Create the shared website footer. -->
+<!-- Create the shared website footer with the Ghana flag stripe and Black Star. -->
 <footer class="site-footer">
+
+    <!-- Centered Black Star medallion accenting the Ghana flag footer stripe. -->
+    <span class="footer-ghana-star" aria-hidden="true">&#9733;</span>
 
     <div class="footer-inner">
 

@@ -115,6 +115,7 @@ function sendBookingConfirmationEmail(PDO $pdo, $bookingId)
         $mail->Password = $GLOBALS['smtpPassword'];
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = $GLOBALS['smtpPort'];
+        $mail->Timeout = 4; // Keep SMTP socket timeout short so confirmation never hangs
 
         // Use UTF-8 so names in any language display correctly.
         $mail->CharSet = 'UTF-8';

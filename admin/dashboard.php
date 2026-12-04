@@ -1,677 +1,188 @@
 <?php
 // =====================================================
 // AKWAABA 360
-// ADMINISTRATOR DASHBOARD
+// ADMINISTRATOR DASHBOARD — VIBRANT FULL-CLICKABLE WORKSPACE
 // =====================================================
 
-// Load the reusable authentication functions.
-require_once __DIR__ . '/../includes/auth.php';
+// Load reusable authentication and PDO connection.
+require_once __DIR__ . '/../includes/auth.php'; // Start session and load $pdo
 
 // Allow only logged-in administrators to access this page.
-requireRole(['admin'], '../auth/login.php');
+requireRole(['admin'], '../auth/login.php'); // Enforce admin-only access
 
-// Load the central language translation system.
-require_once __DIR__ . '/../includes/language.php';
+// Load central 4-language translation system.
+require_once __DIR__ . '/../includes/language.php'; // Load ak360_t()
 
-// =====================================================
-// RETRIEVE ADMINISTRATOR ACCOUNT INFORMATION
-// =====================================================
+// Retrieve administrator name safely.
+$userName = (string) ($_SESSION['user_name'] ?? ''); // Active admin display name
+$safeUserName = htmlspecialchars($userName, ENT_QUOTES, 'UTF-8'); // Escaped admin name
 
-// Get the logged-in administrator's name safely.
-$userName = $_SESSION['user_name'] ?? '';
+// Fetch live platform-wide KPI stats for the top metrics strip.
+$statUsers = 0; // Total registered users
+$statSites = 0; // Total active tourist sites
+$statBookings = 0; // Total tour reservations
+$statPendingMod = 0; // Pending Experience Feed uploads awaiting moderation
+try { // Query live counts cleanly
+    $statUsers = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(); // Count users
+    $statSites = (int) $pdo->query("SELECT COUNT(*) FROM sites WHERE status = 'active'")->fetchColumn(); // Count active sites
+    $statBookings = (int) $pdo->query("SELECT COUNT(*) FROM bookings")->fetchColumn(); // Count bookings
+    $statPendingMod = (int) $pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'pending'")->fetchColumn(); // Count pending posts
+} catch (Throwable $e) { // Keep default zeros on error
+    error_log('Admin dashboard stats error: ' . $e->getMessage()); // Log privately
+}
 
-// Safely prepare the administrator's name for display.
-$safeUserName = htmlspecialchars(
-    $userName,
-    ENT_QUOTES,
-    'UTF-8'
-);
-
-// Include the shared website header and navigation.
-require_once __DIR__ . '/../includes/header.php';
+// Include shared website header and navigation.
+require_once __DIR__ . '/../includes/header.php'; // Render shared header
 ?>
 
 <style>
+/* Vibrant Ghanaian editorial Admin Dashboard styles. */
+.admin-dashboard { min-height: 75vh; padding: 12px 0 48px; } /* Outer spacing */
+.admin-container { width: 100%; max-width: 1180px; margin: 0 auto; } /* Centered editorial container */
 
-/* =====================================================
-   ADMIN DASHBOARD BASE
-   ===================================================== */
+/* Rich photographic welcome hero with warm savannah sunset overlay and Ghana flag bottom bar. */
+.admin-welcome { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: 290px; padding: 52px 56px; border-radius: 10px; background: linear-gradient(125deg, rgba(18, 16, 12, 0.9) 0%, rgba(122, 34, 22, 0.78) 55%, rgba(20, 51, 36, 0.84) 100%), url('/akwaaba/images/panoramas/mole-escarpment-360.jpg') center/cover no-repeat; color: var(--paper); box-shadow: 0 22px 48px rgba(18, 16, 12, 0.22); } /* Vivid photographic admin hero */
+.admin-welcome::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #CE1126 0 33.3%, #FCD116 33.3% 66.6%, #006B3F 66.6% 100%); } /* Ghana flag bottom stripe */
+.admin-eyebrow { margin: 0 0 14px; color: #FCD116; font-size: 11px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; } /* Gold eyebrow */
+.admin-welcome h1 { max-width: 760px; margin: 0 0 14px; color: #ffffff; font-family: var(--f-display); font-size: clamp(34px, 5vw, 54px); font-weight: 400; line-height: 1.08; } /* Editorial title */
+.admin-welcome-description { max-width: 650px; margin: 0; color: #f2e8d6; font-size: 15px; line-height: 1.75; } /* Admin subtitle */
 
-.admin-dashboard { /* Begin rules for .admin-dashboard */
-    min-height: 75vh; /* Ensure minimum height of 75vh */
-    padding: 12px 0 40px; /* Set inner padding to 12px 0 40px */
-    background: transparent; /* Set background fill to transparent */
-}
+/* Vivid 4-column KPI summary strip. */
+.admin-kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 24px; } /* 4-column live metrics */
+.admin-kpi-card { padding: 22px 24px; border-radius: 8px; background: #ffffff; border: 1px solid var(--hairline); border-top: 4px solid var(--kpi-accent, #d9a227); box-shadow: 0 10px 26px rgba(18, 16, 12, 0.06); } /* KPI tile */
+.admin-kpi-card span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 8px; } /* Metric label */
+.admin-kpi-card strong { display: block; font-family: var(--f-display); font-size: 38px; font-weight: 600; color: var(--ink); line-height: 1; } /* Metric number */
 
-.admin-container { /* Begin rules for .admin-container */
-    width: 100%; /* Set width to 100% */
-    max-width: 1160px; /* Constrain maximum width to 1160px */
-    margin: 0 auto; /* Set outer margin spacing to 0 auto */
-}
+/* Management section heading. */
+.admin-section { margin-top: 44px; } /* Section vertical spacing */
+.admin-section-heading { margin: 0 0 8px; color: var(--ink); font-family: var(--f-display); font-size: 32px; font-weight: 500; } /* Section headline */
+.admin-section-description { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.7; } /* Section subtitle */
+.admin-heading-line { width: 64px; height: 4px; margin: 14px 0 24px; border-radius: 2px; background: linear-gradient(90deg, #CE1126, #FCD116, #006B3F); } /* Ghana tricolor rule */
 
-/* =====================================================
-   ADMIN WELCOME PANEL
-   ===================================================== */
+/* Full-clickable vibrant 2x2 management cards grid. */
+.admin-management-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } /* 2-column management grid */
+.admin-management-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 225px; padding: 30px; border: 1px solid var(--hairline); border-left: 5px solid var(--card-accent, #1f4a35); border-radius: 8px; background: linear-gradient(180deg, #ffffff 0%, #fbf7ef 100%); color: inherit; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px rgba(18, 16, 12, 0.06); transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease; } /* Entire card clickable */
+.admin-management-card:hover { transform: translateY(-4px); border-color: var(--card-accent, #d9a227); box-shadow: 0 22px 44px rgba(18, 16, 12, 0.14); } /* Lift whole card on hover */
+.admin-management-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; } /* Accessible focus outline */
+.admin-card-icon { display: flex; justify-content: center; align-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 10px; background: var(--card-icon-bg, rgba(217, 162, 39, 0.14)); color: var(--card-accent, #1f4a35); transition: transform 0.22s ease; } /* Vivid icon badge */
+.admin-management-card:hover .admin-card-icon { transform: scale(1.08); } /* Pop icon on hover */
+.admin-card-icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } /* Crisp icons */
+.admin-management-card h3 { margin: 0 0 10px; color: var(--ink); font-family: var(--f-display); font-size: 26px; font-weight: 600; } /* Card headline */
+.admin-management-card p { margin: 0 0 18px; color: var(--ink-soft); font-size: 14px; line-height: 1.75; } /* Card description */
+.admin-card-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; color: var(--card-accent, #1f4a35); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; } /* Action cue */
+.admin-card-cta span { font-size: 18px; transition: transform 0.2s ease; } /* Sliding arrow */
+.admin-management-card:hover .admin-card-cta span { transform: translateX(6px); } /* Slide arrow on hover */
 
-.admin-welcome { /* Begin rules for .admin-welcome */
-    position: relative; /* Set positioning context to relative */
-    overflow: hidden; /* Control content overflow (hidden) */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    justify-content: center; /* Distribute items along main axis (center) */
-    min-height: 300px; /* Ensure minimum height of 300px */
-    padding: 55px 60px; /* Set inner padding to 55px 60px */
-    border-radius: 7px; /* Round corners by 7px */
-    background: linear-gradient(135deg, var(--night, #12100c) 0%, var(--night-soft, #1d1a14) 100%); /* Set background fill to linear-gradient(135deg, var(--night, #12100c) 0%, var(--night-soft, #1d1a14) 100%) */
-    color: var(--paper, #f4ede1); /* Set foreground text color to var(--paper, #f4ede1) */
-}
+/* Account badge strip. */
+.admin-account-panel { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin-top: 40px; padding: 26px 32px; border: 1px solid var(--hairline); border-radius: 8px; background: #ffffff; box-shadow: 0 10px 24px rgba(18, 16, 12, 0.05); } /* Account strip */
+.admin-account-panel h2 { margin: 0 0 6px; color: var(--ink); font-family: var(--f-display); font-size: 26px; font-weight: 500; } /* Account title */
+.admin-account-description { margin: 0; color: var(--ink-soft); font-size: 14px; } /* Account description */
+.admin-role-display { display: flex; flex-direction: column; gap: 6px; min-width: 170px; padding: 14px 20px; border-left: 4px solid #CE1126; border-radius: 4px; background: var(--clay-soft); } /* Role badge */
+.admin-role-label { color: #9c2b1a; font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; } /* Role eyebrow */
+.admin-role-value { color: var(--ink); font-size: 15px; font-weight: 700; } /* Role text */
 
-.admin-welcome::before { /* Begin rules for .admin-welcome::before */
-    content: ""; /* Insert pseudo-element content ("") */
-    position: absolute; /* Set positioning context to absolute */
-    right: -100px; /* Offset from right edge by -100px */
-    bottom: -190px; /* Offset from bottom edge by -190px */
-    width: 420px; /* Set width to 420px */
-    height: 420px; /* Set height to 420px */
-    border: 1px solid rgba(217, 162, 39, 0.28); /* Draw border (1px solid rgba(217, 162, 39, 0.28)) */
-    border-radius: 50%; /* Round corners by 50% */
-    pointer-events: none; /* Disable pointer hit-testing (none) */
-}
-
-.admin-welcome::after { /* Begin rules for .admin-welcome::after */
-    content: ""; /* Insert pseudo-element content ("") */
-    position: absolute; /* Set positioning context to absolute */
-    right: 25px; /* Offset from right edge by 25px */
-    bottom: -140px; /* Offset from bottom edge by -140px */
-    width: 280px; /* Set width to 280px */
-    height: 280px; /* Set height to 280px */
-    border: 1px solid rgba(244, 237, 225, 0.09); /* Draw border (1px solid rgba(244, 237, 225, 0.09)) */
-    border-radius: 50%; /* Round corners by 50% */
-    pointer-events: none; /* Disable pointer hit-testing (none) */
-}
-
-.admin-eyebrow { /* Begin rules for .admin-eyebrow */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    margin: 0 0 18px; /* Set outer margin spacing to 0 0 18px */
-    color: var(--gold, #d9a227); /* Set foreground text color to var(--gold, #d9a227) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 12px; /* Set text size to 12px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 2.5px; /* Adjust letter spacing to 2.5px */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-}
-
-.admin-welcome h1 { /* Begin rules for .admin-welcome h1 */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    max-width: 760px; /* Constrain maximum width to 760px */
-    margin: 0 0 18px; /* Set outer margin spacing to 0 0 18px */
-    color: var(--white, #ffffff); /* Set foreground text color to var(--white, #ffffff) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: clamp(35px, 5vw, 52px); /* Set text size to clamp(35px, 5vw, 52px) */
-    font-weight: 500; /* Set font weight to 500 */
-    line-height: 1.15; /* Set line height to 1.15 */
-}
-
-.admin-welcome-description { /* Begin rules for .admin-welcome-description */
-    position: relative; /* Set positioning context to relative */
-    z-index: 1; /* Set stacking layer to 1 */
-    max-width: 650px; /* Constrain maximum width to 650px */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: #e4d9c7; /* Set foreground text color to #e4d9c7 */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 15px; /* Set text size to 15px */
-    line-height: 1.8; /* Set line height to 1.8 */
-}
-
-/* =====================================================
-   ADMIN SECTION HEADINGS
-   ===================================================== */
-
-.admin-section { /* Begin rules for .admin-section */
-    margin-top: 55px; /* Add top margin of 55px */
-}
-
-.admin-section-heading { /* Begin rules for .admin-section-heading */
-    margin: 0 0 10px; /* Set outer margin spacing to 0 0 10px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 30px; /* Set text size to 30px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.admin-section-description { /* Begin rules for .admin-section-description */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.8; /* Set line height to 1.8 */
-}
-
-.admin-heading-line { /* Begin rules for .admin-heading-line */
-    width: 48px; /* Set width to 48px */
-    height: 3px; /* Set height to 3px */
-    margin: 18px 0 25px; /* Set outer margin spacing to 18px 0 25px */
-    background: var(--gold, #d9a227); /* Set background fill to var(--gold, #d9a227) */
-}
-
-/* =====================================================
-   ADMIN MANAGEMENT AREAS
-   ===================================================== */
-
-.admin-management-grid { /* Begin rules for .admin-management-grid */
-    display: grid; /* Set layout display mode to grid */
-    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Define CSS grid columns (repeat(2, minmax(0, 1fr))) */
-    gap: 22px; /* Set spacing gap to 22px */
-}
-
-.admin-management-card { /* Begin rules for .admin-management-card */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    align-items: flex-start; /* Align items along cross axis (flex-start) */
-    min-height: 215px; /* Ensure minimum height of 215px */
-    padding: 30px; /* Set inner padding to 30px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-    transition: /* Begin multi-line transition value */
-        transform 0.2s ease, /* Continuation of multi-line value */
-        border-color 0.2s ease, /* Continuation of multi-line value */
-        box-shadow 0.2s ease; /* End multi-line property value */
-    color: inherit; /* Set foreground text color to inherit */
-    text-decoration: none; /* Set text decoration to none */
-}
-
-/* Subtle hover effect for management cards. */
-.admin-management-card:hover { /* Begin rules for .admin-management-card:hover */
-    transform: translateY(-3px); /* Apply 2D transform (translateY(-3px)) */
-    border-color: var(--gold, #d9a227); /* Set border color to var(--gold, #d9a227) */
-    box-shadow: var(--shadow-calm-hover, 0 22px 48px rgba(18, 16, 12, 0.12)); /* Apply elevation shadow (var(--shadow-calm-hover, 0 22px 48px rgba(18, 16, 12, 0.12))) */
-}
-
-/* Keyboard accessibility for clickable cards. */
-.admin-management-card:focus-visible { /* Begin rules for .admin-management-card:focus-visible */
-    outline: 3px solid var(--gold, #d9a227); /* Set focus outline (3px solid var(--gold, #d9a227)) */
-    outline-offset: 4px; /* Offset focus outline by 4px */
-}
-
-/* Management card icon. */
-.admin-card-icon { /* Begin rules for .admin-card-icon */
-    display: flex; /* Set layout display mode to flex */
-    justify-content: center; /* Distribute items along main axis (center) */
-    align-items: center; /* Align items along cross axis (center) */
-    width: 49px; /* Set width to 49px */
-    height: 49px; /* Set height to 49px */
-    margin-bottom: 22px; /* Add bottom margin of 22px */
-    border-radius: 4px; /* Round corners by 4px */
-    background: var(--gold-soft, rgba(217, 162, 39, 0.14)); /* Set background fill to var(--gold-soft, rgba(217, 162, 39, 0.14)) */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-}
-
-.admin-card-icon svg { /* Begin rules for .admin-card-icon svg */
-    width: 24px; /* Set width to 24px */
-    height: 24px; /* Set height to 24px */
-    fill: none; /* Set SVG fill to none */
-    stroke: currentColor; /* Set SVG stroke color to currentColor */
-    stroke-width: 1.7; /* Set SVG stroke thickness to 1.7 */
-    stroke-linecap: round; /* Round SVG line ends (round) */
-    stroke-linejoin: round; /* Round SVG path corners (round) */
-}
-
-.admin-management-card h3 { /* Begin rules for .admin-management-card h3 */
-    margin: 0 0 10px; /* Set outer margin spacing to 0 0 10px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 24px; /* Set text size to 24px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.admin-management-card p { /* Begin rules for .admin-management-card p */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.8; /* Set line height to 1.8 */
-}
-
-/* =====================================================
-   ADMIN ACCOUNT PANEL
-   ===================================================== */
-
-.admin-account-panel { /* Begin rules for .admin-account-panel */
-    display: flex; /* Set layout display mode to flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: space-between; /* Distribute items along main axis (space-between) */
-    gap: 25px; /* Set spacing gap to 25px */
-    margin-top: 55px; /* Add top margin of 55px */
-    padding: 30px 32px; /* Set inner padding to 30px 32px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-}
-
-.admin-account-panel h2 { /* Begin rules for .admin-account-panel h2 */
-    margin: 0 0 8px; /* Set outer margin spacing to 0 0 8px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 25px; /* Set text size to 25px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.admin-account-description { /* Begin rules for .admin-account-description */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.7; /* Set line height to 1.7 */
-}
-
-.admin-role-display { /* Begin rules for .admin-role-display */
-    display: flex; /* Set layout display mode to flex */
-    flex-direction: column; /* Arrange flex items along column axis */
-    gap: 7px; /* Set spacing gap to 7px */
-    min-width: 155px; /* Set minimum width to 155px */
-    padding: 15px 20px; /* Set inner padding to 15px 20px */
-    border-left: 3px solid var(--gold, #d9a227); /* Draw left accent border (3px solid var(--gold, #d9a227)) */
-    background: var(--paper, #f4ede1); /* Set background fill to var(--paper, #f4ede1) */
-}
-
-.admin-role-label { /* Begin rules for .admin-role-label */
-    color: var(--ink-muted, #7a7062); /* Set foreground text color to var(--ink-muted, #7a7062) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 11px; /* Set text size to 11px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 1px; /* Adjust letter spacing to 1px */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-}
-
-.admin-role-value { /* Begin rules for .admin-role-value */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    font-weight: 600; /* Set font weight to 600 */
-}
-
-/* =====================================================
-   ADMIN PREFERENCES
-   ===================================================== */
-
-.admin-preferences { /* Begin rules for .admin-preferences */
-    display: flex; /* Set layout display mode to flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: space-between; /* Distribute items along main axis (space-between) */
-    gap: 25px; /* Set spacing gap to 25px */
-    margin-top: 22px; /* Add top margin of 22px */
-    padding: 27px 32px; /* Set inner padding to 27px 32px */
-    border: 1px solid var(--hairline, rgba(27, 24, 19, 0.11)); /* Draw border (1px solid var(--hairline, rgba(27, 24, 19, 0.11))) */
-    border-radius: 6px; /* Round corners by 6px */
-    background: var(--surface, #fbf8f2); /* Set background fill to var(--surface, #fbf8f2) */
-}
-
-.admin-preferences h3 { /* Begin rules for .admin-preferences h3 */
-    margin: 0 0 7px; /* Set outer margin spacing to 0 0 7px */
-    color: var(--ink, #1b1813); /* Set foreground text color to var(--ink, #1b1813) */
-    font-family: var(--f-display, 'Cormorant Garamond', Georgia, serif); /* Use font family var(--f-display, 'Cormorant Garamond', Georgia, serif) */
-    font-size: 23px; /* Set text size to 23px */
-    font-weight: 500; /* Set font weight to 500 */
-}
-
-.admin-preferences p { /* Begin rules for .admin-preferences p */
-    margin: 0; /* Set outer margin spacing to 0 */
-    color: var(--ink-soft, #5b5348); /* Set foreground text color to var(--ink-soft, #5b5348) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 14px; /* Set text size to 14px */
-    line-height: 1.7; /* Set line height to 1.7 */
-}
-
-.admin-preferences-button { /* Begin rules for .admin-preferences-button */
-    display: inline-flex; /* Set layout display mode to inline-flex */
-    align-items: center; /* Align items along cross axis (center) */
-    justify-content: center; /* Distribute items along main axis (center) */
-    gap: 9px; /* Set spacing gap to 9px */
-    flex-shrink: 0; /* Control flex shrinking (0) */
-    min-height: 44px; /* Ensure minimum height of 44px */
-    padding: 0 22px; /* Set inner padding to 0 22px */
-    border: 1px solid var(--night, #12100c); /* Draw border (1px solid var(--night, #12100c)) */
-    border-radius: 3px; /* Round corners by 3px */
-    background: var(--night, #12100c); /* Set background fill to var(--night, #12100c) */
-    color: var(--paper, #f4ede1); /* Set foreground text color to var(--paper, #f4ede1) */
-    font-family: var(--f-body, 'Jost', sans-serif); /* Use font family var(--f-body, 'Jost', sans-serif) */
-    font-size: 12px; /* Set text size to 12px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 0.12em; /* Adjust letter spacing to 0.12em */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-    text-decoration: none; /* Set text decoration to none */
-    transition: background 0.2s, border-color 0.2s, color 0.2s; /* Smoothly animate state changes (background 0.2s, border-color 0.2s, color 0.2s) */
-}
-
-.admin-preferences-button:hover { /* Begin rules for .admin-preferences-button:hover */
-    border-color: var(--gold, #d9a227); /* Set border color to var(--gold, #d9a227) */
-    background: var(--gold, #d9a227); /* Set background fill to var(--gold, #d9a227) */
-    color: var(--night, #12100c); /* Set foreground text color to var(--night, #12100c) */
-}
-
-/* =====================================================
-   RESPONSIVE DESIGN
-   ===================================================== */
-
-@media (max-width: 768px) { /* Apply responsive layout for (max-width: 768px) */
-
-    .admin-dashboard { /* Begin rules for .admin-dashboard */
-        padding: 35px 18px 55px; /* Set inner padding to 35px 18px 55px */
-    }
-
-    .admin-welcome { /* Begin rules for .admin-welcome */
-        min-height: 275px; /* Ensure minimum height of 275px */
-        padding: 38px 30px; /* Set inner padding to 38px 30px */
-    }
-
-    .admin-welcome h1 { /* Begin rules for .admin-welcome h1 */
-        font-size: 37px; /* Set text size to 37px */
-    }
-
-    .admin-section { /* Begin rules for .admin-section */
-        margin-top: 42px; /* Add top margin of 42px */
-    }
-
-    .admin-management-grid { /* Begin rules for .admin-management-grid */
-        grid-template-columns: 1fr; /* Define CSS grid columns (1fr) */
-        gap: 16px; /* Set spacing gap to 16px */
-    }
-
-    .admin-management-card { /* Begin rules for .admin-management-card */
-        min-height: 185px; /* Ensure minimum height of 185px */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .admin-account-panel { /* Begin rules for .admin-account-panel */
-        align-items: flex-start; /* Align items along cross axis (flex-start) */
-        flex-direction: column; /* Arrange flex items along column axis */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .admin-role-display { /* Begin rules for .admin-role-display */
-        width: 100%; /* Set width to 100% */
-        box-sizing: border-box; /* Include padding and border in size (border-box) */
-    }
-
-    .admin-preferences { /* Begin rules for .admin-preferences */
-        align-items: flex-start; /* Align items along cross axis (flex-start) */
-        flex-direction: column; /* Arrange flex items along column axis */
-        padding: 25px; /* Set inner padding to 25px */
-    }
-
-    .admin-preferences-button { /* Begin rules for .admin-preferences-button */
-        width: 100%; /* Set width to 100% */
-        box-sizing: border-box; /* Include padding and border in size (border-box) */
-    }
-}
-
-@media (max-width: 480px) { /* Apply responsive layout for (max-width: 480px) */
-
-    .admin-dashboard { /* Begin rules for .admin-dashboard */
-        padding: 25px 14px 45px; /* Set inner padding to 25px 14px 45px */
-    }
-
-    .admin-welcome { /* Begin rules for .admin-welcome */
-        min-height: 255px; /* Ensure minimum height of 255px */
-        padding: 30px 23px; /* Set inner padding to 30px 23px */
-    }
-
-    .admin-welcome h1 { /* Begin rules for .admin-welcome h1 */
-        font-size: 31px; /* Set text size to 31px */
-    }
-
-    .admin-welcome-description { /* Begin rules for .admin-welcome-description */
-        font-size: 13px; /* Set text size to 13px */
-    }
-
-    .admin-section-heading { /* Begin rules for .admin-section-heading */
-        font-size: 25px; /* Set text size to 25px */
-    }
-
-    .admin-account-panel, /* Also target .admin-account-panel */
-    .admin-preferences { /* Begin rules for .admin-preferences */
-        padding: 22px; /* Set inner padding to 22px */
-    }
-}
-
+/* Responsive breakpoints. */
+@media (max-width: 900px) { .admin-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } } /* 2-col stats on tablets */
+@media (max-width: 768px) { .admin-welcome { padding: 36px 26px; } .admin-management-grid { grid-template-columns: 1fr; } .admin-account-panel { flex-direction: column; align-items: flex-start; } .admin-role-display { width: 100%; } } /* Mobile stack */
+@media (max-width: 520px) { .admin-kpi-strip { grid-template-columns: 1fr; } } /* Single-col stats on phones */
 </style>
 
-<!-- =====================================================
-     ADMIN DASHBOARD CONTENT
-     ===================================================== -->
-
+<!-- Main Admin Dashboard content wrapper. -->
 <div class="admin-dashboard">
-
     <div class="admin-container">
 
-        <!-- Administrator welcome panel. -->
+        <!-- Photographic administrator welcome hero. -->
         <section class="admin-welcome">
-
-            <p class="admin-eyebrow">
-                <?php
-                echo htmlspecialchars(
-                    ak360_translate('admin_dashboard_title'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                );
-                ?>
-            </p>
-
-            <h1>
-                <?php
-                echo htmlspecialchars(
-                    ak360_translate('admin_welcome'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                );
-                ?>
-                <?php echo $safeUserName; ?>!
-            </h1>
-
-            <p class="admin-welcome-description">
-                <?php
-                echo htmlspecialchars(
-                    ak360_translate('admin_description'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                );
-                ?>
-            </p>
-
+            <p class="admin-eyebrow"><?php echo ak360_t('admin_dashboard_title'); // Admin eyebrow ?></p>
+            <h1><?php echo ak360_t('admin_welcome'); // Admin greeting ?> <?php echo $safeUserName; ?>!</h1>
+            <p class="admin-welcome-description"><?php echo ak360_t('admin_description'); // Admin description ?></p>
         </section>
 
-        <!-- Platform management overview. -->
+        <!-- Live Platform KPI metrics strip. -->
+        <section class="admin-kpi-strip" aria-label="Platform overview">
+            <article class="admin-kpi-card" style="--kpi-accent: #1f4a35;">
+                <span><?php echo ak360_t('user_management'); // Users metric label ?></span>
+                <strong><?php echo number_format($statUsers); // Total users count ?></strong>
+            </article>
+            <article class="admin-kpi-card" style="--kpi-accent: #006B3F;">
+                <span><?php echo ak360_t('featured_destinations'); // Active sites label ?></span>
+                <strong><?php echo number_format($statSites); // Total active sites ?></strong>
+            </article>
+            <article class="admin-kpi-card" style="--kpi-accent: #d9a227;">
+                <span><?php echo ak360_t('stat_total_bookings'); // Total bookings label ?></span>
+                <strong><?php echo number_format($statBookings); // Total bookings count ?></strong>
+            </article>
+            <article class="admin-kpi-card" style="--kpi-accent: #CE1126;">
+                <span><?php echo ak360_t('status_pending'); // Pending moderation label ?></span>
+                <strong><?php echo number_format($statPendingMod); // Pending videos count ?></strong>
+            </article>
+        </section>
+
+        <!-- Full-clickable Platform Management cards (Preferences section removed). -->
         <section class="admin-section">
-
-            <h2 class="admin-section-heading">
-                <?php echo ak360_t('platform_management'); ?>
-            </h2>
-
-            <p class="admin-section-description">
-                <?php echo ak360_t('admin_workspace_desc'); ?>
-            </p>
-
+            <h2 class="admin-section-heading"><?php echo ak360_t('platform_management'); // Management heading ?></h2>
+            <p class="admin-section-description"><?php echo ak360_t('admin_workspace_desc'); // Management subtitle ?></p>
             <div class="admin-heading-line"></div>
 
             <div class="admin-management-grid">
-
-                <!-- User management card. -->
-                <a
-                    href="users.php"
-                    class="admin-management-card"
-                    aria-label="Open User Management"
-                >
-
+                <!-- Card 1: User Management (entire card clickable). -->
+                <a href="users.php" class="admin-management-card" style="--card-accent: #1f4a35; --card-icon-bg: rgba(31, 74, 53, 0.12);" aria-label="<?php echo ak360_t('user_management'); ?>">
                     <div class="admin-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-                            <circle cx="9" cy="7" r="4"/>
-                            <path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
-                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('user_management'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('user_management_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('user_management'); // User Management title ?></h3>
+                    <p><?php echo ak360_t('user_management_desc'); // User Management summary ?></p>
+                    <span class="admin-card-cta"><?php echo ak360_t('user_management'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
 
-                <!-- Destination management card linking to admin/destinations.php. -->
-                <a
-                    href="destinations.php"
-                    class="admin-management-card"
-                    aria-label="<?php echo ak360_t('destination_management'); ?>"
-                >
-
+                <!-- Card 2: Destination Management (entire card clickable). -->
+                <a href="destinations.php" class="admin-management-card" style="--card-accent: #006B3F; --card-icon-bg: rgba(0, 107, 63, 0.12);" aria-label="<?php echo ak360_t('destination_management'); ?>">
                     <div class="admin-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
-                            <circle cx="12" cy="10" r="2.5"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('destination_management'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('destination_management_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('destination_management'); // Destination Management title ?></h3>
+                    <p><?php echo ak360_t('destination_management_desc'); // Destination Management summary ?></p>
+                    <span class="admin-card-cta"><?php echo ak360_t('destination_management'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
 
-                <!-- Booking oversight card linking to admin/bookings.php. -->
-                <a
-                    href="bookings.php"
-                    class="admin-management-card"
-                    aria-label="<?php echo ak360_t('booking_oversight'); ?>"
-                >
-
+                <!-- Card 3: Booking Oversight (entire card clickable). -->
+                <a href="bookings.php" class="admin-management-card" style="--card-accent: #d9a227; --card-icon-bg: rgba(217, 162, 39, 0.16);" aria-label="<?php echo ak360_t('booking_oversight'); ?>">
                     <div class="admin-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="3" y="5" width="18" height="16" rx="2"/>
-                            <path d="M16 3v4M8 3v4M3 11h18"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('booking_oversight'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('booking_oversight_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('booking_oversight'); // Booking Oversight title ?></h3>
+                    <p><?php echo ak360_t('booking_oversight_desc'); // Booking Oversight summary ?></p>
+                    <span class="admin-card-cta"><?php echo ak360_t('booking_oversight'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
 
-                <!-- Experience moderation card. -->
-                <a
-                    href="experience_moderation.php"
-                    class="admin-management-card"
-                    aria-label="Open Experience Video Moderation"
-                >
-
+                <!-- Card 4: Experience Moderation (entire card clickable). -->
+                <a href="experience_moderation.php" class="admin-management-card" style="--card-accent: #CE1126; --card-icon-bg: rgba(206, 17, 38, 0.1);" aria-label="<?php echo ak360_t('experience_moderation'); ?>">
                     <div class="admin-card-icon">
-
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="3" y="3" width="18" height="18" rx="2"/>
-                            <path d="M7 8h10M7 12h10M7 16h6"/>
-                        </svg>
-
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
                     </div>
-
-                    <h3><?php echo ak360_t('experience_moderation'); ?></h3>
-
-                    <p>
-                        <?php echo ak360_t('experience_moderation_desc'); ?>
-                    </p>
-
+                    <h3><?php echo ak360_t('experience_moderation'); // Experience Moderation title ?></h3>
+                    <p><?php echo ak360_t('experience_moderation_desc'); // Experience Moderation summary ?></p>
+                    <span class="admin-card-cta"><?php echo ak360_t('experience_moderation'); // CTA label ?> <span aria-hidden="true">&rarr;</span></span>
                 </a>
-
             </div>
-
         </section>
 
-        <!-- Administrator account information. -->
+        <!-- Administrator account role panel. -->
         <section class="admin-account-panel">
-
             <div>
-
-                <h2>
-                    <?php echo ak360_t('administrator_account'); ?>
-                </h2>
-
-                <p class="admin-account-description">
-                    <?php echo ak360_t('administrator_account_desc'); ?>
-                </p>
-
+                <h2><?php echo ak360_t('administrator_account'); // Admin account heading ?></h2>
+                <p class="admin-account-description"><?php echo ak360_t('administrator_account_desc'); // Admin account summary ?></p>
             </div>
-
             <div class="admin-role-display">
-
-                <span class="admin-role-label">
-                    <?php echo ak360_t('account_type'); ?>
-                </span>
-
-                <span class="admin-role-value">
-                    <?php echo ak360_t('role_admin'); ?>
-                </span>
-
+                <span class="admin-role-label"><?php echo ak360_t('account_type'); // Role label ?></span>
+                <span class="admin-role-value"><?php echo ak360_t('role_admin'); // Translated Admin role ?></span>
             </div>
-
-        </section>
-
-        <!-- Administrator preferences. -->
-        <section class="admin-preferences">
-
-            <div>
-
-                <h3>
-                    <?php
-                    echo htmlspecialchars(
-                        ak360_translate('preferences'),
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-                    ?>
-                </h3>
-
-                <p>
-                    <?php echo ak360_t('manage_lang_currency_desc'); ?>
-                </p>
-
-            </div>
-
-            <a
-                href="../auth/preferences.php"
-                class="admin-preferences-button"
-            >
-                <?php
-                echo htmlspecialchars(
-                    ak360_translate('preferences'),
-                    ENT_QUOTES,
-                    'UTF-8'
-                );
-                ?>
-
-                <span aria-hidden="true">&rarr;</span>
-            </a>
-
         </section>
 
     </div>
-
 </div>
 
 <?php
 // Include the shared website footer.
-require_once __DIR__ . '/../includes/footer.php';
+require_once __DIR__ . '/../includes/footer.php'; // Render shared footer
 ?>

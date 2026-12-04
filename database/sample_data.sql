@@ -211,31 +211,30 @@ WHERE id = 2;
 
 -- ============================================
 -- SAMPLE DATA 9: SITE_VIDEOS
--- Adds example YouTube and TikTok videos.
--- These are placeholder URLs for demonstration.
--- Replace them with valid video URLs before testing embeds.
+-- Adds verified playable YouTube videos for starter destinations.
+-- Importing database/destination_videos.sql replaces these with all 21 videos (3 per site).
 -- ============================================
 
-INSERT INTO site_videos
-(site_id, platform, video_url, embed_url, title, description, status)
-VALUES
+INSERT INTO site_videos -- Seed starter verified YouTube destination videos
+(site_id, platform, video_url, embed_url, title, description, status) -- Columns matching site_videos schema
+VALUES -- Two starter verified YouTube videos
 (
-    1,
-    'youtube',
-    'https://www.youtube.com/watch?v=VIDEO_ID_1',
-    'https://www.youtube.com/embed/VIDEO_ID_1',
-    'Exploring Cape Coast Castle',
-    'A video introducing the history and attractions of Cape Coast Castle.',
-    'active'
+    1, -- Cape Coast Castle site ID
+    'youtube', -- Verified YouTube platform
+    'https://www.youtube.com/watch?v=CPwg8NXgvE0', -- Verified Cape Coast Castle watch URL
+    'https://www.youtube.com/embed/CPwg8NXgvE0', -- Verified Cape Coast Castle embed URL
+    'Exploring Cape Coast Castle', -- Video display title
+    'Guided walkthrough of Cape Coast Castle, its courtyard, cannons, and coastal history.', -- Video summary
+    'active' -- Active display status
 ),
 (
-    2,
-    'tiktok',
-    'https://www.tiktok.com/@example/video/123456789',
-    'https://www.tiktok.com/embed/v2/123456789',
-    'Discover Kakum National Park',
-    'A short video showcasing the rainforest and canopy walkway.',
-    'active'
+    2, -- Kakum National Park site ID
+    'youtube', -- Verified YouTube platform
+    'https://www.youtube.com/watch?v=O4UmMaYh-Vo', -- Verified Kakum National Park watch URL
+    'https://www.youtube.com/embed/O4UmMaYh-Vo', -- Verified Kakum National Park embed URL
+    'Discover Kakum National Park', -- Video display title
+    'Walk high above the tropical rainforest on Ghana''s iconic suspended canopy walkway.', -- Video summary
+    'active' -- Active display status
 );
 
 
@@ -260,26 +259,26 @@ VALUES
 -- Creates sample posts for the community feed.
 -- ============================================
 
-INSERT INTO posts
-(user_id, site_id, post_type, caption, media_url, embed_url, status)
-VALUES
+INSERT INTO posts -- Seed initial approved Experience Feed posts (referenced by sample likes/comments)
+(user_id, site_id, post_type, caption, media_url, embed_url, status) -- Columns matching posts schema
+VALUES -- Two starter verified posts
 (
-    1,
-    1,
-    'image',
-    'Had an amazing experience exploring Cape Coast Castle!',
-    'uploads/cape-coast-experience.jpg',
-    NULL,
-    'approved'
+    1, -- Ama Mensah user ID
+    1, -- Cape Coast Castle site ID
+    'image', -- Verified local photograph post
+    'Had an amazing experience exploring Cape Coast Castle!', -- Post caption
+    'images/destinations/cape-coast-castle/aerial-view.jpg.jpeg', -- Verified existing destination image path
+    NULL, -- No external embed URL needed for photo
+    'approved' -- Approved for public feed
 ),
 (
-    2,
-    2,
-    'tiktok',
-    'Kakum National Park is definitely worth visiting!',
-    NULL,
-    'https://www.tiktok.com/embed/v2/123456789',
-    'approved'
+    2, -- Kwame Asante user ID
+    2, -- Kakum National Park site ID
+    'youtube', -- Verified playable YouTube video post
+    'Kakum National Park is definitely worth visiting!', -- Post caption
+    NULL, -- No local upload path needed for YouTube embed
+    'https://www.youtube.com/embed/O4UmMaYh-Vo', -- Verified playable Kakum YouTube embed URL
+    'approved' -- Approved for public feed
 );
 
 
@@ -492,3 +491,98 @@ VALUES
 (3, 'images/panoramas/mole-watering-hole-360.jpg', 'vt_p3_1_title', 'vt_s3_h2_desc', 0, -2, 1), -- Elephant Watering Hole 360°
 (3, 'images/panoramas/mole-escarpment-360.jpg', 'vt_p3_2_title', 'vt_s3_h1_desc', 10, -3, 2), -- Escarpment Terrace 360°
 (3, 'images/panoramas/mole-safari-trail-360.jpg', 'vt_p3_3_title', 'vt_s3_h4_desc', -12, 0, 3); -- Golden Hour Safari Trail 360°
+
+-- ============================================
+-- SAMPLE DATA 17: EXPANDED 6 GHANAIAN REGIONS (SITES 4-7),
+-- RICHER SITE DESCRIPTIONS, 7 MORE GUIDES, 4-LANG SLOTS,
+-- EXPERIENCE FEED VIDEOS/TIKTOKS & VISITOR REVIEWS
+-- ============================================
+
+-- Enrich existing Sites 1-3 descriptions and verify local cover image paths.
+UPDATE sites SET cover_image = 'images/destinations/cape-coast-castle/aerial-view.jpg.jpeg', description = 'Built in 1653 along Ghana''s Atlantic coastline, Cape Coast Castle is a UNESCO World Heritage monument and one of the most significant historical sites in West Africa. Visitors explore the sunlit courtyard, coastal cannons, preserved dungeons, the Door of No Return, and the West African Historical Museum.' WHERE id = 1; -- Rich description for Cape Coast Castle
+UPDATE sites SET cover_image = 'images/destinations/kakum-national-park/canopy-walk-1.jpg.jpeg', description = 'Spanning 375 square kilometers of Upper Guinean tropical rainforest in Ghana''s Central Region, Kakum National Park is celebrated worldwide for its seven suspension canopy bridges 40 meters above the forest floor, forest elephants, and over 650 butterfly species.' WHERE id = 2; -- Rich description for Kakum National Park
+UPDATE sites SET cover_image = 'images/destinations/mole-national-park/mole-park-entrance.jpg.jpeg', description = 'Covering 4,577 square kilometers of Guinea savannah in Ghana''s Savannah Region, Mole National Park is Ghana''s largest wildlife refuge, famous for peaceful walking and jeep safaris with savanna elephants, antelopes, and over 300 bird species.' WHERE id = 3; -- Rich description for Mole National Park
+
+-- Insert 4 additional regional destinations covering Greater Accra, Ashanti, Western, and Volta Regions (6 regions total).
+INSERT INTO sites (id, name, category, region, description, opening_hours, latitude, longitude, cover_image, accessibility, tour_embed_url, status) VALUES -- Seed Sites 4-7
+(4, 'Kwame Nkrumah Memorial Park', 'Heritage & History', 'Greater Accra Region', 'Located along Accra''s historic oceanfront where Ghana''s independence was declared on March 6, 1957, the Kwame Nkrumah Memorial Park and Mausoleum honors Ghana''s first President with a revitalized marble mausoleum, bronze fountain reflecting pools, and presidential museum.', 'Tuesday - Sunday: 9:00 AM - 5:00 PM', 5.5446000, -0.2030000, 'images/destinations/kwame-nkrumah-memorial-park/mausoleum.jpg', 'Fully paved pathways and step-free museum galleries throughout the park.', 'https://www.google.com/maps?q=Kwame+Nkrumah+Memorial+Park+Accra+Ghana&t=k&z=18&output=embed', 'active'), -- Greater Accra Region
+(5, 'Manhyia Palace Museum', 'Culture & Heritage', 'Ashanti Region', 'Set in Kumasi in Ghana''s Ashanti Region, Manhyia Palace Museum preserves the royal heritage of the Asante Kingdom inside the 1925 royal palace featuring royal regalia, Kente textiles, gold weights, ceremonial palanquins, and lush courtyard gardens.', 'Daily: 9:00 AM - 5:00 PM', 6.7042000, -1.6164000, 'images/destinations/manhyia-palace-museum/palace-courtyard.jpg', 'Ground-floor museum galleries and courtyard are wheelchair accessible.', 'https://www.google.com/maps?q=Manhyia+Palace+Museum+Kumasi+Ghana&t=k&z=18&output=embed', 'active'), -- Ashanti Region
+(6, 'Nzulezu Stilt Village', 'Culture & Ecotourism', 'Western Region', 'Resting on stilts over Lake Tadane in Ghana''s Western Region, Nzulezu is a 500-year-old community reached by peaceful dugout canoe rides through palm-lined wetland channels and wooden stilt walkways.', 'Daily: 8:00 AM - 4:30 PM (Guided Canoe Departures)', 5.0169000, -2.5964000, 'images/destinations/nzulezo-stilt-village/lake-tadane.jpg', 'Reached by traditional dugout canoe with life jackets provided and raised timber boardwalks.', 'https://www.google.com/maps?q=Nzulezu+Stilt+Village+Ghana&t=k&z=16&output=embed', 'active'), -- Western Region
+(7, 'Wli Waterfalls', 'Nature & Adventure', 'Volta Region', 'Thundering 80 meters down a forested cliff inside Agumatsa Wildlife Sanctuary near Hohoe in Ghana''s Volta Region, Wli Waterfalls is West Africa''s tallest waterfall, reached via a shaded forest walk across nine wooden bridges.', 'Daily: 8:00 AM - 5:00 PM', 7.1257000, 0.5924000, 'images/destinations/wli-waterfalls/agumatsa-falls.jpg', 'The Lower Falls trail is mostly flat across nine small footbridges; Upper Falls is a steeper hike.', 'https://www.google.com/maps?q=Wli+Waterfalls+Volta+Region+Ghana&t=k&z=16&output=embed', 'active'); -- Volta Region
+
+-- Admission prices for Sites 4-7 (Ghanaian ticket category displays as Adult in UI).
+INSERT INTO site_prices (site_id, ticket_type, price_ghs) VALUES -- Seed admission prices for Sites 4-7
+(4, 'Ghanaian', 25.00), (4, 'foreigner', 100.00), (4, 'student', 15.00), (4, 'child', 10.00), -- Kwame Nkrumah prices
+(5, 'Ghanaian', 30.00), (5, 'foreigner', 90.00), (5, 'student', 15.00), (5, 'child', 10.00), -- Manhyia Palace prices
+(6, 'Ghanaian', 45.00), (6, 'foreigner', 120.00), (6, 'student', 25.00), (6, 'child', 15.00), -- Nzulezu prices
+(7, 'Ghanaian', 30.00), (7, 'foreigner', 80.00), (7, 'student', 15.00), (7, 'child', 10.00); -- Wli Waterfalls prices
+
+-- Gallery images & 360° panoramas for Sites 4-7.
+INSERT INTO site_images (site_id, image_path, alt_text, sort_order) VALUES -- Seed cover gallery photos
+(4, 'images/destinations/kwame-nkrumah-memorial-park/mausoleum.jpg', 'Kwame Nkrumah Memorial Park Mausoleum', 1), -- Site 4 photo
+(5, 'images/destinations/manhyia-palace-museum/palace-courtyard.jpg', 'Manhyia Palace Museum Courtyard', 1), -- Site 5 photo
+(6, 'images/destinations/nzulezo-stilt-village/lake-tadane.jpg', 'Nzulezu Stilt Village on Lake Tadane', 1), -- Site 6 photo
+(7, 'images/destinations/wli-waterfalls/agumatsa-falls.jpg', 'Wli Waterfalls in Volta Region', 1); -- Site 7 photo
+
+INSERT INTO site_panoramas (site_id, image_path, title_key, desc_key, start_lon, start_lat, sort_order) VALUES -- Seed 360° panoramas for Sites 4-7
+(4, 'images/panoramas/kwame-nkrumah-360.jpg', 'vt_p4_1_title', 'vt_p4_1_desc', 0, 0, 1), -- Kwame Nkrumah 360°
+(5, 'images/panoramas/manhyia-palace-360.jpg', 'vt_p5_1_title', 'vt_p5_1_desc', 0, 0, 1), -- Manhyia Palace 360°
+(6, 'images/panoramas/nzulezo-stilt-village-360.jpg', 'vt_p6_1_title', 'vt_p6_1_desc', 0, 0, 1), -- Nzulezu 360°
+(7, 'images/panoramas/wli-waterfalls-360.jpg', 'vt_p7_1_title', 'vt_p7_1_desc', 0, 0, 1); -- Wli Waterfalls 360°
+
+-- Additional certified tour guide accounts (all demo passwords: Password123!).
+INSERT INTO users (id, name, email, password_hash, role, status, country, preferred_language, preferred_currency) VALUES -- Seed 7 additional guide user accounts
+(5, 'Kofi Boateng', 'kofi.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Kakum guide
+(6, 'Ibrahim Sulemana', 'ibrahim.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Mole guide
+(7, 'Abena Osei-Tutu', 'abena.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Accra guide
+(8, 'Nana Kwaku Agyeman', 'kwaku.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Kumasi guide
+(9, 'Esi Ackah', 'esi.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Nzulezu guide
+(10, 'Delali Agbeko', 'delali.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'), -- Wli guide
+(11, 'Samuel Kojo Arhin', 'samuel.guide@example.com', '$2y$10$9AwcDHGzJ20n3BDhlUSASOqVXeJvox92yQOvFwqX.LDlCyBhMToH2', 'guide', 'active', 'Ghana', 'en', 'GHS'); -- Cape Coast guide 2
+
+INSERT INTO guides (id, user_id, site_id, bio, years_experience) VALUES -- Seed guide profiles across all 7 destinations
+(2, 5, 2, 'Certified rainforest ecologist and Kakum canopy specialist leading botany walks, birdwatching, and school eco-excursions.', 6), -- Kakum guide
+(3, 6, 3, 'Senior savannah wildlife tracker and Mole National Park safari ranger with 11 years leading safe elephant safaris.', 11), -- Mole guide
+(4, 7, 4, 'Accra cultural historian specializing in Ghana''s independence era, Pan-African diplomacy, and educational group tours.', 7), -- Accra guide
+(5, 8, 5, 'Asante heritage storyteller and royal museum curator sharing Ashanti kingdom history and Kente royalty.', 10), -- Kumasi guide
+(6, 9, 6, 'Born in Beyin near Lake Tadane, Esi leads peaceful dugout canoe journeys and community heritage tours in Nzulezu.', 5), -- Nzulezu guide
+(7, 10, 7, 'Volta Region mountain and eco-adventure guide leading Lower & Upper Wli Waterfalls treks and sanctuary tours.', 9), -- Wli guide
+(8, 11, 1, 'Central Region heritage interpreter with 9 years leading historical tours of Cape Coast Castle and Elmina.', 9); -- Cape Coast guide 2
+
+INSERT INTO guide_languages (guide_id, language_id) VALUES -- Map all 4 languages to the new guides
+(2,1),(2,2),(2,3),(2,4), (3,1),(3,2),(3,3),(3,4), (4,1),(4,2),(4,3),(4,4),
+(5,1),(5,2),(5,3),(5,4), (6,1),(6,2),(6,3),(6,4), (7,1),(7,2),(7,3),(7,4), (8,1),(8,2),(8,3); -- Spoken languages
+
+-- Upcoming 4-language tour slots for Sites 4-7.
+INSERT INTO tour_slots (site_id, guide_id, language_id, tour_date, start_time, capacity, booked_count) VALUES -- Seed upcoming slots for Sites 4-7
+(4, 4, 1, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '09:00:00', 20, 0), (4, 4, 2, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '11:00:00', 20, 0), (4, 4, 3, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '13:30:00', 20, 0), (4, 4, 4, DATE_ADD(CURDATE(), INTERVAL 4 DAY), '15:30:00', 20, 0),
+(5, 5, 1, DATE_ADD(CURDATE(), INTERVAL 5 DAY), '09:00:00', 20, 0), (5, 5, 2, DATE_ADD(CURDATE(), INTERVAL 5 DAY), '11:00:00', 20, 0), (5, 5, 3, DATE_ADD(CURDATE(), INTERVAL 5 DAY), '13:30:00', 20, 0), (5, 5, 4, DATE_ADD(CURDATE(), INTERVAL 5 DAY), '15:30:00', 20, 0),
+(6, 6, 1, DATE_ADD(CURDATE(), INTERVAL 6 DAY), '09:00:00', 20, 0), (6, 6, 2, DATE_ADD(CURDATE(), INTERVAL 6 DAY), '11:00:00', 20, 0), (6, 6, 3, DATE_ADD(CURDATE(), INTERVAL 6 DAY), '13:30:00', 20, 0), (6, 6, 4, DATE_ADD(CURDATE(), INTERVAL 6 DAY), '15:30:00', 20, 0),
+(7, 7, 1, DATE_ADD(CURDATE(), INTERVAL 7 DAY), '09:00:00', 20, 0), (7, 7, 2, DATE_ADD(CURDATE(), INTERVAL 7 DAY), '11:00:00', 20, 0), (7, 7, 3, DATE_ADD(CURDATE(), INTERVAL 7 DAY), '13:30:00', 20, 0), (7, 7, 4, DATE_ADD(CURDATE(), INTERVAL 7 DAY), '15:30:00', 20, 0);
+
+-- Approved verified playable showcase videos & shorts across all 7 destinations in the Experience Feed.
+INSERT INTO posts (user_id, site_id, post_type, caption, media_url, embed_url, status) VALUES -- Seed verified playable Experience Feed videos
+(1, 1, 'youtube', 'Walking through the sunlit courtyard and coastal cannons at Cape Coast Castle!', NULL, 'https://www.youtube.com/embed/IwLOKNCY8LA', 'approved'),
+(2, 1, 'youtube', 'Drone aerial views and coastal heritage at Cape Coast Castle! #CapeCoastCastle #VisitGhana', NULL, 'https://www.youtube.com/embed/CPwg8NXgvE0', 'approved'),
+(1, 2, 'youtube', '40 meters above the rainforest crossing all 7 bridges at Kakum National Park! #Kakum', NULL, 'https://www.youtube.com/embed/fR9VLJ59Prk', 'approved'),
+(2, 2, 'youtube', 'Morning mist rising over the emerald canopy at Kakum National Park.', NULL, 'https://www.youtube.com/embed/mZHQjO893tc', 'approved'),
+(1, 3, 'youtube', 'Spotting savanna elephants up close on a walking safari at Mole National Park!', NULL, 'https://www.youtube.com/embed/NqWeg894o1I', 'approved'),
+(2, 3, 'youtube', 'Aerial drone views across Mole National Park in the Savannah Region! #MoleNationalPark', NULL, 'https://www.youtube.com/embed/FAQi3QDOPOg', 'approved'),
+(1, 4, 'youtube', 'Touring the revitalized Kwame Nkrumah Memorial Park & Mausoleum in Accra!', NULL, 'https://www.youtube.com/embed/MqJRlWaTFlM', 'approved'),
+(2, 4, 'youtube', 'Inside the Kwame Nkrumah Memorial Park museum and bronze fountains in Greater Accra! #Accra #Ghana', NULL, 'https://www.youtube.com/embed/HHnyJE3mRDA', 'approved'),
+(1, 5, 'youtube', 'Royal Ashanti heritage and regalia inside Manhyia Palace Museum in Kumasi.', NULL, 'https://www.youtube.com/embed/FDFwm7t8Eks', 'approved'),
+(2, 5, 'youtube', 'Kumasi culture at its finest at Manhyia Palace Museum! #Ashanti #Kumasi', NULL, 'https://www.youtube.com/embed/iIUuutq3-fc', 'approved'),
+(1, 6, 'youtube', 'Gliding by dugout canoe across Lake Tadane to Nzulezu Stilt Village!', NULL, 'https://www.youtube.com/embed/UOpgnHwwg6g', 'approved'),
+(2, 6, 'youtube', 'A 500-year-old village built over water in Ghana''s Western Region! #Nzulezu', NULL, 'https://www.youtube.com/embed/pH4sq04pIks', 'approved'),
+(1, 7, 'youtube', 'Hiking across nine bridges to West Africa''s tallest waterfall — Wli Waterfalls!', NULL, 'https://www.youtube.com/embed/36KzPZzyxkM', 'approved'),
+(2, 7, 'youtube', 'Cooling off under the mist at Wli Waterfalls in the Volta Region! #VoltaRegion', NULL, 'https://www.youtube.com/embed/RMLQK-2R6Sw', 'approved');
+
+-- Initial visitor reviews across all 7 destinations.
+INSERT INTO site_reviews (site_id, user_id, rating, comment) VALUES -- Seed initial destination ratings & feedback
+(1, 1, 5, 'Deeply educational and thoughtfully guided tour along Cape Coast Castle''s ramparts.'),
+(2, 2, 5, 'The Kakum canopy walkway is unforgettable! Visit early for morning mist.'),
+(3, 1, 5, 'Seeing wild elephants peacefully at the Mole watering hole was magical!'),
+(4, 2, 5, 'World-class renovated memorial park and museum in central Accra.'),
+(5, 1, 5, 'Rich Ashanti royal heritage and welcoming guides in Kumasi.'),
+(6, 2, 5, 'Peaceful canoe ride across Lake Tadane and wonderful Nzulezu hospitality.'),
+(7, 1, 5, 'Breathtaking 80-meter waterfall and shady forest hike in the Volta Region!');

@@ -76,12 +76,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { // Process admin booking status cha
                 // Recalculate tour_slots.booked_count directly from active reservations after status change.
                 syncSlotBookedCount($pdo, (int) $bk['slot_id']); // Keep slot availability permanently in sync with bookings
 
-                // Award a Heritage Passport stamp automatically when marking a tour completed.
+                // Award a Heritage Passport stamp automatically when marking a tour completed (checking unique user_id + site_id).
                 if ($newStatus === 'completed') { // Check whether tour is now completed
-                    $stampCheck = $pdo->prepare("SELECT id FROM stamps WHERE booking_id = ? LIMIT 1"); // Check for existing stamp
-                    $stampCheck->execute([$bookingId]); // Execute check
-                    if (!$stampCheck->fetch()) { // Insert stamp only if not already awarded
-                        $stampIns = $pdo->prepare("INSERT INTO stamps (user_id, site_id, booking_id) VALUES (?, ?, ?)"); // Prepare stamp insert
+                    $stampCheck = $pdo->prepare("SELECT id FROM stamps WHERE user_id = ? AND site_id = ? LIMIT 1"); // Check unique (user_id, site_id) stamp
+                    $stampCheck->execute([(int) $bk['user_id'], (int) $bk['site_id']]); // Bind tourist ID and destination ID
+                    if (!$stampCheck->fetch()) { // Insert stamp only if this tourist has not earned one for this site yet
+                        $stampIns = $pdo->prepare("INSERT IGNORE INTO stamps (user_id, site_id, booking_id) VALUES (?, ?, ?)"); // Safe insert guarding unique constraint
                         $stampIns->execute([(int) $bk['user_id'], (int) $bk['site_id'], $bookingId]); // Award Heritage Passport stamp
                     }
                 }
