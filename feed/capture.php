@@ -50,6 +50,11 @@ if (empty($_SESSION['experience_upload_csrf'])) {
 
 $csrfToken = $_SESSION['experience_upload_csrf'];
 
+// Read optional Cloudinary direct-upload credentials so large phone videos bypass Vercel's 4.5 MB limit.
+$captureCloudName = trim((string) (getenv('CLOUDINARY_CLOUD_NAME') ?: '')); // Cloudinary cloud name
+$captureCloudPreset = trim((string) (getenv('CLOUDINARY_UPLOAD_PRESET') ?: '')); // Cloudinary unsigned preset
+$captureIsVercel = (bool) getenv('VERCEL'); // True on Vercel serverless
+
 // Safely escape output.
 function captureEscape($value)
 {
@@ -757,6 +762,14 @@ require_once __DIR__ . '/../includes/header.php';
                     value="<?= captureEscape($csrfToken) ?>"
                 >
 
+                <!-- Populated automatically when direct browser-to-Cloudinary upload is configured. -->
+                <input
+                    type="hidden"
+                    name="cloud_video_url"
+                    id="captureCloudVideoUrl"
+                    value=""
+                >
+
                 <!-- Destination selection. -->
                 <div class="capture-field">
 
@@ -895,6 +908,44 @@ const postButton = document.getElementById('postButton');
 
 const maximumDuration = 60;
 const maximumFileSize = 50 * 1024 * 1024;
+const captureCloudConfig = { // Direct Cloudinary upload config injected from server env
+    cloudName: <?php echo json_encode($captureCloudName); ?>, // Cloudinary cloud name
+    uploadPreset: <?php echo json_encode($captureCloudPreset); ?>, // Cloudinary unsigned preset
+    isVercel: <?php echo $captureIsVercel ? 'true' : 'false'; ?> // True when running on Vercel
+};
+const captureCloudUrlInput = document.getElementById('captureCloudVideoUrl'); // Hidden cloud URL input
+
+// Upload recorded/gallery video directly from phone to Cloudinary with live percentage progress.
+function uploadCaptureDirectToCloudinary(file, onProgress) { // Bypass Vercel's 4.5 MB limit completely
+    return new Promise(function (resolve, reject) { // Wrap XHR upload in a Promise
+        const endpoint = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(captureCloudConfig.cloudName) + '/video/upload'; // Cloudinary video API URL
+        const fd = new FormData(); // Multipart body for Cloudinary
+        fd.append('file', file); // Attach recorded or gallery video
+        fd.append('upload_preset', captureCloudConfig.uploadPreset); // Attach unsigned preset
+        fd.append('folder', 'akwaaba360/experiences'); // Store inside Akwaaba 360 experiences folder
+        const xhr = new XMLHttpRequest(); // XHR provides live upload progress events
+        xhr.open('POST', endpoint, true); // Open async POST request
+        xhr.upload.onprogress = function (evt) { // Report live upload percentage
+            if (evt.lengthComputable && typeof onProgress === 'function') { // Compute percentage cleanly
+                onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100))); // Pass 0..99% progress
+            }
+        };
+        xhr.onload = function () { // Parse Cloudinary JSON response
+            try { // Safely parse JSON body
+                const res = JSON.parse(xhr.responseText || '{}'); // Decode JSON
+                if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) { // Confirm HTTPS URL returned
+                    resolve(res.secure_url); // Return permanent HTTPS video URL
+                } else { // Surface Cloudinary API error
+                    reject(new Error((res.error && res.error.message) ? res.error.message : 'Cloud upload failed.')); // Reject with message
+                }
+            } catch (e) { // Handle non-JSON reply cleanly
+                reject(new Error('Unexpected response from cloud storage.')); // Reject cleanly
+            }
+        };
+        xhr.onerror = function () { reject(new Error('Network error during video upload.')); }; // Handle network error
+        xhr.send(fd); // Send video directly to Cloudinary
+    });
+}
 
 // Store camera and recording information.
 let cameraStream = null;
@@ -1219,11 +1270,17 @@ recordButton.addEventListener('click', async function () {
 
         const mimeType = supportedVideoType();
 
-        const options = mimeType
-            ? { mimeType: mimeType }
-            : {};
+        // Use a mobile-friendly bitrate (~850 kbps video, 64 kbps audio) so 5-15s phone recordings stay crisp and lightweight (~0.6-1.8 MB).
+        const options = { videoBitsPerSecond: 850000, audioBitsPerSecond: 64000 }; // Compact mobile recording bitrate
+        if (mimeType) { // Include preferred MIME type when supported
+            options.mimeType = mimeType; // Bind MIME container
+        }
 
-        mediaRecorder = new MediaRecorder(cameraStream, options);
+        try { // Create MediaRecorder with compact mobile bitrate
+            mediaRecorder = new MediaRecorder(cameraStream, options); // Initialize optimized recorder
+        } catch (optErr) { // Fall back to default bitrate if browser rejects bitrate options
+            mediaRecorder = new MediaRecorder(cameraStream, mimeType ? { mimeType: mimeType } : {}); // Safe fallback recorder
+        }
 
         // Collect video data as it is recorded.
         mediaRecorder.ondataavailable = function (event) {
@@ -1586,6 +1643,38 @@ captureForm.addEventListener('submit', async function (event) {
     stopCamera();
 
     isSubmitting = true;
+
+    // Upload directly to Cloudinary when configured (bypasses Vercel's 4.5 MB limit for up to 50 MB videos).
+    if (captureCloudConfig.cloudName && captureCloudConfig.uploadPreset) { // Direct browser-to-cloud upload path
+        try { // Upload directly from phone to Cloudinary with live % indicator
+            postButton.textContent = 'Uploading 0%...'; // Initial progress label
+            const secureUrl = await uploadCaptureDirectToCloudinary(file, function (pct) { // Live % callback
+                postButton.textContent = 'Uploading ' + pct + '%...'; // Show live upload progress
+            });
+            if (captureCloudUrlInput) captureCloudUrlInput.value = secureUrl; // Set permanent HTTPS cloud URL
+            cameraFile.value = ''; // Clear raw camera file so Vercel receives only metadata (~300 bytes)
+            galleryFile.value = ''; // Clear raw gallery file so Vercel receives only metadata (~300 bytes)
+            postButton.textContent = 'Saving...'; // Finalizing label
+            captureForm.submit(); // Post metadata + cloud URL to upload.php
+            return; // Done
+        } catch (cloudErr) { // Recover cleanly on upload failure
+            isSubmitting = false; // Allow retry
+            postButton.disabled = false; // Re-enable button
+            postButton.textContent = 'Post Experience'; // Restore label
+            alert('Video upload failed: ' + (cloudErr && cloudErr.message ? cloudErr.message : 'Please try again.')); // Friendly alert
+            return; // Stop submission
+        }
+    }
+
+    // Guard against Vercel's 4.5 MB hard limit when Cloudinary env vars are not configured yet.
+    if (captureCloudConfig.isVercel && file.size > 4 * 1024 * 1024) { // Prevent raw Vercel 413 payload error
+        isSubmitting = false; // Allow retry
+        postButton.disabled = false; // Re-enable button
+        postButton.textContent = 'Post Experience'; // Restore label
+        const mb = (file.size / (1024 * 1024)).toFixed(1); // Format size in MB
+        alert('This video is ' + mb + ' MB, which exceeds Vercel\'s 4.5 MB direct upload limit. Add CLOUDINARY_CLOUD_NAME and CLOUDINARY_UPLOAD_PRESET in Vercel Environment Variables to upload videos up to 50 MB, or record a short clip right here with the in-app camera.'); // Actionable guidance
+        return; // Stop submission cleanly
+    }
 
     postButton.textContent = 'Posting your experience...';
 

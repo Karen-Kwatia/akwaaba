@@ -41,6 +41,14 @@ Once created, import these 3 SQL files into your cloud database (using MySQL Wor
 
 ---
 
-## Important Notes on Vercel Serverless Limits
-- **Logins, CSRF, Language Switching, Bookings, QR Passes, Reviews, 3D Tours, Dashboards, Likes/Comments/Deletes:** All work seamlessly via MySQL (`php_sessions` + `akwaaba360` tables).
-- **Local Video Uploads (`feed/upload.php`):** Vercel's serverless filesystem is read-only/ephemeral and caps HTTP bodies at **4.5 MB**, so newly uploaded raw videos from a user's device will not persist across restarts unless connected to external cloud storage (e.g., Cloudinary or AWS S3). All seeded YouTube videos and destination 360° tours work normally.
+## Optional: Enable Up to 50 MB Phone Video Uploads on Vercel (Free Cloudinary)
+Vercel limits direct serverless request bodies to **4.5 MB** and has a read-only filesystem. To allow tourists to upload phone videos up to **50 MB** directly from `feed/upload.php` and `feed/capture.php`:
+1. Create a free account at **https://cloudinary.com/** (25 GB free).
+2. In Cloudinary Dashboard, copy your **Cloud Name**, then open **Settings → Upload → Upload presets → Add upload preset**:
+   - Set **Signing Mode** to **Unsigned**
+   - Give it a preset name (e.g. `akwaaba_videos`) and click **Save**.
+3. In **Vercel → Project Settings → Environment Variables**, add these 2 variables (for Production & Preview) and **Redeploy**:
+   - `CLOUDINARY_CLOUD_NAME` = your Cloudinary Cloud Name
+   - `CLOUDINARY_UPLOAD_PRESET` = `akwaaba_videos`
+
+Once added, phone videos upload directly from the user's browser to Cloudinary (completely bypassing Vercel's 4.5 MB limit) and play permanently in both **Admin Experience Moderation** and the **Experience Feed**!

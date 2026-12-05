@@ -810,15 +810,16 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php foreach ($videos as $video): ?>
 
                     <?php
-                    // Build the public URL for the stored video.
-                    $videoUrl = '/akwaaba/' . ltrim(
-                        (string) $video['media_url'],
-                        '/'
-                    );
+                    // Build the public URL for either a direct HTTPS cloud video (Cloudinary) or a local uploaded video.
+                    $rawMediaPath = trim((string) $video['media_url']); // Read stored video path or URL
+                    $videoUrl = (filter_var($rawMediaPath, FILTER_VALIDATE_URL) && str_starts_with(strtolower($rawMediaPath), 'https://')) // Detect HTTPS cloud video URL
+                        ? $rawMediaPath // Use permanent HTTPS cloud URL directly
+                        : '/akwaaba/' . ltrim($rawMediaPath, '/'); // Prefix local XAMPP/server path
 
-                    // Determine the video MIME type from its extension.
-                    $extension = strtolower(
-                        pathinfo((string) $video['media_url'], PATHINFO_EXTENSION)
+                    // Determine the video MIME type from its URL path extension.
+                    $urlPathOnly = (string) (parse_url($rawMediaPath, PHP_URL_PATH) ?: $rawMediaPath); // Strip query string before inspecting extension
+                    $extension = strtolower( // Extract lowercase file extension
+                        pathinfo($urlPathOnly, PATHINFO_EXTENSION)
                     );
 
                     $videoMimeTypes = [

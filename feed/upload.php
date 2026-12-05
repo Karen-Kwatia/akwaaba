@@ -83,15 +83,21 @@ $siteQuery->execute();
 
 $sites = $siteQuery->fetchAll(PDO::FETCH_ASSOC);
 
+// Read optional Cloudinary direct-upload credentials (bypasses Vercel's 4.5 MB serverless body limit).
+$cloudinaryCloud = trim((string) (getenv('CLOUDINARY_CLOUD_NAME') ?: '')); // Cloudinary cloud name from env
+$cloudinaryPreset = trim((string) (getenv('CLOUDINARY_UPLOAD_PRESET') ?: '')); // Cloudinary unsigned upload preset from env
+$isVercelEnv = (bool) getenv('VERCEL'); // Detect Vercel serverless runtime
+
 // =====================================================
 // HANDLE VIDEO SUBMISSION
 // =====================================================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Retrieve the submitted destination and caption.
+    // Retrieve the submitted destination, caption, and optional direct-uploaded cloud video URL.
     $selectedSiteId = (int) ($_POST['site_id'] ?? 0);
     $caption = mb_substr(trim($_POST['caption'] ?? ''), 0, 300);
+    $cloudVideoUrl = trim((string) ($_POST['cloud_video_url'] ?? '')); // HTTPS video URL uploaded directly from browser to Cloudinary
 
     // Retrieve the submitted security token.
     $submittedToken = $_POST['csrf_token'] ?? '';
@@ -133,6 +139,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$validSite) {
 
             $message = 'Please choose a valid active destination.';
+
+        } elseif ($cloudVideoUrl !== '') { // Handle video uploaded directly from browser to Cloudinary cloud storage
+
+            $parsedCloud = parse_url($cloudVideoUrl); // Parse submitted cloud video URL safely
+            $cloudScheme = strtolower((string) ($parsedCloud['scheme'] ?? '')); // Extract URL scheme
+            $cloudHost = strtolower((string) ($parsedCloud['host'] ?? '')); // Extract URL host
+            $cloudPath = (string) ($parsedCloud['path'] ?? ''); // Extract URL path
+            $isValidCloudHost = ($cloudScheme === 'https' && ($cloudHost === 'res.cloudinary.com' || str_ends_with($cloudHost, '.cloudinary.com'))); // Enforce trusted HTTPS Cloudinary host
+            $matchesConfiguredCloud = ($cloudinaryCloud === '' || str_starts_with($cloudPath, '/' . $cloudinaryCloud . '/video/upload/')); // Verify URL belongs to configured Cloudinary account
+
+            if (!filter_var($cloudVideoUrl, FILTER_VALIDATE_URL) || !$isValidCloudHost || !$matchesConfiguredCloud) { // Reject tampered or untrusted URLs
+                $message = 'Invalid cloud video URL. Please upload your video again.'; // Friendly validation error
+            } else { // Persist direct cloud video post for administrator review
+                try { // Save pending video post referencing permanent HTTPS Cloudinary URL
+                    $userId = (int) $_SESSION['user_id']; // Active tourist ID
+                    $insertPost = $pdo->prepare( // Insert approved-pending video experience row
+                        "INSERT INTO posts
+                            (user_id, site_id, post_type, media_url, caption, status)
+                         VALUES
+                            (?, ?, 'video', ?, ?, 'pending')"
+                    );
+                    $insertPost->execute([$userId, $selectedSiteId, $cloudVideoUrl, $caption]); // Execute parameterized insert
+                    $success = true; // Flag submission success
+                    $message = 'Thank you! Your video has been submitted. It will appear in the Experience Feed once approved.'; // Success message
+                    $caption = ''; // Clear caption box
+                    $_SESSION['experience_upload_csrf'] = bin2hex(random_bytes(32)); // Rotate CSRF token
+                    $csrfToken = $_SESSION['experience_upload_csrf']; // Sync new token
+                } catch (PDOException $exception) { // Handle SQL errors cleanly
+                    error_log('Cloud experience upload DB error: ' . $exception->getMessage()); // Log privately
+                    $message = 'Could not save your experience. Please try again.'; // Friendly error notice
+                }
+            }
 
         } elseif (
             !$file ||
@@ -353,6 +391,14 @@ require_once __DIR__ . '/../includes/header.php';
                 type="hidden"
                 name="csrf_token"
                 value="<?= uploadEscape($csrfToken) ?>"
+            >
+
+            <!-- Populated automatically when direct browser-to-Cloudinary upload is configured. -->
+            <input
+                type="hidden"
+                name="cloud_video_url"
+                id="cloudVideoUrl"
+                value=""
             >
 
             <!-- Destination selection. -->
@@ -632,8 +678,46 @@ const selectedVideoName = document.getElementById('selectedVideoName');
 const uploadForm = document.getElementById('uploadForm');
 const submitButton = document.getElementById('submitExperience');
 
-// Maximum permitted video size: 50 MB.
+// Maximum permitted video size: 50 MB (or 4 MB direct fallback on Vercel when Cloudinary is not configured).
 const maximumFileSize = 50 * 1024 * 1024;
+const cloudConfig = { // Cloud direct upload settings injected safely from server env
+    cloudName: <?php echo json_encode($cloudinaryCloud); ?>, // Cloudinary cloud name
+    uploadPreset: <?php echo json_encode($cloudinaryPreset); ?>, // Cloudinary unsigned preset
+    isVercel: <?php echo $isVercelEnv ? 'true' : 'false'; ?> // True when running on Vercel serverless
+};
+const cloudVideoUrlInput = document.getElementById('cloudVideoUrl'); // Hidden cloud URL input
+
+// Upload video file directly from the browser to Cloudinary with live percentage feedback.
+function uploadDirectToCloudinary(file, onProgress) { // Bypass Vercel's 4.5 MB body limit completely
+    return new Promise(function (resolve, reject) { // Wrap XHR upload in Promise for async/await
+        const endpoint = 'https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudConfig.cloudName) + '/video/upload'; // Cloudinary video upload endpoint
+        const fd = new FormData(); // Multipart payload for Cloudinary
+        fd.append('file', file); // Attach selected video file
+        fd.append('upload_preset', cloudConfig.uploadPreset); // Attach unsigned upload preset
+        fd.append('folder', 'akwaaba360/experiences'); // Organize uploads cleanly in Cloudinary folder
+        const xhr = new XMLHttpRequest(); // Use XHR for real upload progress events
+        xhr.open('POST', endpoint, true); // Open asynchronous POST
+        xhr.upload.onprogress = function (evt) { // Report live upload percentage
+            if (evt.lengthComputable && typeof onProgress === 'function') { // Compute percentage safely
+                onProgress(Math.min(99, Math.round((evt.loaded / evt.total) * 100))); // Pass 0..99% progress
+            }
+        };
+        xhr.onload = function () { // Parse Cloudinary JSON response
+            try { // Decode response JSON safely
+                const res = JSON.parse(xhr.responseText || '{}'); // Parse response payload
+                if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) { // Confirm HTTPS video URL returned
+                    resolve(res.secure_url); // Return permanent HTTPS Cloudinary video URL
+                } else { // Surface Cloudinary error message
+                    reject(new Error((res.error && res.error.message) ? res.error.message : 'Cloud upload failed.')); // Reject with reason
+                }
+            } catch (e) { // Handle malformed JSON cleanly
+                reject(new Error('Unexpected response from cloud storage.')); // Reject cleanly
+            }
+        };
+        xhr.onerror = function () { reject(new Error('Network error during video upload.')); }; // Handle offline/network failure
+        xhr.send(fd); // Transmit video directly to Cloudinary
+    });
+}
 
 // =====================================================
 // DISPLAY SELECTED VIDEO
@@ -740,7 +824,36 @@ uploadForm.addEventListener('submit', async function (event) {
         return;
     }
 
-    // Submit the form to the PHP backend.
+    // Upload directly to Cloudinary when configured (supports up to 50 MB on Vercel cleanly).
+    if (cloudConfig.cloudName && cloudConfig.uploadPreset) { // Direct browser-to-cloud upload path
+        try { // Upload file to Cloudinary and submit only the resulting HTTPS URL to PHP
+            submitButton.textContent = 'Uploading 0%...'; // Show initial progress
+            const secureUrl = await uploadDirectToCloudinary(file, function (pct) { // Update button with live %
+                submitButton.textContent = 'Uploading ' + pct + '%...'; // Live upload percentage
+            });
+            if (cloudVideoUrlInput) cloudVideoUrlInput.value = secureUrl; // Populate hidden HTTPS cloud URL
+            existingInput.value = ''; // Clear raw file input so Vercel receives only a tiny ~300-byte POST
+            submitButton.textContent = 'Saving...'; // Finalize submission
+            uploadForm.submit(); // Submit metadata + cloud URL to PHP
+            return; // Done
+        } catch (uploadErr) { // Recover cleanly on cloud upload failure
+            submitButton.disabled = false; // Re-enable button
+            submitButton.textContent = 'Share Experience'; // Restore label
+            alert('Video upload failed: ' + (uploadErr && uploadErr.message ? uploadErr.message : 'Please try again.')); // Show clear error
+            return; // Stop submission
+        }
+    }
+
+    // Prevent raw Vercel 413 FUNCTION_PAYLOAD_TOO_LARGE errors when Cloudinary env vars are not set yet.
+    if (cloudConfig.isVercel && file.size > 4 * 1024 * 1024) { // Enforce Vercel's 4 MB safe direct limit without Cloudinary
+        submitButton.disabled = false; // Re-enable button
+        submitButton.textContent = 'Share Experience'; // Restore label
+        const mb = (file.size / (1024 * 1024)).toFixed(1); // Format video size in MB
+        alert('This video is ' + mb + ' MB, which exceeds Vercel\'s 4.5 MB direct upload limit. To upload larger videos (up to 50 MB), add CLOUDINARY_CLOUD_NAME and CLOUDINARY_UPLOAD_PRESET in your Vercel Environment Variables, or record a shorter clip using the + Camera button.'); // Clear actionable guidance
+        return; // Prevent ugly 413 error page
+    }
+
+    // Submit the form to the PHP backend (local XAMPP or small direct clip).
     submitButton.textContent = 'Submitting...';
 
     uploadForm.submit();
