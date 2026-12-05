@@ -1058,23 +1058,45 @@ require_once __DIR__ . '/../includes/header.php';
 
 </section>
 
-<!-- Fix MediaRecorder WebM videos that report Infinity / 0:00 duration until seek-probed. -->
+<!-- Fix MediaRecorder WebM videos that report Infinity / 0:00 duration while keeping Play 100% reliable. -->
 <script>
-(function () { // Probe real duration for any WebM video lacking an EBML duration header
-    function fixWebmDuration(vid) { // Resolve Infinity/NaN duration cleanly
+(function () { // Probe real duration for unindexed WebM videos safely without stalling Play
+    function fixWebmDuration(vid) { // Resolve Infinity/NaN duration once using the seeked event
+        if (vid.dataset.webmProbed === '1' || vid.dataset.webmReloaded === '1') { // Never re-probe after reload
+            return; // Prevent infinite seek loops
+        }
         if (vid.duration === Infinity || Number.isNaN(vid.duration)) { // Detect missing MediaRecorder WebM duration header
-            vid.currentTime = 1e7; // Seek past end so browser calculates exact stream length
-            vid.addEventListener('timeupdate', function onDurationResolved() { // Reset playhead once real duration resolves
-                vid.removeEventListener('timeupdate', onDurationResolved); // Detach one-time listener
-                vid.currentTime = 0; // Return playhead to 0:00 with real duration displayed
-            });
+            vid.dataset.webmProbed = '1'; // Mark video as probed once
+            vid.addEventListener('seeked', function onProbeSeeked() { // Wait until end-of-stream seek actually finishes
+                vid.pause(); // Ensure player stays paused cleanly before resetting to 0
+                vid.currentTime = 0; // Return playhead to 0:00 with true duration displayed
+            }, { once: true });
+            vid.currentTime = 1e7; // Seek past end so browser computes exact stream length
         }
     }
+
     document.querySelectorAll('.moderation-video-preview').forEach(function (vid) { // Inspect every moderation video player
         if (vid.readyState >= 1) { // Handle metadata already loaded before script executed
             fixWebmDuration(vid); // Probe duration right away
         }
         vid.addEventListener('loadedmetadata', function () { fixWebmDuration(vid); }); // Probe when metadata finishes loading
+
+        // Ensure clicking Play always starts cleanly even on unindexed MediaRecorder WebM streams.
+        vid.addEventListener('play', function () { // Guard playback start
+            if (vid.ended || (Number.isFinite(vid.duration) && vid.duration > 0 && vid.currentTime >= vid.duration - 0.25)) { // Reset if parked at end
+                vid.currentTime = 0; // Restart cleanly from 0:00
+            }
+            if (vid.dataset.webmProbed === '1' && vid.dataset.webmReloaded !== '1') { // Verify Chromium WebM decoder advances after seek probe
+                const startPos = vid.currentTime; // Capture initial playhead position
+                setTimeout(function () { // Check 400ms later whether playback actually progressed
+                    if (!vid.paused && Math.abs(vid.currentTime - startPos) < 0.02) { // Recover automatically if unindexed WebM stalled at 0
+                        vid.dataset.webmReloaded = '1'; // Reload at most once
+                        vid.load(); // Re-initialize decoder cleanly from byte 0
+                        vid.play().catch(function () {}); // Resume playback seamlessly
+                    }
+                }, 400); // Allow brief buffer time
+            }
+        });
     });
 })();
 </script>
