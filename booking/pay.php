@@ -75,6 +75,20 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php else: ?>
 
+    <!-- Vibrant photographic payment hero with booking total and quick-fact chips. -->
+    <section class="ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/nz_hero.jpg');">
+        <div>
+            <span class="ak-hero-eyebrow">&#128179; <?php echo ak360_t('pay_for_tour'); // Translated Pay for Tour eyebrow ?></span>
+            <h1><?php echo htmlspecialchars($booking['site_name']); // Booked destination name ?></h1>
+            <div class="ak-hero-chips">
+                <span class="ak-hero-chip">&#128197; <strong><?php echo date('D j M Y', strtotime($booking['tour_date'])); // Tour date ?></strong></span>
+                <span class="ak-hero-chip">&#128337; <strong><?php echo date('g:i A', strtotime($booking['start_time'])); // Tour time ?></strong></span>
+                <span class="ak-hero-chip">&#128176; <strong>GHS <?php echo number_format((float) $booking['total_ghs'], 2); // Amount due ?></strong></span>
+            </div>
+        </div>
+        <a href="my_bookings.php">&larr; <?php echo ak360_t('back_to_my_bookings'); // Translated back link ?></a>
+    </section>
+
     <section class="content-card">
 
         <p class="demo-banner"><?php echo ak360_t('demo_payment_banner'); ?></p>

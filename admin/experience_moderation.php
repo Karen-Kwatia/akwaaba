@@ -696,7 +696,7 @@ require_once __DIR__ . '/../includes/header.php';
     <div class="moderation-container">
 
         <!-- Page introduction. -->
-        <header class="moderation-heading">
+        <header class="moderation-heading ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/ka_hero.jpg');"><!-- Vibrant photographic hero heading -->
 
             <!-- Translated administration eyebrow. -->
             <p class="moderation-eyebrow">

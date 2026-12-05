@@ -687,7 +687,7 @@ require_once __DIR__ . '/../includes/header.php';
             Back to User Details
         </a>
 
-        <section class="edit-header">
+        <section class="edit-header ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/wl_hero.jpg');"><!-- Vibrant photographic hero heading -->
 
             <p class="edit-eyebrow">
                 Administrator / Edit Account

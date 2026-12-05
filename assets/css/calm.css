@@ -1387,3 +1387,187 @@ tbody tr:hover { /* Begin rules for tbody tr:hover */
         grid-template-columns: 1fr; /* Define CSS grid column tracks (1fr) */
     }
 }
+
+/* =====================================================
+   SHARED VIBRANT PAGE HERO & PHOTO STAGE COMPONENTS
+   Reusable Explore Sites-inspired styling for pages that
+   previously used plain headings (admin, booking, auth, upload).
+   Doubled class selectors intentionally outrank page-level styles.
+   ===================================================== */
+
+/* Photographic emerald-obsidian-terracotta hero banner. */
+.ak-hero.ak-hero { /* Begin rules for shared hero banner */
+    position: relative; /* Anchor animated ribbon */
+    overflow: hidden; /* Clip ribbon and background */
+    display: flex; /* Lay out text column and actions */
+    flex-wrap: wrap; /* Wrap cleanly on phones */
+    justify-content: space-between; /* Push actions to the right */
+    align-items: flex-end; /* Align actions with bottom of text */
+    gap: 20px; /* Space between hero text and actions */
+    box-sizing: border-box; /* Include padding in width */
+    width: 100%; /* Fill parent container */
+    max-width: 100%; /* Never overflow on phones */
+    margin: 0 0 28px; /* Space below hero */
+    padding: clamp(30px, 4.5vw, 52px) clamp(22px, 4vw, 48px) clamp(34px, 4.8vw, 56px); /* Responsive generous padding */
+    border: 0; /* Remove legacy heading borders */
+    border-radius: 14px; /* Modern rounded corners */
+    background: linear-gradient(122deg, rgba(18, 16, 12, 0.90) 0%, rgba(20, 51, 36, 0.80) 56%, rgba(181, 72, 42, 0.64) 100%), var(--ak-hero-img, url('/akwaaba/images/home/cc_hero.jpg')) center / cover no-repeat; /* Photographic Ghanaian backdrop */
+    color: #f4ede1; /* Light ivory text */
+    text-align: left; /* Editorial left alignment */
+    box-shadow: 0 22px 48px rgba(18, 16, 12, 0.22); /* Dramatic elevation */
+}
+
+.ak-hero.ak-hero::before { /* Neutralize any legacy decorative pseudo-element */
+    display: none; /* Hide legacy decoration */
+}
+
+.ak-hero.ak-hero::after { /* Animated moving Ghana flag ribbon along hero bottom */
+    content: ''; /* Generated ribbon */
+    position: absolute; /* Pin to bottom edge */
+    left: 0; /* Span from left */
+    right: 0; /* Span to right */
+    bottom: 0; /* Flush with bottom */
+    height: 6px; /* Ribbon thickness */
+    background: linear-gradient(90deg, #CE1126 0%, #FCD116 33%, #006B3F 66%, #CE1126 100%); /* Ghana red-gold-green */
+    background-size: 200% 100%; /* Double width for seamless loop */
+    animation: ak360GhanaRibbonSlide 4.5s linear infinite; /* Continuous slide animation */
+}
+
+.ak-hero.ak-hero > * { /* Keep hero content above ribbon */
+    position: relative; /* Create stacking context */
+    z-index: 1; /* Render above background */
+    min-width: 0; /* Allow wrapping text */
+}
+
+.ak-hero.ak-hero h1 { /* Hero display headline */
+    margin: 6px 0 10px; /* Balanced spacing */
+    color: #ffffff; /* Crisp white headline */
+    font-family: var(--f-display); /* Editorial serif */
+    font-size: clamp(32px, 5vw, 54px); /* Responsive headline size */
+    font-weight: 400; /* Elegant weight */
+    line-height: 1.06; /* Tight display leading */
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); /* Legibility shadow over photo */
+    overflow-wrap: anywhere; /* Wrap long names on phones */
+}
+
+.ak-hero.ak-hero p { /* Hero lead paragraph */
+    max-width: 62ch; /* Comfortable reading width */
+    margin: 0; /* Reset margins */
+    color: #ece4d5; /* Soft ivory copy */
+    font-size: 15px; /* Readable size */
+    line-height: 1.7; /* Relaxed leading */
+}
+
+.ak-hero.ak-hero [class*="eyebrow"] { /* Gold glass eyebrow pill (any legacy *-eyebrow class) */
+    display: inline-block; /* Pill sizing */
+    margin: 0 0 10px; /* Space below eyebrow */
+    padding: 5px 12px; /* Pill padding */
+    border-radius: 999px; /* Full pill */
+    background: rgba(252, 209, 22, 0.16); /* Translucent gold fill */
+    border: 1px solid rgba(252, 209, 22, 0.48); /* Gold glass ring */
+    color: #FCD116; /* Vibrant Ghana gold */
+    font-size: 11px; /* Compact label */
+    font-weight: 700; /* Bold label */
+    letter-spacing: 0.16em; /* Editorial tracking */
+    text-transform: uppercase; /* Uppercase eyebrow */
+    line-height: 1.4; /* Compact line height */
+}
+
+.ak-hero.ak-hero > a { /* Glass pill action link inside hero (e.g. Back to dashboard) */
+    display: inline-flex; /* Align arrow and label */
+    align-items: center; /* Vertical center */
+    gap: 8px; /* Arrow spacing */
+    padding: 11px 20px; /* Pill padding */
+    border-radius: 999px; /* Full pill */
+    background: rgba(255, 255, 255, 0.14); /* Glass fill */
+    border: 1px solid rgba(255, 255, 255, 0.42); /* Glass edge */
+    color: #ffffff; /* White label */
+    font-size: 12px; /* Compact label */
+    font-weight: 700; /* Bold label */
+    letter-spacing: 0.08em; /* Clean tracking */
+    text-decoration: none; /* No underline */
+    backdrop-filter: blur(6px); /* Frosted glass */
+    transition: background 0.2s ease, transform 0.2s ease; /* Smooth hover */
+}
+
+.ak-hero.ak-hero > a:hover { /* Glass pill hover */
+    background: #006B3F; /* Ghana emerald fill */
+    border-color: #006B3F; /* Matching border */
+    color: #ffffff; /* White label */
+    transform: translateY(-2px); /* Lift */
+}
+
+.ak-hero-chips { /* Glassmorphic quick-fact chip row */
+    display: flex; /* Row of chips */
+    flex-wrap: wrap; /* Wrap on phones */
+    gap: 10px; /* Chip spacing */
+    margin-top: 18px; /* Space above chips */
+}
+
+.ak-hero-chip { /* Individual glass chip */
+    display: inline-flex; /* Align icon/figure and label */
+    align-items: center; /* Vertical center */
+    gap: 8px; /* Inner spacing */
+    padding: 8px 14px; /* Chip padding */
+    border-radius: 9px; /* Soft corners */
+    background: rgba(255, 255, 255, 0.11); /* Glass fill */
+    border: 1px solid rgba(252, 209, 22, 0.32); /* Subtle gold edge */
+    color: #f4ede1; /* Ivory label */
+    font-size: 12px; /* Compact label */
+    font-weight: 600; /* Medium weight */
+    backdrop-filter: blur(8px); /* Frosted glass */
+}
+
+.ak-hero-chip strong { /* Gold chip figure */
+    color: #FCD116; /* Ghana gold */
+    font-weight: 700; /* Bold figure */
+}
+
+/* Photographic stage behind centered single-card pages (password recovery, upload). */
+.ak-photo-stage.ak-photo-stage { /* Begin rules for photo stage */
+    position: relative; /* Anchor ribbon */
+    overflow: hidden; /* Clip background */
+    box-sizing: border-box; /* Include padding */
+    width: 100%; /* Fill container */
+    max-width: 100%; /* Prevent overflow */
+    padding: clamp(28px, 5vw, 64px) clamp(14px, 4vw, 40px); /* Responsive padding around card */
+    border-radius: 14px; /* Rounded stage */
+    background: linear-gradient(122deg, rgba(18, 16, 12, 0.86) 0%, rgba(20, 51, 36, 0.74) 56%, rgba(181, 72, 42, 0.58) 100%), var(--ak-hero-img, url('/akwaaba/images/home/cc_hero.jpg')) center / cover no-repeat; /* Photographic Ghanaian backdrop */
+    box-shadow: 0 22px 48px rgba(18, 16, 12, 0.20); /* Elevation */
+}
+
+.ak-photo-stage.ak-photo-stage::after { /* Animated Ghana ribbon on stage bottom */
+    content: ''; /* Generated ribbon */
+    position: absolute; /* Pin to bottom */
+    left: 0; /* Span left */
+    right: 0; /* Span right */
+    bottom: 0; /* Flush bottom */
+    height: 6px; /* Ribbon thickness */
+    background: linear-gradient(90deg, #CE1126 0%, #FCD116 33%, #006B3F 66%, #CE1126 100%); /* Ghana tricolor */
+    background-size: 200% 100%; /* Seamless loop width */
+    animation: ak360GhanaRibbonSlide 4.5s linear infinite; /* Continuous slide */
+}
+
+.ak-photo-stage.ak-photo-stage > * { /* Lift card above stage background */
+    position: relative; /* Stacking context */
+    z-index: 1; /* Above backdrop */
+    box-shadow: 0 26px 56px rgba(0, 0, 0, 0.32); /* Floating card shadow */
+}
+
+/* Subtle Ghana tricolor accent and lift for booking content cards. */
+.content-card.content-card { /* Booking flow card upgrade */
+    border-radius: 14px; /* Modern corners */
+    box-shadow: 0 16px 36px rgba(18, 16, 12, 0.08); /* Soft depth */
+    border-top: 4px solid #006B3F; /* Ghana emerald top accent */
+}
+
+.content-card.ticket { /* Keep ticket's gold top accent */
+    border-top-color: #d9a227; /* Gold ticket edge */
+}
+
+@media (prefers-reduced-motion: reduce) { /* Respect reduced-motion preferences */
+    .ak-hero.ak-hero::after, /* Stop hero ribbon animation */
+    .ak-photo-stage.ak-photo-stage::after { /* Stop stage ribbon animation */
+        animation: none; /* Disable motion */
+    }
+}

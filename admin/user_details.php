@@ -479,7 +479,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php endif; ?>
 
-        <section class="details-header">
+        <section class="details-header ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/mo_hero.jpg');"><!-- Vibrant photographic hero heading -->
             <p class="details-eyebrow">
                 Administrator / Account Details
             </p>

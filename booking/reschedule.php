@@ -216,6 +216,20 @@ require_once __DIR__ . '/../includes/header.php';
 <!-- Load our booking styles. -->
 <link rel="stylesheet" href="/akwaaba/assets/css/booking.css">
 
+<!-- Vibrant photographic reschedule hero with current booking quick-fact chips. -->
+<section class="ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/bo_hero.jpg');">
+    <div>
+        <span class="ak-hero-eyebrow">&#128260; <?php echo ak360_t('reschedule_tour'); // Translated Reschedule eyebrow ?></span>
+        <h1><?php echo htmlspecialchars($booking['site_name']); // Booked destination name ?></h1>
+        <div class="ak-hero-chips">
+            <span class="ak-hero-chip">&#128197; <strong><?php echo date('D j M Y', strtotime($booking['tour_date'])); // Current tour date ?></strong></span>
+            <span class="ak-hero-chip">&#128337; <strong><?php echo date('g:i A', strtotime($booking['start_time'])); // Current tour time ?></strong></span>
+            <span class="ak-hero-chip">&#128101; <strong><?php echo (int) $booking['num_people']; // Party size ?></strong> <?php echo ak360_t('label_people'); // Translated people label ?></span>
+        </div>
+    </div>
+    <a href="my_bookings.php">&larr; <?php echo ak360_t('back_to_my_bookings'); // Translated back link ?></a>
+</section>
+
 <section class="content-card">
 
     <h1><?php echo ak360_t('reschedule_tour'); ?></h1>

@@ -179,6 +179,20 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php else: ?>
 
+    <!-- Vibrant photographic tour details hero with live slot quick-fact chips. -->
+    <section class="ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/ka_hero.jpg');">
+        <div>
+            <span class="ak-hero-eyebrow">&#127759; <?php echo ak360_t('book_a_tour'); // Translated Book a Tour eyebrow ?></span>
+            <h1><?php echo htmlspecialchars($slot['site_name']); // Selected destination name ?></h1>
+            <div class="ak-hero-chips">
+                <span class="ak-hero-chip">&#128197; <strong><?php echo date('D j M Y', strtotime($slot['tour_date'])); // Tour date ?></strong></span>
+                <span class="ak-hero-chip">&#128337; <strong><?php echo date('g:i A', strtotime($slot['start_time'])); // Tour start time ?></strong></span>
+                <span class="ak-hero-chip">&#128483; <strong><?php echo ak360_t_value('lang', $slot['language_name']); // Translated tour language ?></strong></span>
+                <span class="ak-hero-chip">&#128101; <strong><?php echo (int) $slot['spaces_left']; // Remaining spaces ?></strong> <?php echo ak360_t('label_spaces_left'); // Translated spaces left label ?></span>
+            </div>
+        </div>
+    </section>
+
     <section class="content-card">
 
         <h1><?php echo ak360_t('your_tour'); ?></h1>

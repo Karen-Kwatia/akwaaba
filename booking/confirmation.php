@@ -119,6 +119,21 @@ require_once __DIR__ . '/../includes/header.php';
 
 <?php else: ?>
 
+    <!-- Vibrant photographic confirmation hero with live booking quick-fact chips. -->
+    <section class="ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/cc_hero.jpg');">
+        <div>
+            <span class="ak-hero-eyebrow">&#10003; <?php echo ak360_t('booking_received'); // Translated booking received eyebrow ?></span>
+            <h1><?php echo htmlspecialchars($booking['site_name']); // Booked destination name ?></h1>
+            <div class="ak-hero-chips">
+                <span class="ak-hero-chip">&#128197; <strong><?php echo date('D j M Y', strtotime($booking['tour_date'])); // Tour date ?></strong></span>
+                <span class="ak-hero-chip">&#128337; <strong><?php echo date('g:i A', strtotime($booking['start_time'])); // Tour start time ?></strong></span>
+                <span class="ak-hero-chip">&#128101; <strong><?php echo (int) $booking['num_people']; // Party size ?></strong> <?php echo ak360_t('label_people'); // Translated people label ?></span>
+                <span class="ak-hero-chip">&#127915; <strong><?php echo htmlspecialchars($reference); // Booking reference ?></strong></span>
+            </div>
+        </div>
+        <a href="my_bookings.php"><?php echo ak360_t('my_bookings'); // Translated My Bookings shortcut ?> &rarr;</a>
+    </section>
+
     <section class="content-card ticket">
 
         <p class="ticket-success"><?php echo ak360_t('booking_received'); ?></p>

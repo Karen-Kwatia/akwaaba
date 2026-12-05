@@ -1002,7 +1002,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <div class="users-container">
 
-        <section class="users-heading">
+        <section class="users-heading ak-hero" style="--ak-hero-img: url('/akwaaba/images/home/el_hero.jpg');"><!-- Vibrant photographic hero heading -->
 
             <div>
                 <!-- Translated accounts administration eyebrow. -->
