@@ -1076,6 +1076,27 @@ require_once __DIR__ . '/../includes/header.php';
 
 </section>
 
+<!-- Fix MediaRecorder WebM videos that report Infinity / 0:00 duration until seek-probed. -->
+<script>
+(function () { // Resolve real duration for any WebM Experience Feed video lacking an EBML duration header
+    function fixFeedWebmDuration(vid) { // Resolve Infinity/NaN duration cleanly
+        if (vid.duration === Infinity || Number.isNaN(vid.duration)) { // Detect missing WebM duration metadata
+            vid.currentTime = 1e7; // Force browser to calculate exact stream duration
+            vid.addEventListener('timeupdate', function onFeedDurationResolved() { // Return playhead to start once resolved
+                vid.removeEventListener('timeupdate', onFeedDurationResolved); // Detach one-time listener
+                vid.currentTime = 0; // Reset cleanly to 0:00 with real duration shown
+            });
+        }
+    }
+    document.querySelectorAll('.post-video').forEach(function (vid) { // Inspect every feed video player
+        if (vid.readyState >= 1) { // Handle metadata already loaded
+            fixFeedWebmDuration(vid); // Probe immediately
+        }
+        vid.addEventListener('loadedmetadata', function () { fixFeedWebmDuration(vid); }); // Probe when metadata loads
+    });
+})();
+</script>
+
 <!-- Load the existing Experience Feed JavaScript. -->
 <script src="/akwaaba/feed/feed.js"></script>
 

@@ -1128,11 +1128,14 @@ switchCameraButton.addEventListener('click', async function () {
 
 function supportedVideoType() {
 
-    const types = [
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm',
-        'video/mp4'
+    // Prefer universal H.264/AAC MP4 first so recorded videos include real duration metadata and play on iPhone Safari, Android, and desktop.
+    const types = [ // Ordered MIME preference list from universal MP4 to WebM fallback
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2', // Baseline H.264 + AAC MP4 (universal mobile & desktop)
+        'video/mp4;codecs=h264,aac', // Standard H.264 + AAC MP4
+        'video/mp4', // Generic MP4 container (native on Safari & modern Chrome/Edge)
+        'video/webm;codecs=vp8,opus', // Widely supported WebM fallback
+        'video/webm;codecs=vp9,opus', // VP9 WebM fallback
+        'video/webm' // Generic WebM fallback
     ];
 
     for (const type of types) {

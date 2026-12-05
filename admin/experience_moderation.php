@@ -1058,6 +1058,27 @@ require_once __DIR__ . '/../includes/header.php';
 
 </section>
 
+<!-- Fix MediaRecorder WebM videos that report Infinity / 0:00 duration until seek-probed. -->
+<script>
+(function () { // Probe real duration for any WebM video lacking an EBML duration header
+    function fixWebmDuration(vid) { // Resolve Infinity/NaN duration cleanly
+        if (vid.duration === Infinity || Number.isNaN(vid.duration)) { // Detect missing MediaRecorder WebM duration header
+            vid.currentTime = 1e7; // Seek past end so browser calculates exact stream length
+            vid.addEventListener('timeupdate', function onDurationResolved() { // Reset playhead once real duration resolves
+                vid.removeEventListener('timeupdate', onDurationResolved); // Detach one-time listener
+                vid.currentTime = 0; // Return playhead to 0:00 with real duration displayed
+            });
+        }
+    }
+    document.querySelectorAll('.moderation-video-preview').forEach(function (vid) { // Inspect every moderation video player
+        if (vid.readyState >= 1) { // Handle metadata already loaded before script executed
+            fixWebmDuration(vid); // Probe duration right away
+        }
+        vid.addEventListener('loadedmetadata', function () { fixWebmDuration(vid); }); // Probe when metadata finishes loading
+    });
+})();
+</script>
+
 <?php
 // Load the shared website footer.
 require_once __DIR__ . '/../includes/footer.php';

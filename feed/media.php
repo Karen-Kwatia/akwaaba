@@ -51,6 +51,10 @@ try { // Fetch the stored binary video and MIME metadata from post_media
     $binaryData = (string) $media['data']; // Raw binary payload bytes
     $totalLength = strlen($binaryData); // Exact byte length of payload
 
+    // Clear any default PHP cache-limiter headers so mobile Safari & Chrome can seek and cache Range responses cleanly.
+    header_remove('Expires'); // Remove legacy 1981 Expires header if present
+    header_remove('Pragma'); // Remove Pragma: no-cache if present
+
     // Emit common caching, MIME, and byte-range capability headers.
     header('Content-Type: ' . $mimeType); // Send accurate media MIME type
     header('Accept-Ranges: bytes'); // Advertise byte-range support required by iOS Safari <video>
