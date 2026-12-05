@@ -131,11 +131,11 @@ require_once __DIR__ . '/includes/header.php'; // Render shared top navigation a
 /* Interactive live search + one-tap region quick-filter panel floating cleanly above the grid. */
 .explore-interactive-panel { background: #ffffff; border: 1px solid var(--hairline); border-top: 4px solid #006B3F; border-radius: 14px; padding: clamp(18px, 3vw, 26px); margin: -28px 0 32px; position: relative; z-index: 4; box-shadow: 0 18px 40px rgba(18, 16, 12, 0.10); } /* Elevated interactive control card */
 .explore-search-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; } /* Live search box row */
-.explore-search-wrap { position: relative; flex: 1 1 260px; min-width: 0; } /* Flexible search input wrapper */
-.explore-search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #006B3F; pointer-events: none; } /* Search icon inside input */
-.explore-search-input { width: 100%; box-sizing: border-box; padding: 13px 40px 13px 42px; border: 1.5px solid rgba(20, 51, 36, 0.22); border-radius: 999px; background: #fbf8f2; color: var(--ink); font-size: 14px; font-family: inherit; transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; } /* Pill-shaped live search box */
-.explore-search-input:focus { outline: none; background: #ffffff; border-color: #006B3F; box-shadow: 0 0 0 4px rgba(0, 107, 63, 0.14); } /* Emerald focus glow */
-.explore-search-clear { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(18, 16, 12, 0.10); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; } /* Clear search icon button */
+.explore-search-wrap { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; box-sizing: border-box; padding: 0 12px 0 16px; border: 1.5px solid rgba(20, 51, 36, 0.22); border-radius: 999px; background: #fbf8f2; transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; } /* Flex pill search bar preventing icon/text overlap */
+.explore-search-wrap:focus-within { background: #ffffff; border-color: #006B3F; box-shadow: 0 0 0 4px rgba(0, 107, 63, 0.14); } /* Emerald focus glow around entire pill */
+.explore-search-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; color: #006B3F; pointer-events: none; } /* Non-overlapping flex search SVG icon */
+input[type="search"].explore-search-input { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; margin: 0 !important; padding: 12px 4px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; color: var(--ink); font-size: 14px; font-family: inherit; } /* Clean borderless input inside flex pill */
+.explore-search-clear { flex: 0 0 auto; width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(18, 16, 12, 0.10); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; } /* Clear search icon button */
 .explore-search-clear.is-visible { display: inline-flex; } /* Reveal clear button when typing */
 .explore-region-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; -webkit-overflow-scrolling: touch; } /* Horizontally scrollable region filter pills */
 .explore-region-pill { flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; border: 1.5px solid rgba(27, 24, 19, 0.14); background: #fbf8f2; color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: all 0.18s ease; } /* Individual quick-filter region pill */
@@ -231,7 +231,9 @@ require_once __DIR__ . '/includes/header.php'; // Render shared top navigation a
             <!-- Instant Live Search Box filtering cards smoothly without page reload. -->
             <div class="explore-search-row">
                 <div class="explore-search-wrap">
-                    <span class="explore-search-icon" aria-hidden="true">&#128269;</span>
+                    <span class="explore-search-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
                     <input
                         type="search"
                         id="explore-live-search"

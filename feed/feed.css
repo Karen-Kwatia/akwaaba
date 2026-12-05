@@ -109,37 +109,48 @@
 }
 
 .feed-search-wrap { /* Begin rules for .feed-search-wrap */
-    position: relative; /* Anchor search icon inside input */
+    display: flex; /* Place search icon beside input with zero overlap */
+    align-items: center; /* Vertically center icon and text */
+    gap: 10px; /* Clean horizontal spacing between icon and placeholder */
     width: 100%; /* Full toolbar width */
+    box-sizing: border-box; /* Include border and padding in width */
+    padding: 0 14px 0 16px; /* Pill interior spacing */
+    border-radius: 999px; /* Pill container shape */
+    border: 1.5px solid rgba(20, 51, 36, 0.22); /* Subtle emerald-tinted border */
+    background: #fbf8f2; /* Soft warm paper fill */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; /* Smooth focus feedback */
+}
+
+.feed-search-wrap:focus-within { /* Begin rules for .feed-search-wrap:focus-within */
+    background: #ffffff; /* Brighten background when input is focused */
+    border-color: #006B3F; /* Ghana emerald active border */
+    box-shadow: 0 0 0 4px rgba(0, 107, 63, 0.14); /* Accessible focus glow */
 }
 
 .feed-search-icon { /* Begin rules for .feed-search-icon */
-    position: absolute; /* Position inside left edge of input */
-    left: 15px; /* Offset from left */
-    top: 50%; /* Center vertically */
-    transform: translateY(-50%); /* Exact vertical alignment */
+    display: inline-flex; /* Center crisp SVG icon */
+    align-items: center; /* Vertical center */
+    justify-content: center; /* Horizontal center */
+    flex: 0 0 auto; /* Prevent icon from shrinking */
     color: #006B3F; /* Emerald search icon tint */
     pointer-events: none; /* Ignore clicks on decorative icon */
 }
 
-.feed-search-input { /* Begin rules for .feed-search-input */
-    width: 100%; /* Fill container width */
-    box-sizing: border-box; /* Include padding in 100% width */
-    padding: 12px 16px 12px 42px; /* Left offset for search icon */
-    border-radius: 999px; /* Pill input shape */
-    border: 1.5px solid rgba(20, 51, 36, 0.22); /* Subtle emerald-tinted border */
-    background: #fbf8f2; /* Soft warm paper input fill */
+input[type="search"].feed-search-input { /* Begin rules for input[type="search"].feed-search-input */
+    flex: 1 1 auto; /* Fill remaining horizontal pill width */
+    min-width: 0; /* Prevent flex overflow on small phones */
+    width: 100%; /* Full available flex space */
+    box-sizing: border-box; /* Include padding cleanly */
+    margin: 0 !important; /* Override any global input margin */
+    padding: 12px 4px !important; /* Override global input padding cleanly inside pill */
+    border: 0 !important; /* Let outer flex pill provide border */
+    border-radius: 0 !important; /* Flush inside flex pill */
+    background: transparent !important; /* Show pill background */
+    box-shadow: none !important; /* Focus ring lives on .feed-search-wrap */
+    outline: none !important; /* Clean inner focus */
     color: var(--ink); /* Dark readable input text */
     font-family: inherit; /* Match site typography */
     font-size: 14px; /* Comfortable input font size */
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; /* Smooth focus feedback */
-}
-
-.feed-search-input:focus { /* Begin rules for .feed-search-input:focus */
-    outline: none; /* Replace browser outline with ring */
-    background: #ffffff; /* Brighten background on focus */
-    border-color: #006B3F; /* Ghana emerald active border */
-    box-shadow: 0 0 0 4px rgba(0, 107, 63, 0.14); /* Accessible focus glow */
 }
 
 /* Horizontally scrollable quick-filter pills (regions on overview, destinations on single-site feed). */

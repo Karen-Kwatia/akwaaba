@@ -472,7 +472,9 @@ require_once __DIR__ . '/../includes/header.php';
             <!-- Interactive Live Search & One-Tap Region Quick-Filter Toolbar for Experience Feed destinations. -->
             <div class="feed-filter-toolbar">
                 <div class="feed-search-wrap">
-                    <span class="feed-search-icon" aria-hidden="true">&#128269;</span>
+                    <span class="feed-search-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </span>
                     <input
                         type="search"
                         id="feed-live-search"
