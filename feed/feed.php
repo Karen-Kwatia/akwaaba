@@ -128,21 +128,70 @@ $requestedSiteId = filter_input(
 );
 
 // Prepare variables used by the page.
-$selectedSite = null;
-$experiences = [];
+$selectedSite = null; // Currently selected destination record (null on overview)
+$experiences = []; // Approved posts for the selected destination
 $likesByPost = []; // Map post_id => total likes count
 $userLikedPosts = []; // Map post_id => true if logged-in user liked it
 $commentsByPost = []; // Map post_id => array of visitor comments
-$sites = [];
-$experienceCounts = [];
-$feedError = false;
-$invalidSite = false;
+$sites = []; // All active destinations for chooser grid and quick destination switcher
+$feedRegions = []; // Distinct active regions for one-tap filter pills
+$experienceCounts = []; // Map site_id => approved experiences count
+$totalApprovedExperiences = 0; // Total approved stories across all destinations
+$feedHeroImgUrl = '/akwaaba/images/home/cc_hero.jpg'; // Default photographic hero background
+$feedError = false; // Flag when database lookup fails
+$invalidSite = false; // Flag when requested site_id is missing or inactive
+
+// Helper to resolve a verified local/CDN cover image path for any destination.
+function feedResolveSiteCover(array $siteRow, array $fallbackMap): ?string // Resolve best cover image for a destination
+{
+    $sid = (int) ($siteRow['id'] ?? 0); // Integer destination ID
+    $isCdn = (bool) getenv('VERCEL'); // On Vercel, static images/ live on edge CDN
+    $dbCover = ltrim(trim((string) ($siteRow['cover_image'] ?? '')), '/'); // Normalize DB cover_image path
+    if ($dbCover !== '' && (($isCdn && str_starts_with($dbCover, 'images/')) || file_exists(__DIR__ . '/../' . $dbCover))) { // Check DB cover photo first
+        return $dbCover; // Return verified database cover path
+    }
+    $fallback = $fallbackMap[$sid] ?? null; // Check legacy fallback photo map
+    if ($fallback !== null && (($isCdn && str_starts_with($fallback, 'images/')) || file_exists(__DIR__ . '/../' . $fallback))) { // Confirm fallback exists
+        return $fallback; // Return verified fallback photo
+    }
+    return null; // No cover photo available
+}
 
 // =====================================================
 // RETRIEVE DESTINATIONS OR SELECTED DESTINATION
 // =====================================================
 
 try {
+
+    // Always load all active destinations and per-site approved post counts for stats and quick destination switching.
+    $sites = getActiveSites(); // Retrieve all active Ghanaian destinations
+    foreach ($sites as $siteItem) { // Collect unique active regions for one-tap pills
+        $reg = trim((string) ($siteItem['region'] ?? '')); // Read region name
+        if ($reg !== '' && !in_array($reg, $feedRegions, true)) { // Deduplicate region list
+            $feedRegions[] = $reg; // Append unique region
+        }
+    }
+
+    $countSql = "
+        SELECT
+            site_id,
+            COUNT(*) AS experience_count
+
+        FROM posts
+
+        WHERE status = 'approved'
+            AND site_id IS NOT NULL
+
+        GROUP BY site_id
+    "; // Count approved experiences grouped by destination
+
+    $countStmt = $pdo->query($countSql); // Execute aggregate count query
+    $countResults = $countStmt->fetchAll(PDO::FETCH_ASSOC); // Fetch per-site counts
+    foreach ($countResults as $countResult) { // Populate counts map and platform total
+        $cntVal = (int) $countResult['experience_count']; // Cast count to integer
+        $experienceCounts[(int) $countResult['site_id']] = $cntVal; // Store count keyed by site ID
+        $totalApprovedExperiences += $cntVal; // Accumulate total approved stories
+    }
 
     if ($requestedSiteId !== null && $requestedSiteId !== false) {
 
@@ -153,6 +202,11 @@ try {
         if (!$selectedSite) {
             $invalidSite = true;
         } else {
+            // Use the selected destination's cover photograph as the hero banner background when available.
+            $selCover = feedResolveSiteCover($selectedSite, $destinationImages); // Resolve selected site hero image
+            if ($selCover !== null) { // Apply site-specific hero photo
+                $feedHeroImgUrl = '/akwaaba/' . $selCover; // Set absolute URL for CSS background variable
+            }
 
             // Retrieve only approved experiences belonging
             // to the selected destination.
@@ -223,37 +277,6 @@ try {
             }
         }
 
-    } else {
-
-        // No destination was selected.
-        // Retrieve all active destinations.
-        $sites = getActiveSites();
-
-        // Count approved experiences for each destination.
-        $countSql = "
-            SELECT
-                site_id,
-                COUNT(*) AS experience_count
-
-            FROM posts
-
-            WHERE status = 'approved'
-                AND site_id IS NOT NULL
-
-            GROUP BY site_id
-        ";
-
-        $countStmt = $pdo->query($countSql);
-
-        $countResults = $countStmt->fetchAll(PDO::FETCH_ASSOC);
-
-        // Organize the counts using destination IDs.
-        foreach ($countResults as $countResult) {
-
-            $experienceCounts[
-                (int) $countResult['site_id']
-            ] = (int) $countResult['experience_count'];
-        }
     }
 
 } catch (PDOException $exception) {
@@ -283,12 +306,15 @@ require_once __DIR__ . '/../includes/header.php';
 <section class="experience-feed-page">
 
     <!-- =================================================
-         PAGE INTRODUCTION
+         PHOTOGRAPHIC PAGE INTRODUCTION HERO
     ================================================== -->
 
-    <div class="experience-feed-intro">
+    <div class="experience-feed-intro" style="--feed-hero-img: url('<?php echo feedEscape($feedHeroImgUrl); ?>');">
 
         <div class="experience-feed-heading">
+
+            <!-- Glowing gold editorial eyebrow pill. -->
+            <span class="feed-hero-eyebrow">&#127909; <?php echo ak360_t('feed_eyebrow'); // Translated Community Travel Stories eyebrow ?></span>
 
             <?php if ($selectedSite): ?>
 
@@ -301,6 +327,19 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php echo ak360_t('destination_experiences_desc'); ?>
                 </p>
 
+                <!-- Live stat pills for the selected destination feed. -->
+                <div class="feed-hero-stats">
+                    <div class="feed-stat-pill">
+                        <strong><?php echo count($experiences); // Approved stories count for this destination ?></strong>
+                        <span><?php echo ak360_t('feed_stat_stories'); // Translated Approved Stories label ?></span>
+                    </div>
+                    <?php if (!empty($selectedSite['region'])): // Display destination region badge ?>
+                        <div class="feed-stat-pill">
+                            <span>&#128205; <?php echo ak360_t_value('region', (string) $selectedSite['region']); // Translated region name ?></span>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
             <?php else: ?>
 
                 <h1><?php echo ak360_t('experience_feed_title'); ?></h1>
@@ -308,6 +347,18 @@ require_once __DIR__ . '/../includes/header.php';
                 <p>
                     <?php echo ak360_t('experience_feed_desc'); ?>
                 </p>
+
+                <!-- Live platform-wide stats pills for destinations and approved community stories. -->
+                <div class="feed-hero-stats">
+                    <div class="feed-stat-pill">
+                        <strong><?php echo count($sites); // Active destinations count ?></strong>
+                        <span><?php echo ak360_t('feed_stat_places'); // Translated Ghanaian Sites label ?></span>
+                    </div>
+                    <div class="feed-stat-pill">
+                        <strong><?php echo $totalApprovedExperiences; // Total approved stories count ?></strong>
+                        <span><?php echo ak360_t('feed_stat_stories'); // Translated Approved Stories label ?></span>
+                    </div>
+                </div>
 
             <?php endif; ?>
 
@@ -326,7 +377,7 @@ require_once __DIR__ . '/../includes/header.php';
                     ?>"
                     class="upload-btn"
                 >
-                    <?php echo ak360_t('share_your_experience'); ?>
+                    &#127909; <?php echo ak360_t('share_your_experience'); ?>
                 </a>
 
             <?php elseif (!$isLoggedIn): ?>
@@ -340,7 +391,7 @@ require_once __DIR__ . '/../includes/header.php';
                     href="/akwaaba/auth/login.php?redirect=<?php echo rawurlencode($loginRedirect); ?>"
                     class="upload-btn"
                 >
-                    <?php echo ak360_t('log_in_to_share'); ?>
+                    &#127909; <?php echo ak360_t('log_in_to_share'); ?>
                 </a>
 
             <?php endif; ?>
@@ -413,114 +464,101 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($sites)): ?>
 
-            <!-- Display all active destinations. -->
-            <div class="destination-grid">
+            <!-- Interactive Live Search & One-Tap Region Quick-Filter Toolbar for Experience Feed destinations. -->
+            <div class="feed-filter-toolbar">
+                <div class="feed-search-wrap">
+                    <span class="feed-search-icon" aria-hidden="true">&#128269;</span>
+                    <input
+                        type="search"
+                        id="feed-live-search"
+                        class="feed-search-input"
+                        placeholder="<?php echo ak360_t('feed_search_placeholder'); // Translated live destination search placeholder ?>"
+                        aria-label="<?php echo ak360_t('feed_search_placeholder'); ?>"
+                    >
+                </div>
+
+                <?php if (!empty($feedRegions)): // Render one-tap region quick filter pills ?>
+                    <div class="feed-pill-strip" role="tablist" aria-label="<?php echo ak360_t('region_label'); ?>">
+                        <button type="button" class="feed-pill-btn is-active" data-feed-region="">
+                            <?php echo ak360_t('all_regions'); // All Regions quick pill ?>
+                            <span class="feed-pill-count"><?php echo count($sites); // Total sites badge ?></span>
+                        </button>
+                        <?php foreach ($feedRegions as $regName): // Render one interactive pill per region ?>
+                            <button type="button" class="feed-pill-btn" data-feed-region="<?php echo feedEscape(strtolower($regName)); ?>">
+                                <?php echo ak360_t_value('region', $regName); // Translated region name ?>
+                            </button>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Display all active destinations in a vibrant interactive card grid. -->
+            <div class="destination-grid" id="feed-destination-grid">
 
                 <?php foreach ($sites as $site): ?>
 
                     <?php
-                    // Retrieve the destination's database ID.
-                    $siteId = (int) $site['id'];
-
-                    // Retrieve its display information.
-                    $siteName = $site['name'] ?? 'Unnamed Destination';
-
-                    $siteRegion = $site['region'] ?? '';
-
-                    $siteDescription = $site['description'] ?? '';
-
-                    // Resolve cover photo from site's cover_image column first, then fallback map (Vercel CDN-aware).
-                    $isFeedVercelCdn = (bool) getenv('VERCEL'); // Static images/ live on Vercel edge CDN
-                    $dbCover = ltrim(trim((string) ($site['cover_image'] ?? '')), '/'); // Normalize DB cover_image path
-                    $coverImage = ($dbCover !== '' && (($isFeedVercelCdn && str_starts_with($dbCover, 'images/')) || file_exists(__DIR__ . '/../' . $dbCover))) // Check DB cover photo first
-                        ? $dbCover // Use verified database cover_image (supports all 7 sites!)
-                        : ($destinationImages[$siteId] ?? null); // Fallback to legacy map
-
-                    // Check whether the photograph exists on CDN or disk.
-                    $imageExists = ( // Confirm resolved image is reachable
-                        $coverImage !== null &&
-                        (($isFeedVercelCdn && str_starts_with($coverImage, 'images/')) || file_exists(__DIR__ . '/../' . $coverImage))
-                    );
-
-                    // Retrieve the approved experience count.
-                    $experienceCount = $experienceCounts[$siteId] ?? 0;
-
-                    // Create the destination-specific feed URL.
-                    $destinationFeedUrl =
-                        '/akwaaba/feed/feed.php?site_id=' . $siteId;
+                    // Retrieve the destination's database ID and localized metadata.
+                    $siteId = (int) $site['id']; // Integer destination ID
+                    $siteName = $site['name'] ?? 'Unnamed Destination'; // Destination title
+                    $siteRegion = trim((string) ($site['region'] ?? '')); // Destination region
+                    $siteDescription = $site['description'] ?? ''; // Raw DB description
+                    $localizedSiteDesc = !empty($siteDescription) ? ak360_site_desc($siteId, $siteDescription) : ak360_translate('destination_experiences_desc'); // Localized summary
+                    $coverImage = feedResolveSiteCover($site, $destinationImages); // Resolved verified cover photo
+                    $experienceCount = $experienceCounts[$siteId] ?? 0; // Approved experience count
+                    $destinationFeedUrl = '/akwaaba/feed/feed.php?site_id=' . $siteId; // Destination feed URL
+                    $feedSearchIndex = strtolower($siteName . ' ' . $siteRegion . ' ' . $localizedSiteDesc); // Searchable lowercase string
                     ?>
 
-                    <article class="destination-card">
+                    <article
+                        class="destination-card"
+                        data-feed-region="<?php echo feedEscape(strtolower($siteRegion)); ?>"
+                        data-feed-search="<?php echo feedEscape($feedSearchIndex); ?>"
+                    >
 
-                        <?php if ($imageExists): ?>
+                        <!-- Clickable cover photo frame with floating Region pill & Play Story count badge. -->
+                        <a href="<?php echo feedEscape($destinationFeedUrl); ?>" class="feed-card-media" aria-label="<?php echo feedEscape($siteName); ?>">
+                            <?php if ($coverImage !== null): // Display verified destination photograph ?>
+                                <img
+                                    class="destination-card-image"
+                                    src="/akwaaba/<?php echo feedEscape($coverImage); ?>"
+                                    alt="<?php echo feedEscape($siteName); ?>"
+                                    loading="lazy"
+                                >
+                            <?php else: // Fallback placeholder when no photo exists ?>
+                                <div class="destination-image-placeholder">
+                                    <?php echo ak360_t('photo_coming_soon'); // Output translated photo placeholder ?>
+                                </div>
+                            <?php endif; ?>
 
-                            <!-- Display the destination photograph. -->
-                            <img
-                                class="destination-card-image"
-                                src="/akwaaba/<?php
-                                    echo feedEscape($coverImage);
-                                ?>"
-                                alt="<?php echo feedEscape($siteName); ?>"
-                                loading="lazy"
-                            >
+                            <?php if ($siteRegion !== ''): // Overlay glowing region pill at top-left ?>
+                                <span class="feed-card-region-badge">
+                                    &#128205; <?php echo ak360_t_value('region', $siteRegion); // Output translated region name ?>
+                                </span>
+                            <?php endif; ?>
 
-                        <?php else: ?>
-
-                            <!-- Display a fallback if no photograph exists. -->
-                            <div class="destination-image-placeholder">
-                                <?php echo ak360_t('photo_coming_soon'); // Output translated photo placeholder ?>
-                            </div>
-
-                        <?php endif; ?>
-
+                            <!-- Vivid Ghana gold play-count badge overlaid at bottom-left. -->
+                            <span class="feed-card-play-badge">
+                                &#9654; <?php echo $experienceCount; ?> <?php echo ak360_t('experiences'); // Output translated Experiences counter label ?>
+                            </span>
+                        </a>
 
                         <div class="destination-card-content">
 
                             <h2>
-                                <?php echo feedEscape($siteName); ?>
+                                <?php echo feedEscape($siteName); // Destination heading ?>
                             </h2>
 
-                            <?php if (!empty($siteRegion)): ?>
-
-                                <p>
-                                    <!-- Translated location label and region name. -->
-                                    <strong><?php echo ak360_t('location_label'); // Output translated Location prefix ?></strong>
-                                    <?php echo ak360_t_value('region', $siteRegion); // Output translated region name ?>
-                                </p>
-
-                            <?php endif; ?>
-
-                            <?php if (!empty($siteDescription)): ?>
-
-                                <p>
-                                    <?php echo feedEscape(ak360_site_desc($siteId, $siteDescription)); // Output localized destination summary ?>
-                                </p>
-
-                            <?php else: ?>
-
-                                <!-- Translated fallback destination experiences description. -->
-                                <p>
-                                    <?php echo ak360_t('destination_experiences_desc'); // Output translated fallback description ?>
-                                </p>
-
-                            <?php endif; ?>
-
-                            <!-- Display the number of approved experiences. -->
-                            <p class="destination-experience-count">
-
-                                <?php echo $experienceCount; ?>
-                                <?php echo ak360_t('experiences'); // Output translated Experiences counter label ?>
-
+                            <p>
+                                <?php echo feedEscape($localizedSiteDesc); // Output localized destination summary ?>
                             </p>
 
                             <!-- Open the feed for this destination only. -->
                             <a
-                                href="<?php echo feedEscape(
-                                    $destinationFeedUrl
-                                ); ?>"
+                                href="<?php echo feedEscape($destinationFeedUrl); ?>"
                                 class="view-experiences-btn"
                             >
-                                <?php echo ak360_t('view_experiences_btn'); ?>
+                                &#9654; <?php echo ak360_t('feed_watch_stories'); // Translated Watch Stories CTA ?> &rarr;
                             </a>
 
                         </div>
@@ -530,6 +568,55 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endforeach; ?>
 
             </div>
+
+            <!-- Client-side instant empty search notice with one-tap clear action. -->
+            <div class="feed-message" id="feed-live-empty" style="display: none;">
+                <h2><?php echo ak360_t('no_destinations_found'); // Translated no results heading ?></h2>
+                <p><?php echo ak360_t('no_destinations_desc'); // Translated no results hint ?></p>
+                <button type="button" id="feed-clear-filter-btn" class="upload-btn"><?php echo ak360_t('explore_instant_clear'); // One-tap clear search ?></button>
+            </div>
+
+            <!-- Instant Live Search & One-Tap Region Filtering for Experience Feed overview. -->
+            <script>
+            (function () { // Filter Experience Feed destination cards smoothly without reloading
+                const searchEl = document.getElementById('feed-live-search'); // Live search input
+                const regionBtns = Array.from(document.querySelectorAll('.feed-filter-toolbar .feed-pill-btn')); // One-tap region pills
+                const destCards = Array.from(document.querySelectorAll('#feed-destination-grid .destination-card')); // All site cards
+                const emptyState = document.getElementById('feed-live-empty'); // Zero-results notice
+                const clearBtn = document.getElementById('feed-clear-filter-btn'); // Empty-state reset button
+                let activeFeedRegion = ''; // Active region filter value
+
+                function filterFeedDestinations() { // Apply live query + region pill filter
+                    const q = (searchEl ? searchEl.value : '').trim().toLowerCase(); // Normalized query
+                    let shown = 0; // Visible card counter
+                    destCards.forEach(function (card) { // Check each destination card
+                        const reg = (card.dataset.feedRegion || '').toLowerCase(); // Card region
+                        const hay = (card.dataset.feedSearch || '').toLowerCase(); // Card search haystack
+                        const match = (!activeFeedRegion || reg === activeFeedRegion) && (!q || hay.indexOf(q) !== -1); // Filter condition
+                        card.hidden = !match; // Toggle visibility cleanly
+                        if (match) shown += 1; // Increment match counter
+                    });
+                    if (emptyState) emptyState.style.display = shown === 0 ? 'block' : 'none'; // Toggle zero-match card
+                }
+
+                if (searchEl) searchEl.addEventListener('input', filterFeedDestinations); // Instant filter while typing
+                regionBtns.forEach(function (btn) { // Wire region pills
+                    btn.addEventListener('click', function () {
+                        activeFeedRegion = btn.dataset.feedRegion || ''; // Store active region
+                        regionBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); }); // Highlight selected pill
+                        filterFeedDestinations(); // Apply filter immediately
+                    });
+                });
+                if (clearBtn) { // Reset filters from zero-results panel
+                    clearBtn.addEventListener('click', function () {
+                        if (searchEl) searchEl.value = ''; // Empty search box
+                        activeFeedRegion = ''; // Reset region filter
+                        regionBtns.forEach(function (b) { b.classList.toggle('is-active', b.dataset.feedRegion === ''); }); // Reset active pill
+                        filterFeedDestinations(); // Restore all cards
+                    });
+                }
+            })();
+            </script>
 
         <?php else: ?>
 
@@ -554,7 +641,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php else: ?>
 
-        <!-- Provide navigation back to the destination list. -->
+        <!-- Provide navigation back to the destination list and site detail page. -->
         <div class="experience-feed-navigation">
 
             <a
@@ -571,10 +658,32 @@ require_once __DIR__ . '/../includes/header.php';
                 ?>"
                 class="back"
             >
-                <?php echo ak360_t('view_destination_details'); ?>
+                <?php echo ak360_t('view_destination_details'); ?> &rarr;
             </a>
 
         </div>
+
+        <?php if (!empty($sites)): // Touch-scrollable Quick Destination Switcher pill strip ?>
+            <div class="feed-switcher-card">
+                <span class="feed-switcher-label"><?php echo ak360_t('feed_switch_destination'); // Translated Switch Destination kicker ?></span>
+                <div class="feed-pill-strip" aria-label="<?php echo ak360_t('feed_switch_destination'); ?>">
+                    <?php foreach ($sites as $swSite): // Render one quick-jump pill per active destination ?>
+                        <?php
+                        $swId = (int) $swSite['id']; // Switcher site ID
+                        $swActive = ($swId === (int) $selectedSite['id']); // Highlight current active site
+                        $swCount = $experienceCounts[$swId] ?? 0; // Approved post count for this site
+                        ?>
+                        <a
+                            href="/akwaaba/feed/feed.php?site_id=<?php echo $swId; ?>"
+                            class="feed-pill-btn <?php echo $swActive ? 'is-active' : ''; ?>"
+                        >
+                            <span><?php echo feedEscape($swSite['name']); // Destination name ?></span>
+                            <span class="feed-pill-count"><?php echo $swCount; // Story count badge ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
 
 
         <?php if (!empty($experiences)): ?>
@@ -604,6 +713,12 @@ require_once __DIR__ . '/../includes/header.php';
                     >
 
                         <div class="experience-media">
+
+                            <?php if (($postType === 'video' || $postType === 'image') && $mediaUrl): // Overlay crisp media-type pill on uploaded videos & photos ?>
+                                <span class="post-media-badge">
+                                    <?php echo $postType === 'image' ? '&#128247; PHOTO' : '&#9654; VIDEO'; // Photo vs Video pill ?>
+                                </span>
+                            <?php endif; ?>
 
                             <?php if (
                                 $postType === 'video' &&
@@ -689,14 +804,22 @@ require_once __DIR__ . '/../includes/header.php';
 
                             <?php endif; ?>
 
-                            <p class="post-user">
-
-                                <?php echo ak360_t('shared_by'); ?>
-                                <?php echo feedEscape(
-                                    $experience['user_name']
-                                ); ?>
-
-                            </p>
+                            <?php
+                            // Compute crisp 1–2 letter initials monogram for the contributor avatar circle.
+                            $authorDisplay = trim((string) ($experience['user_name'] ?? 'Visitor')); // Contributor display name
+                            $authorWords = preg_split('/\s+/', $authorDisplay) ?: ['V']; // Split name into words
+                            $authorInitials = strtoupper(substr((string) $authorWords[0], 0, 1) . (isset($authorWords[1]) ? substr((string) $authorWords[1], 0, 1) : '')); // Build 1-2 char initials
+                            $postDateLabel = !empty($experience['created_at']) ? date('j M Y', strtotime((string) $experience['created_at'])) : ''; // Friendly publication date
+                            ?>
+                            <div class="post-author-row">
+                                <span class="post-author-avatar" aria-hidden="true"><?php echo feedEscape($authorInitials ?: 'V'); // Monogram badge ?></span>
+                                <div class="post-author-meta">
+                                    <span class="post-author-name"><?php echo ak360_t('shared_by'); ?> <?php echo feedEscape($authorDisplay); // Contributor name ?></span>
+                                    <?php if ($postDateLabel !== ''): // Render formatted date when available ?>
+                                        <span class="post-author-date"><?php echo feedEscape($postDateLabel); // Post publication date ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
 
                             <?php
                             // Prepare live like count, active liked state, comments list, and delete permission for this video post.

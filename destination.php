@@ -367,10 +367,12 @@ require_once __DIR__ . '/includes/header.php';
 
 /* Main destination page container. */
 .destination-detail {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 35px 20px 70px;
-    color: #202B27;
+    width: 100%; /* Keep detail wrapper strictly bounded to viewport width */
+    max-width: 1200px; /* Constrain desktop editorial reading width */
+    box-sizing: border-box; /* Include horizontal padding inside the 100% width calculation */
+    margin: 0 auto; /* Center container horizontally */
+    padding: 35px 20px 70px; /* Balanced breathing room around sections */
+    color: #202B27; /* Primary dark ink color */
 }
 
 /* Back navigation link. */
@@ -699,8 +701,9 @@ require_once __DIR__ . '/includes/header.php';
 .dest-jump-link:hover, .dest-jump-link.is-active { background: #006B3F; border-color: #006B3F; color: #ffffff; transform: translateY(-1px); } /* Active/hover pill */
 
 /* Elevated section card panels replacing flat transparent sections. */
-.destination-section { padding: 30px 32px; margin-bottom: 28px; border-radius: 12px; background: #ffffff; border: 1px solid var(--hairline); box-shadow: 0 12px 30px rgba(18, 16, 12, 0.05); scroll-margin-top: 145px; } /* Crisp white editorial section card */
-.destination-section h2 { display: flex; align-items: center; gap: 10px; margin-top: 0; padding-bottom: 14px; border-bottom: 2px solid #f0e7d8; position: relative; } /* Section heading with subtle underline */
+.destination-section { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; padding: 30px 32px; margin-bottom: 28px; border-radius: 12px; background: #ffffff; border: 1px solid var(--hairline); box-shadow: 0 12px 30px rgba(18, 16, 12, 0.05); scroll-margin-top: 145px; } /* Crisp white editorial section card bounded to viewport */
+.destination-section *, .destination-section *::before, .destination-section *::after { box-sizing: border-box; } /* Prevent padded inputs, textareas, and cards from overflowing mobile viewports */
+.destination-section h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 0; padding-bottom: 14px; border-bottom: 2px solid #f0e7d8; position: relative; overflow-wrap: anywhere; } /* Section heading wrapping cleanly on narrow screens */
 .destination-section h2::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 64px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #CE1126, #FCD116, #006B3F); } /* Ghana tricolor heading rule */
 
 /* Interactive zoomable gallery cards with hover lens pill. */
@@ -739,13 +742,30 @@ require_once __DIR__ . '/includes/header.php';
 .dest-guide-exp-pill { display: inline-block; padding: 4px 11px; border-radius: 999px; background: rgba(217, 162, 39, 0.18); color: #7c5607; font-size: 11px; font-weight: 700; margin-bottom: 10px; } /* Guide experience badge */
 
 /* Live Visitor Rating Summary Banner. */
-.dest-rating-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; padding: 18px 22px; margin-bottom: 22px; border-radius: 10px; background: linear-gradient(135deg, #fbf7ef 0%, #f4ede1 100%); border: 1px solid rgba(217, 162, 39, 0.42); } /* Rating score box */
+.dest-rating-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; padding: 18px 22px; margin-bottom: 22px; border-radius: 10px; background: linear-gradient(135deg, #fbf7ef 0%, #f4ede1 100%); border: 1px solid rgba(217, 162, 39, 0.42); max-width: 100%; } /* Rating score box */
 .dest-rating-score { font-family: var(--f-display); font-size: 42px; font-weight: 700; color: var(--ink); line-height: 1; } /* Large numeric rating */
+
+/* Responsive mobile-safe inquiry & review forms preventing horizontal overflow on phones. */
+.dest-inquiry-form { background: var(--surface, #fbf8f2); border: 1px solid var(--hairline); border-radius: 10px; padding: clamp(16px, 4vw, 24px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; width: 100%; max-width: 100%; min-width: 0; } /* Responsive large-group form */
+.dest-inquiry-form > div, .dest-review-form > div { min-width: 0; max-width: 100%; } /* Prevent CSS grid items from forcing horizontal overflow */
+.dest-field-input { display: block; width: 100%; max-width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--hairline-strong); border-radius: 6px; background: #ffffff; color: var(--ink); font-family: inherit; font-size: 14px; } /* Mobile-safe input, select & textarea */
+.dest-reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; margin-bottom: 24px; width: 100%; max-width: 100%; min-width: 0; } /* Responsive visitor review cards grid */
+.dest-review-card { padding: clamp(16px, 4vw, 22px); border-radius: 10px; background: var(--white, #ffffff); border: 1px solid var(--hairline); border-top: 3px solid var(--gold, #d9a227); box-shadow: var(--shadow-calm); min-width: 0; max-width: 100%; overflow-wrap: anywhere; } /* Single review card */
+.dest-review-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-bottom: 10px; } /* Wrapping reviewer name & stars */
+.dest-review-form-card { padding: clamp(16px, 4vw, 24px); border-radius: 10px; background: var(--surface, #fbf8f2); border: 1px solid var(--hairline); width: 100%; max-width: 100%; min-width: 0; overflow: hidden; } /* Bounded review form wrapper */
+.dest-review-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 100%; min-width: 0; } /* Single-column fluid review form */
+.dest-star-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: 100%; max-width: 100%; min-width: 0; } /* Wrapping star rating picker container */
+.dest-star-row { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; max-width: 100%; } /* Keeps 5 stars aligned cleanly together */
+.review-star-btn { background: transparent; border: 0; padding: 2px 3px; font-size: clamp(28px, 7.5vw, 34px); line-height: 1; cursor: pointer; color: #FCD116; transition: transform 0.15s ease, color 0.15s ease; } /* Responsive touch-friendly star button */
+.dest-star-picker-label { font-size: 14px; font-weight: 700; color: var(--forest); max-width: 100%; overflow-wrap: break-word; } /* Wrapping rating label text */
+.dest-review-form .btn, .dest-inquiry-form .btn { max-width: 100%; white-space: normal; text-align: center; } /* Ensure submit buttons stay inside card bounds */
 
 @media (max-width: 720px) {
     .dest-hero { padding: 32px 22px 30px; } /* Compact mobile hero */
-    .destination-section { padding: 22px 18px; } /* Compact mobile cards */
+    .destination-section { padding: 20px 16px; } /* Compact mobile cards */
     .dest-jump-nav { top: 66px; } /* Adjust sticky offset on phones */
+    .dest-star-picker-label { flex-basis: 100%; font-size: 13px; } /* Place rating readout on clean line below stars on narrow phones */
+    .dest-review-form .btn, .dest-inquiry-form .btn { width: 100%; } /* Full-width touch-friendly submit buttons on phones */
 }
 
 </style>
@@ -1299,14 +1319,14 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="destination.php?id=<?php echo (int) $site['id']; ?>#contact-guide" style="background: var(--surface, #fbf8f2); border: 1px solid var(--hairline); border-radius: 8px; padding: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <form method="POST" action="destination.php?id=<?php echo (int) $site['id']; ?>#contact-guide" class="dest-inquiry-form">
                 <input type="hidden" name="csrf_token" value="<?php echo destinationEscape($destCsrf); ?>">
                 <input type="hidden" name="dest_action" value="guide_inquiry">
 
                 <!-- Choose specific tour guide or any available site guide. -->
                 <div>
                     <label for="inquiry-guide-id" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('label_guide'); ?></label>
-                    <select id="inquiry-guide-id" name="guide_id" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <select id="inquiry-guide-id" name="guide_id" class="dest-field-input">
                         <option value="0"><?php echo ak360_t('any_certified_guide'); // Translated default option ?> <?php echo destinationEscape($site['name']); ?></option>
                         <?php foreach ($siteGuides as $gOpt): // List all certified guides at this destination ?>
                             <option value="<?php echo (int) ($gOpt['guide_id'] ?? 0); ?>"><?php echo destinationEscape($gOpt['guide_name']); ?> (<?php echo (int) $gOpt['years_experience']; ?> <?php echo ak360_t('years_label'); // Translated years label ?>)</option>
@@ -1317,37 +1337,37 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Sender full name. -->
                 <div>
                     <label for="inquiry-name" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('full_name'); ?></label>
-                    <input type="text" id="inquiry-name" name="sender_name" required value="<?php echo destinationEscape($_SESSION['user_name'] ?? ''); ?>" placeholder="e.g. Dr. Kwame Mensah / Achimota School" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <input type="text" id="inquiry-name" name="sender_name" required value="<?php echo destinationEscape($_SESSION['user_name'] ?? ''); ?>" placeholder="e.g. Dr. Kwame Mensah / Achimota School" class="dest-field-input">
                 </div>
 
                 <!-- Sender contact email. -->
                 <div>
                     <label for="inquiry-email" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('email_address'); ?></label>
-                    <input type="email" id="inquiry-email" name="sender_email" required value="<?php echo destinationEscape($_SESSION['user_email'] ?? ''); ?>" placeholder="coordinator@school.edu.gh" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <input type="email" id="inquiry-email" name="sender_email" required value="<?php echo destinationEscape($_SESSION['user_email'] ?? ''); ?>" placeholder="coordinator@school.edu.gh" class="dest-field-input">
                 </div>
 
                 <!-- Optional phone / WhatsApp contact. -->
                 <div>
                     <label for="inquiry-phone" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('phone_whatsapp_label'); // Translated Phone / WhatsApp label ?></label>
-                    <input type="tel" id="inquiry-phone" name="sender_phone" placeholder="+233 24 000 0000" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <input type="tel" id="inquiry-phone" name="sender_phone" placeholder="+233 24 000 0000" class="dest-field-input">
                 </div>
 
                 <!-- Preferred excursion date. -->
                 <div>
                     <label for="inquiry-date" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('label_date'); ?></label>
-                    <input type="date" id="inquiry-date" name="preferred_date" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <input type="date" id="inquiry-date" name="preferred_date" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" class="dest-field-input">
                 </div>
 
                 <!-- Expected group size (supports large school excursions 16–500+). -->
                 <div>
                     <label for="inquiry-size" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('label_people'); ?> (1–1000)</label>
-                    <input type="number" id="inquiry-size" name="group_size" required min="1" max="1000" value="30" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <input type="number" id="inquiry-size" name="group_size" required min="1" max="1000" value="30" class="dest-field-input">
                 </div>
 
                 <!-- Group type dropdown. -->
                 <div>
                     <label for="inquiry-type" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('group_type_label'); // Translated Group Type label ?></label>
-                    <select id="inquiry-type" name="group_type" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;">
+                    <select id="inquiry-type" name="group_type" class="dest-field-input">
                         <option value="School Excursion"><?php echo ak360_t('group_opt_school'); // Translated School Excursion option ?></option>
                         <option value="Corporate Retreat"><?php echo ak360_t('group_opt_corporate'); // Translated Corporate option ?></option>
                         <option value="Family & Friends"><?php echo ak360_t('group_opt_family'); // Translated Family option ?></option>
@@ -1359,7 +1379,7 @@ require_once __DIR__ . '/includes/header.php';
                 <!-- Detailed excursion message. -->
                 <div style="grid-column: 1 / -1;">
                     <label for="inquiry-msg" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('message_to_guide_label'); // Translated guide message label ?></label>
-                    <textarea id="inquiry-msg" name="message" required rows="3" placeholder="<?php echo ak360_t('message_to_guide_placeholder'); // Translated message placeholder ?>" style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;"></textarea>
+                    <textarea id="inquiry-msg" name="message" required rows="3" placeholder="<?php echo ak360_t('message_to_guide_placeholder'); // Translated message placeholder ?>" class="dest-field-input"></textarea>
                 </div>
 
                 <div style="grid-column: 1 / -1;">
@@ -1387,10 +1407,10 @@ require_once __DIR__ . '/includes/header.php';
             <?php endif; ?>
 
             <?php if (!empty($siteReviews)): // Display existing visitor reviews ?>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                <div class="dest-reviews-grid">
                     <?php foreach ($siteReviews as $rev): // Render one card per visitor review ?>
-                        <article style="padding: 20px 22px; border-radius: 8px; background: var(--white, #ffffff); border: 1px solid var(--hairline); border-top: 3px solid var(--gold, #d9a227); box-shadow: var(--shadow-calm);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <article class="dest-review-card">
+                            <div class="dest-review-card-head">
                                 <strong style="font-family: var(--f-display); font-size: 20px; color: var(--ink);"><?php echo destinationEscape($rev['reviewer_name']); ?></strong>
                                 <span style="color: #d9a227; font-size: 16px; letter-spacing: 2px;" aria-label="<?php echo (int) $rev['rating']; ?> out of 5 stars">
                                     <?php echo str_repeat('&#9733;', (int) $rev['rating']) . str_repeat('&#9734;', 5 - (int) $rev['rating']); // Star rating display ?>
@@ -1410,37 +1430,38 @@ require_once __DIR__ . '/includes/header.php';
             <?php endif; ?>
 
             <!-- Review & Feedback submission form (hidden for administrators). -->
-            <div style="padding: 22px 24px; border-radius: 8px; background: var(--surface, #fbf8f2); border: 1px solid var(--hairline);">
+            <div class="dest-review-form-card">
                 <h3 style="margin: 0 0 12px; font-family: var(--f-display); font-size: 24px; color: var(--ink);"><?php echo ak360_t('write_review_title'); // Leave a Review heading ?></h3>
                 <?php if ($isAdmin): // Block administrators from leaving reviews or feedback ?>
                     <p style="margin: 0; color: var(--ink-soft); font-size: 14px;">
                         <?php echo ak360_t('admin_cannot_review'); // Output translated read-only notice for admin accounts ?>
                     </p>
                 <?php elseif (!empty($_SESSION['user_id'])): // Allow logged-in non-admin visitors to post reviews ?>
-                    <form method="POST" action="destination.php?id=<?php echo (int) $site['id']; ?>#visitor-reviews" style="display: grid; gap: 14px;">
+                    <form method="POST" action="destination.php?id=<?php echo (int) $site['id']; ?>#visitor-reviews" class="dest-review-form">
                         <input type="hidden" name="csrf_token" value="<?php echo destinationEscape($destCsrf); ?>">
                         <input type="hidden" name="dest_action" value="site_review">
-                        <!-- Interactive Clickable 1–5 Star Rating Picker. -->
+                        <!-- Interactive Clickable 1–5 Star Rating Picker (wraps cleanly on narrow phone screens). -->
                         <div>
                             <label style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:8px;"><?php echo ak360_t('click_star_to_rate'); // Translated star picker prompt ?></label>
                             <input type="hidden" id="review-rating-input" name="rating" value="5">
-                            <div id="star-picker" role="radiogroup" aria-label="<?php echo ak360_t('click_star_to_rate'); ?>" style="display:inline-flex; align-items:center; gap:6px;">
-                                <?php for ($s = 1; $s <= 5; $s++): // Render 5 clickable gold stars ?>
-                                    <button
-                                        type="button"
-                                        class="review-star-btn"
-                                        data-value="<?php echo $s; ?>"
-                                        aria-label="<?php echo $s; ?> / 5"
-                                        aria-checked="<?php echo $s === 5 ? 'true' : 'false'; ?>"
-                                        style="background:transparent; border:0; padding:2px 4px; font-size:34px; line-height:1; cursor:pointer; color:#FCD116; transition:transform 0.15s ease, color 0.15s ease;"
-                                    >&#9733;</button>
-                                <?php endfor; ?>
-                                <span id="star-picker-label" style="margin-left:10px; font-size:14px; font-weight:700; color:var(--forest);"><?php echo ak360_t('star_label_5'); // Translated 5-star readout ?></span>
+                            <div id="star-picker" class="dest-star-picker" role="radiogroup" aria-label="<?php echo ak360_t('click_star_to_rate'); ?>">
+                                <div class="dest-star-row">
+                                    <?php for ($s = 1; $s <= 5; $s++): // Render 5 clickable gold stars ?>
+                                        <button
+                                            type="button"
+                                            class="review-star-btn"
+                                            data-value="<?php echo $s; ?>"
+                                            aria-label="<?php echo $s; ?> / 5"
+                                            aria-checked="<?php echo $s === 5 ? 'true' : 'false'; ?>"
+                                        >&#9733;</button>
+                                    <?php endfor; ?>
+                                </div>
+                                <span id="star-picker-label" class="dest-star-picker-label"><?php echo ak360_t('star_label_5'); // Translated 5-star readout ?></span>
                             </div>
                         </div>
                         <div>
                             <label for="review-comment" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:6px;"><?php echo ak360_t('your_review_optional_label'); // Translated review textarea label ?></label>
-                            <textarea id="review-comment" name="comment" rows="3" maxlength="800" placeholder="<?php echo ak360_t('your_review_placeholder'); // Translated placeholder prefix ?> <?php echo destinationEscape($site['name']); ?>..." style="width:100%; padding:11px 12px; border:1px solid var(--hairline-strong); border-radius:5px; background:#fff;"></textarea>
+                            <textarea id="review-comment" name="comment" rows="3" maxlength="800" placeholder="<?php echo ak360_t('your_review_placeholder'); // Translated placeholder prefix ?> <?php echo destinationEscape($site['name']); ?>..." class="dest-field-input"></textarea>
                         </div>
                         <div>
                             <button type="submit" class="btn btn-primary"><?php echo ak360_t('submit_review_btn'); // Submit Review CTA ?></button>

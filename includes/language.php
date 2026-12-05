@@ -669,6 +669,17 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'dest_estimated_total' => 'Estimated Total', // English live calculator total label
         'dest_view_photo' => 'View Full Photo', // English gallery hover zoom badge
         'dest_avg_rating' => 'Visitor Rating', // English average star rating label
+        'explore_search_placeholder' => 'Search destinations by name, region, or category...', // English instant search input placeholder on Explore Sites
+        'explore_stat_sites' => 'Iconic Destinations', // English hero stat label for active destinations
+        'explore_stat_regions' => 'Regions Covered', // English hero stat label for Ghana regions
+        'explore_stat_tours' => '3D & 360° Tours', // English hero stat label for virtual tours
+        'explore_instant_clear' => 'Clear Search', // English button to reset live search filter
+        'feed_eyebrow' => 'Community Travel Stories', // English hero eyebrow label on Experience Feed
+        'feed_stat_stories' => 'Approved Stories', // English hero stat label for total approved experiences
+        'feed_stat_places' => 'Ghanaian Sites', // English hero stat label for total destinations on feed
+        'feed_switch_destination' => 'Switch Destination', // English label for quick destination switcher pills
+        'feed_search_placeholder' => 'Filter destinations by name or region...', // English search input placeholder on Experience Feed
+        'feed_watch_stories' => 'Watch Stories', // English CTA label on Experience Feed destination cards
         'role_admin' => 'Administrator' // English text for 'role admin'
     ], // End English translation dictionary
 
@@ -1322,6 +1333,17 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'dest_estimated_total' => 'Bo Nyinaa', // Twi live calculator total label
         'dest_view_photo' => 'Hwɛ Mfonini Kɛse', // Twi gallery hover zoom badge
         'dest_avg_rating' => 'Ahɔho Ahyɛnsode', // Twi average star rating label
+        'explore_search_placeholder' => 'Hwehwɛ mmeae din, mantam, anaa kuw...', // Twi instant search input placeholder on Explore Sites
+        'explore_stat_sites' => 'Mmeae Titiriw', // Twi hero stat label for active destinations
+        'explore_stat_regions' => 'Mantam Ahorow', // Twi hero stat label for Ghana regions
+        'explore_stat_tours' => '3D ne 360° Akwantu', // Twi hero stat label for virtual tours
+        'explore_instant_clear' => 'Pepa Nhwehwɛmu', // Twi button to reset live search filter
+        'feed_eyebrow' => 'Ahɔho Akwantu Nsɛm', // Twi hero eyebrow label on Experience Feed
+        'feed_stat_stories' => 'Suahu a Wɔapene So', // Twi hero stat label for total approved experiences
+        'feed_stat_places' => 'Ghana Mmeae', // Twi hero stat label for total destinations on feed
+        'feed_switch_destination' => 'Sesa Beae', // Twi label for quick destination switcher pills
+        'feed_search_placeholder' => 'Yi mmeae a wɔn din anaa mantam sɛ...', // Twi search input placeholder on Experience Feed
+        'feed_watch_stories' => 'Hwɛ Suahu', // Twi CTA label on Experience Feed destination cards
         'role_admin' => 'Soɛfo' // Twi text for 'role admin'
     ], // End Twi translation dictionary
 
@@ -1975,6 +1997,17 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'dest_estimated_total' => 'Total estimé', // French live calculator total label
         'dest_view_photo' => 'Agrandir la photo', // French gallery hover zoom badge
         'dest_avg_rating' => 'Note des visiteurs', // French average star rating label
+        'explore_search_placeholder' => 'Rechercher un site par nom, région ou catégorie...', // French instant search input placeholder on Explore Sites
+        'explore_stat_sites' => 'Sites emblématiques', // French hero stat label for active destinations
+        'explore_stat_regions' => 'Régions couvertes', // French hero stat label for Ghana regions
+        'explore_stat_tours' => 'Visites 3D & 360°', // French hero stat label for virtual tours
+        'explore_instant_clear' => 'Effacer la recherche', // French button to reset live search filter
+        'feed_eyebrow' => 'Récits de voyage de la communauté', // French hero eyebrow label on Experience Feed
+        'feed_stat_stories' => 'Récits approuvés', // French hero stat label for total approved experiences
+        'feed_stat_places' => 'Sites ghanéens', // French hero stat label for total destinations on feed
+        'feed_switch_destination' => 'Changer de site', // French label for quick destination switcher pills
+        'feed_search_placeholder' => 'Filtrer les destinations par nom ou région...', // French search input placeholder on Experience Feed
+        'feed_watch_stories' => 'Voir les récits', // French CTA label on Experience Feed destination cards
         'role_admin' => 'Administrateur' // French text for 'role admin'
     ], // End French translation dictionary
 
@@ -2628,6 +2661,17 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'dest_estimated_total' => 'Total estimado', // Spanish live calculator total label
         'dest_view_photo' => 'Ver foto completa', // Spanish gallery hover zoom badge
         'dest_avg_rating' => 'Calificación de visitantes', // Spanish average star rating label
+        'explore_search_placeholder' => 'Buscar destinos por nombre, región o categoría...', // Spanish instant search input placeholder on Explore Sites
+        'explore_stat_sites' => 'Destinos icónicos', // Spanish hero stat label for active destinations
+        'explore_stat_regions' => 'Regiones cubiertas', // Spanish hero stat label for Ghana regions
+        'explore_stat_tours' => 'Recorridos 3D y 360°', // Spanish hero stat label for virtual tours
+        'explore_instant_clear' => 'Limpiar búsqueda', // Spanish button to reset live search filter
+        'feed_eyebrow' => 'Historias de viaje de la comunidad', // Spanish hero eyebrow label on Experience Feed
+        'feed_stat_stories' => 'Historias aprobadas', // Spanish hero stat label for total approved experiences
+        'feed_stat_places' => 'Sitios de Ghana', // Spanish hero stat label for total destinations on feed
+        'feed_switch_destination' => 'Cambiar destino', // Spanish label for quick destination switcher pills
+        'feed_search_placeholder' => 'Filtrar destinos por nombre o región...', // Spanish search input placeholder on Experience Feed
+        'feed_watch_stories' => 'Ver historias', // Spanish CTA label on Experience Feed destination cards
         'role_admin' => 'Administrador' // Spanish text for 'role admin'
     ] // End Spanish translation dictionary
 ]; // End array definition

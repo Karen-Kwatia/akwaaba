@@ -14,32 +14,205 @@
     box-sizing: border-box; /* Include padding and borders in element size (border-box) */
 }
 
-/* Dark obsidian editorial hero banner at the top of the Experience Feed. */
+/* Photographic Ghanaian editorial hero banner at the top of the Experience Feed. */
 .experience-feed-intro { /* Begin rules for .experience-feed-intro */
     display: flex; /* Set layout display mode to flex */
     justify-content: space-between; /* Distribute items along main axis (space-between) */
     align-items: flex-end; /* Align items along cross axis (flex-end) */
     flex-wrap: wrap; /* Control wrapping of flex items (wrap) */
-    gap: 22px; /* Set spacing gap between items to 22px */
-    margin-bottom: 38px; /* Add bottom outer spacing of 38px */
-    padding: clamp(32px, 4.5vw, 52px); /* Set inner spacing (padding) to clamp(32px, 4.5vw, 52px) */
-    background: var(--night); /* Set background fill to var(--night) */
+    gap: 24px; /* Set spacing gap between items to 24px */
+    margin-bottom: 30px; /* Add bottom outer spacing of 30px */
+    padding: clamp(34px, 4.8vw, 54px); /* Set inner spacing (padding) */
+    background: linear-gradient(122deg, rgba(18, 16, 12, 0.90) 0%, rgba(20, 51, 36, 0.80) 56%, rgba(181, 72, 42, 0.64) 100%), var(--feed-hero-img, url('/akwaaba/images/home/cc_hero.jpg')) center/cover no-repeat; /* Rich photographic emerald-obsidian-terracotta backdrop */
     color: var(--paper); /* Set foreground text color to var(--paper) */
-    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
+    border-radius: 14px; /* Round element corners cleanly */
     position: relative; /* Set element positioning context to relative */
     overflow: hidden; /* Handle overflowing content with hidden */
-    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+    box-shadow: 0 22px 48px rgba(18, 16, 12, 0.22); /* Apply dramatic hero elevation shadow */
 }
 
-/* Signature Ghanaian tricolor accent bar along the bottom of the intro banner. */
+/* Animated Ghana flag tricolor ribbon along the bottom of the Experience Feed hero. */
 .experience-feed-intro::after { /* Begin rules for .experience-feed-intro::after */
     content: ''; /* Insert generated pseudo-element content ('') */
     position: absolute; /* Set element positioning context to absolute */
     left: 0; /* Offset element from the left edge by 0 */
     right: 0; /* Offset element from the right edge by 0 */
     bottom: 0; /* Offset element from the bottom edge by 0 */
-    height: 3px; /* Set element height to 3px */
-    background: linear-gradient(90deg, var(--gold), var(--forest), var(--clay)); /* Set background fill to linear-gradient(90deg, var(--gold), var(--forest), var(--clay)) */
+    height: 6px; /* Set moving Ghana flag ribbon thickness to 6px */
+    background: linear-gradient(90deg, #CE1126 0%, #FCD116 33%, #006B3F 66%, #CE1126 100%); /* Ghana red-gold-green repeating gradient */
+    background-size: 200% 100%; /* Double gradient width for seamless looping slide */
+    animation: ak360GhanaRibbonSlide 4.5s linear infinite; /* Animate Ghana flag ribbon continuously */
+}
+
+/* Luminous gold eyebrow label inside the Experience Feed hero banner. */
+.feed-hero-eyebrow { /* Begin rules for .feed-hero-eyebrow */
+    display: inline-block; /* Allow bottom margin and letter-spacing */
+    margin-bottom: 10px; /* Space below eyebrow text */
+    padding: 5px 12px; /* Inner pill padding */
+    border-radius: 999px; /* Full pill corners */
+    background: rgba(252, 209, 22, 0.16); /* Translucent Ghana gold fill */
+    border: 1px solid rgba(252, 209, 22, 0.48); /* Crisp gold glass border */
+    color: #FCD116; /* Vibrant Ghana gold text */
+    font-size: 11px; /* Compact editorial eyebrow size */
+    font-weight: 700; /* Bold uppercase weight */
+    letter-spacing: 0.16em; /* Wide editorial tracking */
+    text-transform: uppercase; /* Uppercase eyebrow text */
+}
+
+/* Glassmorphic live stats row inside the Experience Feed hero. */
+.feed-hero-stats { /* Begin rules for .feed-hero-stats */
+    display: flex; /* Place stat pills in a responsive row */
+    flex-wrap: wrap; /* Wrap cleanly on narrow phones */
+    gap: 10px; /* Gap between stat chips */
+    margin-top: 18px; /* Space above stats row */
+}
+
+.feed-stat-pill { /* Begin rules for .feed-stat-pill */
+    display: inline-flex; /* Align number and label horizontally */
+    align-items: center; /* Center vertically */
+    gap: 8px; /* Space between figure and label */
+    padding: 8px 14px; /* Comfortable pill padding */
+    border-radius: 9px; /* Soft rounded card corners */
+    background: rgba(255, 255, 255, 0.11); /* Translucent white glass fill */
+    border: 1px solid rgba(255, 255, 255, 0.20); /* Subtle glass edge */
+    backdrop-filter: blur(8px); /* Frosted glass effect */
+}
+
+.feed-stat-pill strong { /* Begin rules for .feed-stat-pill strong */
+    font-family: var(--f-display); /* Editorial serif display number */
+    font-size: 24px; /* Prominent stat figure */
+    font-weight: 600; /* Bold number */
+    color: #FCD116; /* Vibrant Ghana gold figure */
+    line-height: 1; /* Tight vertical rhythm */
+}
+
+.feed-stat-pill span { /* Begin rules for .feed-stat-pill span */
+    font-size: 11px; /* Compact uppercase label */
+    font-weight: 700; /* Crisp readability */
+    letter-spacing: 0.12em; /* Editorial letter spacing */
+    text-transform: uppercase; /* Uppercase stat caption */
+    color: #f4ede1; /* Light ivory text */
+}
+
+/* Interactive live search & region quick-filter toolbar on the destination chooser. */
+.feed-filter-toolbar { /* Begin rules for .feed-filter-toolbar */
+    display: flex; /* Arrange search box and region pills */
+    flex-direction: column; /* Stack search row above region pills */
+    gap: 14px; /* Space between rows */
+    padding: 18px 20px; /* Comfortable container padding */
+    margin-bottom: 24px; /* Space before destination grid */
+    background: #ffffff; /* Crisp white surface */
+    border: 1px solid var(--hairline); /* Subtle warm hairline */
+    border-left: 4px solid #006B3F; /* Ghana emerald left accent */
+    border-radius: 12px; /* Rounded toolbar corners */
+    box-shadow: 0 10px 26px rgba(18, 16, 12, 0.06); /* Subtle depth shadow */
+}
+
+.feed-search-wrap { /* Begin rules for .feed-search-wrap */
+    position: relative; /* Anchor search icon inside input */
+    width: 100%; /* Full toolbar width */
+}
+
+.feed-search-icon { /* Begin rules for .feed-search-icon */
+    position: absolute; /* Position inside left edge of input */
+    left: 15px; /* Offset from left */
+    top: 50%; /* Center vertically */
+    transform: translateY(-50%); /* Exact vertical alignment */
+    color: #006B3F; /* Emerald search icon tint */
+    pointer-events: none; /* Ignore clicks on decorative icon */
+}
+
+.feed-search-input { /* Begin rules for .feed-search-input */
+    width: 100%; /* Fill container width */
+    box-sizing: border-box; /* Include padding in 100% width */
+    padding: 12px 16px 12px 42px; /* Left offset for search icon */
+    border-radius: 999px; /* Pill input shape */
+    border: 1.5px solid rgba(20, 51, 36, 0.22); /* Subtle emerald-tinted border */
+    background: #fbf8f2; /* Soft warm paper input fill */
+    color: var(--ink); /* Dark readable input text */
+    font-family: inherit; /* Match site typography */
+    font-size: 14px; /* Comfortable input font size */
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; /* Smooth focus feedback */
+}
+
+.feed-search-input:focus { /* Begin rules for .feed-search-input:focus */
+    outline: none; /* Replace browser outline with ring */
+    background: #ffffff; /* Brighten background on focus */
+    border-color: #006B3F; /* Ghana emerald active border */
+    box-shadow: 0 0 0 4px rgba(0, 107, 63, 0.14); /* Accessible focus glow */
+}
+
+/* Horizontally scrollable quick-filter pills (regions on overview, destinations on single-site feed). */
+.feed-pill-strip { /* Begin rules for .feed-pill-strip */
+    display: flex; /* Arrange pills in a single scrollable row */
+    gap: 8px; /* Space between pills */
+    overflow-x: auto; /* Enable smooth horizontal touch scrolling */
+    padding-bottom: 4px; /* Prevent shadow clipping */
+    -webkit-overflow-scrolling: touch; /* Native momentum scroll on iOS */
+}
+
+.feed-pill-btn { /* Begin rules for .feed-pill-btn */
+    flex: 0 0 auto; /* Keep pill text on one crisp line */
+    display: inline-flex; /* Align text and optional count pill */
+    align-items: center; /* Vertical center */
+    gap: 7px; /* Space between label and count */
+    padding: 8px 15px; /* Touch-friendly pill padding */
+    border-radius: 999px; /* Pill silhouette */
+    border: 1.5px solid rgba(27, 24, 19, 0.14); /* Crisp light border */
+    background: #fbf8f2; /* Soft ivory fill */
+    color: var(--ink); /* Dark ink label */
+    font-size: 12px; /* Clean compact label */
+    font-weight: 700; /* Bold readable pill label */
+    text-decoration: none; /* Clean link pills */
+    cursor: pointer; /* Pointer interaction cursor */
+    transition: all 0.18s ease; /* Smooth hover/active transitions */
+}
+
+.feed-pill-btn:hover { /* Begin rules for .feed-pill-btn:hover */
+    border-color: #006B3F; /* Emerald border highlight */
+    background: #eef6f1; /* Soft emerald tint fill */
+    color: #006B3F; /* Emerald text */
+    transform: translateY(-1px); /* Gentle lift */
+}
+
+.feed-pill-btn.is-active { /* Begin rules for .feed-pill-btn.is-active */
+    background: #006B3F; /* Solid Ghana emerald active fill */
+    border-color: #006B3F; /* Matching active border */
+    color: #ffffff; /* High-contrast white label */
+    box-shadow: 0 6px 14px rgba(0, 107, 63, 0.24); /* Elevated active glow */
+}
+
+.feed-pill-count { /* Begin rules for .feed-pill-count */
+    padding: 2px 7px; /* Compact numeric badge padding */
+    border-radius: 999px; /* Circular/pill badge */
+    background: rgba(18, 16, 12, 0.10); /* Subtle count backdrop */
+    font-size: 11px; /* Small badge figure */
+    font-weight: 700; /* Crisp numeral */
+}
+
+.feed-pill-btn.is-active .feed-pill-count { /* Begin rules for .feed-pill-btn.is-active .feed-pill-count */
+    background: #FCD116; /* Bright Ghana gold count on active pill */
+    color: #12100c; /* High-contrast dark ink numeral */
+}
+
+/* Quick Destination Switcher panel on a selected destination's feed. */
+.feed-switcher-card { /* Begin rules for .feed-switcher-card */
+    padding: 14px 18px; /* Clean compact card padding */
+    margin-bottom: 24px; /* Space before feed posts */
+    background: #ffffff; /* Crisp white surface */
+    border: 1px solid var(--hairline); /* Subtle warm border */
+    border-radius: 12px; /* Rounded switcher container */
+    box-shadow: 0 8px 22px rgba(18, 16, 12, 0.05); /* Light elevation */
+}
+
+.feed-switcher-label { /* Begin rules for .feed-switcher-label */
+    display: block; /* Own header row */
+    margin-bottom: 10px; /* Gap above pills */
+    color: var(--ink-muted); /* Muted editorial kicker */
+    font-size: 10px; /* Compact uppercase label */
+    font-weight: 700; /* Bold kicker */
+    letter-spacing: 0.16em; /* Wide tracking */
+    text-transform: uppercase; /* Uppercase section label */
 }
 
 /* Intro title and description column. */
@@ -78,43 +251,124 @@
 /* Responsive card grid when choosing a destination to browse. */
 .experience-feed-page .destination-grid { /* Begin rules for .experience-feed-page .destination-grid */
     display: grid; /* Set layout display mode to grid */
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Define CSS grid column tracks (repeat(auto-fill, minmax(320px, 1fr))) */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); /* Mobile-safe responsive destination card tracks */
     gap: 26px; /* Set spacing gap between items to 26px */
-    margin-top: 24px; /* Add top outer spacing of 24px */
+    margin-top: 18px; /* Add top outer spacing of 18px */
 }
 
 /* Individual destination card on the Experience Feed overview. */
 .experience-feed-page .destination-card { /* Begin rules for .experience-feed-page .destination-card */
+    position: relative; /* Anchor top tricolor accent bar */
+    display: flex; /* Align card media and content vertically */
+    flex-direction: column; /* Stack cover image above card body */
     overflow: hidden; /* Handle overflowing content with hidden */
-    background: var(--surface); /* Set background fill to var(--surface) */
-    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
-    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
-    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
-    transition: transform 0.32s var(--ease-calm), box-shadow 0.32s var(--ease-calm), border-color 0.32s var(--ease-calm); /* Smoothly animate state changes (transform 0.32s var(--ease-calm), box-shadow 0.32s var(--ease-calm), border-color 0.32s var(--ease-calm)) */
+    background: #ffffff; /* Crisp elevated white card surface */
+    border: 1px solid rgba(27, 24, 19, 0.10); /* Refined hairline border */
+    border-radius: 14px; /* Modern generous rounded corners */
+    box-shadow: 0 12px 28px rgba(18, 16, 12, 0.07); /* Layered soft elevation shadow */
+    transition: transform 0.30s var(--ease-calm), box-shadow 0.30s var(--ease-calm), border-color 0.30s var(--ease-calm); /* Smooth interactive lift */
+}
+
+.experience-feed-page .destination-card::before { /* Begin rules for .experience-feed-page .destination-card::before */
+    content: ''; /* Top Ghana tricolor hover accent bar */
+    position: absolute; /* Pin to top card edge */
+    top: 0; /* Flush with top */
+    left: 0; /* Span left edge */
+    right: 0; /* Span right edge */
+    height: 4px; /* Accent stripe thickness */
+    background: linear-gradient(90deg, #CE1126, #FCD116, #006B3F); /* Ghana red-gold-green tricolor */
+    opacity: 0; /* Hidden until hovered */
+    transition: opacity 0.24s ease; /* Smooth reveal */
+    z-index: 3; /* Render above cover image */
 }
 
 .experience-feed-page .destination-card:hover { /* Begin rules for .experience-feed-page .destination-card:hover */
     transform: translateY(-6px); /* Apply 2D geometric transform (translateY(-6px)) */
-    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
-    border-color: rgba(217, 162, 39, 0.5); /* Set border color to rgba(217, 162, 39, 0.5) */
+    box-shadow: 0 22px 44px rgba(18, 16, 12, 0.14); /* Richer hover shadow */
+    border-color: rgba(217, 162, 39, 0.55); /* Warm gold border accent */
+}
+
+.experience-feed-page .destination-card:hover::before { /* Begin rules for .experience-feed-page .destination-card:hover::before */
+    opacity: 1; /* Reveal Ghana tricolor accent on hover */
+}
+
+.experience-feed-page .destination-card[hidden] { /* Begin rules for .experience-feed-page .destination-card[hidden] */
+    display: none !important; /* Hide non-matching cards during live filtering */
+}
+
+/* Media wrapper anchoring floating region & play-count pills over the cover image. */
+.feed-card-media { /* Begin rules for .feed-card-media */
+    position: relative; /* Anchor overlay badges */
+    display: block; /* Full-width clickable media link */
+    height: 230px; /* Generous cover photo height */
+    overflow: hidden; /* Clip smooth hover zoom */
+    background: #12100c; /* Dark frame backdrop */
+    text-decoration: none; /* Remove underline on badge text */
+}
+
+.feed-card-media::after { /* Begin rules for .feed-card-media::after */
+    content: ''; /* Subtle dark vignette for crisp badge readability */
+    position: absolute; /* Cover full image */
+    inset: 0; /* Stretch across photo */
+    background: linear-gradient(180deg, rgba(18, 16, 12, 0.16) 0%, rgba(18, 16, 12, 0.04) 45%, rgba(18, 16, 12, 0.74) 100%); /* Smooth readability scrim */
+    pointer-events: none; /* Preserve clicks */
 }
 
 /* Destination cover photo with subtle zoom-on-hover. */
 .destination-card-image { /* Begin rules for .destination-card-image */
     display: block; /* Set layout display mode to block */
     width: 100%; /* Set element width to 100% */
-    height: 225px; /* Set element height to 225px */
+    height: 100%; /* Fill media wrapper height */
     object-fit: cover; /* Scale media to fit frame (cover) */
-    transition: transform 0.6s var(--ease-calm); /* Smoothly animate state changes (transform 0.6s var(--ease-calm)) */
+    transition: transform 0.55s var(--ease-calm); /* Smooth zoom on hover */
 }
 
 .experience-feed-page .destination-card:hover .destination-card-image { /* Begin rules for .experience-feed-page .destination-card:hover .destination-card-image */
-    transform: scale(1.05); /* Apply 2D geometric transform (scale(1.05)) */
+    transform: scale(1.07); /* Smooth editorial photo zoom */
+}
+
+/* Floating dark-glass region pill overlaid at top-left of each feed destination card. */
+.feed-card-region-badge { /* Begin rules for .feed-card-region-badge */
+    position: absolute; /* Overlay inside .feed-card-media */
+    top: 14px; /* Offset from top */
+    left: 14px; /* Offset from left */
+    z-index: 2; /* Above vignette scrim */
+    padding: 5px 12px; /* Pill padding */
+    border-radius: 999px; /* Full pill corners */
+    background: rgba(18, 16, 12, 0.78); /* Frosted obsidian backdrop */
+    border: 1px solid rgba(252, 209, 22, 0.50); /* Luminous gold ring */
+    color: #ffffff; /* Crisp white label */
+    font-size: 11px; /* Compact legible label */
+    font-weight: 700; /* Bold badge text */
+    backdrop-filter: blur(6px); /* Frosted glass blur */
+}
+
+/* Floating gold/emerald play-count badge overlaid at bottom-left of each cover photo. */
+.feed-card-play-badge { /* Begin rules for .feed-card-play-badge */
+    position: absolute; /* Overlay inside .feed-card-media */
+    left: 14px; /* Offset from left */
+    bottom: 14px; /* Offset from bottom */
+    z-index: 2; /* Above vignette scrim */
+    display: inline-flex; /* Align play icon and count */
+    align-items: center; /* Vertical center */
+    gap: 7px; /* Space between icon and text */
+    padding: 6px 14px; /* Comfortable badge padding */
+    border-radius: 999px; /* Full pill corners */
+    background: #FCD116; /* Vivid Ghana gold fill */
+    color: #12100c; /* High-contrast dark ink text */
+    font-size: 11px; /* Compact uppercase label */
+    font-weight: 800; /* Strong visual contrast */
+    letter-spacing: 0.10em; /* Clean tracking */
+    text-transform: uppercase; /* Uppercase counter text */
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28); /* Lift badge above photo */
 }
 
 /* Card body typography and spacing. */
 .experience-feed-page .destination-card-content { /* Begin rules for .experience-feed-page .destination-card-content */
-    padding: 24px; /* Set inner spacing (padding) to 24px */
+    display: flex; /* Flex column so button aligns cleanly at bottom */
+    flex-direction: column; /* Stack title, summary, and CTA */
+    flex: 1; /* Fill remaining card height evenly */
+    padding: 22px 24px 24px; /* Generous interior padding */
 }
 
 .experience-feed-page .destination-card-content h2 { /* Begin rules for .experience-feed-page .destination-card-content h2 */
@@ -123,51 +377,45 @@
     font-family: var(--f-display); /* Apply typeface family var(--f-display) */
     font-size: 28px; /* Set text size to 28px */
     font-weight: 500; /* Set font weight to 500 */
+    line-height: 1.12; /* Tight display title spacing */
 }
 
 .experience-feed-page .destination-card-content p { /* Begin rules for .experience-feed-page .destination-card-content p */
-    margin: 0 0 14px; /* Set outer spacing (margin) to 0 0 14px */
+    margin: 0 0 16px; /* Set outer spacing (margin) to 0 0 16px */
     color: var(--ink-soft); /* Set foreground text color to var(--ink-soft) */
     font-size: 14px; /* Set text size to 14px */
-    line-height: 1.7; /* Set line spacing ratio to 1.7 */
+    line-height: 1.68; /* Set line spacing ratio to 1.68 */
+    display: -webkit-box; /* Multi-line summary clamping */
+    -webkit-line-clamp: 3; /* Keep cards clean and uniform */
+    -webkit-box-orient: vertical; /* Vertical clamp axis */
+    overflow: hidden; /* Clip overflow text */
 }
 
-/* Soft gold badge showing how many approved experiences exist for a site. */
-.destination-experience-count { /* Begin rules for .destination-experience-count */
-    display: inline-block; /* Set layout display mode to inline-block */
-    padding: 5px 12px; /* Set inner spacing (padding) to 5px 12px */
-    background: var(--gold-soft); /* Set background fill to var(--gold-soft) */
-    color: #7c5607 !important; /* Set foreground text color to #7c5607 !important */
-    border-radius: 3px; /* Round element corners by 3px */
-    font-size: 11px !important; /* Set text size to 11px !important */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 0.16em; /* Adjust horizontal character tracking to 0.16em */
-    text-transform: uppercase; /* Transform text casing to uppercase */
-}
-
-/* Obsidian-to-gold button opening a destination's approved feed. */
+/* Vibrant emerald-to-gold button opening a destination's approved feed. */
 .destination-card .view-experiences-btn { /* Begin rules for .destination-card .view-experiences-btn */
     display: inline-flex; /* Set layout display mode to inline-flex */
     align-items: center; /* Align items along cross axis (center) */
     justify-content: center; /* Distribute items along main axis (center) */
-    margin-top: 8px; /* Add top outer spacing of 8px */
+    gap: 8px; /* Space between label and arrow */
+    margin-top: auto; /* Pin CTA cleanly to bottom of equal-height cards */
     padding: 12px 22px; /* Set inner spacing (padding) to 12px 22px */
-    background: var(--night); /* Set background fill to var(--night) */
-    color: var(--paper); /* Set foreground text color to var(--paper) */
-    border: 1px solid var(--night); /* Draw border around element (1px solid var(--night)) */
-    border-radius: var(--radius-sm); /* Round element corners by var(--radius-sm) */
+    background: #006B3F; /* Vibrant Ghana emerald button fill */
+    color: #ffffff; /* High-contrast white label */
+    border: 1px solid #006B3F; /* Matching emerald border */
+    border-radius: 8px; /* Modern rounded corners */
     text-decoration: none; /* Set text decoration style to none */
     font-size: 11px; /* Set text size to 11px */
-    font-weight: 600; /* Set font weight to 600 */
-    letter-spacing: 0.18em; /* Adjust horizontal character tracking to 0.18em */
+    font-weight: 700; /* Bold CTA text */
+    letter-spacing: 0.16em; /* Adjust horizontal character tracking */
     text-transform: uppercase; /* Transform text casing to uppercase */
-    transition: all var(--transition); /* Smoothly animate state changes (all var(--transition)) */
+    transition: all var(--transition); /* Smoothly animate state changes */
 }
 
 .destination-card .view-experiences-btn:hover { /* Begin rules for .destination-card .view-experiences-btn:hover */
-    background: var(--gold); /* Set background fill to var(--gold) */
-    border-color: var(--gold); /* Set border color to var(--gold) */
-    color: var(--night); /* Set foreground text color to var(--night) */
+    background: #FCD116; /* Vibrant Ghana gold hover fill */
+    border-color: #FCD116; /* Matching gold border */
+    color: #12100c; /* Crisp dark ink on gold */
+    transform: translateY(-2px); /* Subtle interactive hover lift */
 }
 
 /* 3. SELECTED DESTINATION FEED */
@@ -191,16 +439,79 @@
 /* Individual visitor experience card. */
 .experience-post { /* Begin rules for .experience-post */
     overflow: hidden; /* Handle overflowing content with hidden */
-    background: var(--surface); /* Set background fill to var(--surface) */
-    border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
-    border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
-    box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
-    transition: transform var(--transition), box-shadow var(--transition); /* Smoothly animate state changes (transform var(--transition), box-shadow var(--transition)) */
+    background: #ffffff; /* Crisp elevated white post card */
+    border: 1px solid rgba(27, 24, 19, 0.10); /* Refined warm hairline */
+    border-top: 4px solid #006B3F; /* Signature Ghana emerald top accent */
+    border-radius: 14px; /* Modern generous card corners */
+    box-shadow: 0 12px 28px rgba(18, 16, 12, 0.07); /* Layered soft shadow */
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition); /* Smooth card elevation */
 }
 
 .experience-post:hover { /* Begin rules for .experience-post:hover */
-    transform: translateY(-4px); /* Apply 2D geometric transform (translateY(-4px)) */
-    box-shadow: var(--shadow-calm-hover); /* Apply elevation shadow (var(--shadow-calm-hover)) */
+    transform: translateY(-5px); /* Elevated hover lift */
+    box-shadow: 0 22px 44px rgba(18, 16, 12, 0.14); /* Deepened hover shadow */
+    border-top-color: #FCD116; /* Shift top accent to Ghana gold on hover */
+}
+
+/* Floating media type badge (VIDEO / PHOTO / YOUTUBE) over top-left of media frame. */
+.post-media-badge { /* Begin rules for .post-media-badge */
+    position: absolute; /* Overlay inside .experience-media */
+    top: 12px; /* Offset from top */
+    left: 12px; /* Offset from left */
+    z-index: 3; /* Above video/image */
+    padding: 5px 11px; /* Pill badge padding */
+    border-radius: 999px; /* Pill shape */
+    background: rgba(18, 16, 12, 0.78); /* Dark frosted glass fill */
+    border: 1px solid rgba(252, 209, 22, 0.55); /* Gold border ring */
+    color: #FCD116; /* Vibrant gold label */
+    font-size: 10px; /* Compact uppercase badge text */
+    font-weight: 800; /* Crisp readability */
+    letter-spacing: 0.14em; /* Editorial tracking */
+    text-transform: uppercase; /* Uppercase type badge */
+    pointer-events: none; /* Never block video controls */
+}
+
+/* Contributor avatar initials circle + name & post date strip. */
+.post-author-row { /* Begin rules for .post-author-row */
+    display: flex; /* Align avatar circle beside author text */
+    align-items: center; /* Vertically center avatar and text */
+    gap: 11px; /* Gap between avatar and attribution */
+    padding-top: 12px; /* Spacing above author strip */
+    border-top: 1px solid var(--hairline); /* Divider line */
+}
+
+.post-author-avatar { /* Begin rules for .post-author-avatar */
+    width: 36px; /* Circular avatar width */
+    height: 36px; /* Circular avatar height */
+    flex-shrink: 0; /* Preserve circle shape */
+    border-radius: 50%; /* Perfect circle */
+    background: linear-gradient(135deg, #006B3F, #143324); /* Rich Ghanaian emerald gradient */
+    border: 2px solid #FCD116; /* Gold accent ring */
+    color: #ffffff; /* Crisp white initials */
+    display: grid; /* Center initials */
+    place-items: center; /* Exact centering */
+    font-size: 13px; /* Clear initials size */
+    font-weight: 800; /* Bold monogram */
+    letter-spacing: 0.04em; /* Slight tracking */
+}
+
+.post-author-meta { /* Begin rules for .post-author-meta */
+    display: flex; /* Stack contributor name over date */
+    flex-direction: column; /* Vertical alignment */
+    gap: 2px; /* Subtle spacing */
+    min-width: 0; /* Allow clean truncation/wrapping */
+}
+
+.post-author-name { /* Begin rules for .post-author-name */
+    color: var(--ink); /* High-contrast ink */
+    font-size: 13px; /* Crisp attribution size */
+    font-weight: 700; /* Bold contributor label */
+}
+
+.post-author-date { /* Begin rules for .post-author-date */
+    color: var(--ink-muted); /* Soft date label */
+    font-size: 11px; /* Compact timestamp */
+    letter-spacing: 0.06em; /* Clean date tracking */
 }
 
 /* Fixed-height dark media frame housing uploaded videos, images, or embeds. */
