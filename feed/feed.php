@@ -51,6 +51,11 @@ function feedMediaUrl($mediaPath)
         $mediaPath = substr($mediaPath, strlen('akwaaba/')); // Remove redundant 'akwaaba/' prefix before filesystem lookup
     }
 
+    // Allow database-backed serverless video URLs served via feed/media.php?id=<digits>.
+    if (preg_match('/^feed\/media\.php\?id=\d+$/', $mediaPath)) { // Match safe DB media stream path
+        return '/akwaaba/' . $mediaPath; // Return Range-enabled database video URL directly
+    }
+
     if (!(getenv('VERCEL') && str_starts_with($mediaPath, 'images/')) && !file_exists(__DIR__ . '/../' . $mediaPath)) { // Verify the referenced local media file exists on CDN or disk
         return ''; // Return empty string so the feed renders a clean placeholder instead of a broken media icon
     }

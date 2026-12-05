@@ -79,12 +79,18 @@ try { // Execute requested interaction safely
         $delStmt = $pdo->prepare("DELETE FROM posts WHERE id = ?"); // Prepare post deletion query
         $delStmt->execute([$postId]); // Execute parameterized delete
 
-        // Safely remove locally uploaded video file from disk if it resides inside uploads/.
+        // Safely remove locally uploaded video file from disk or database post_media blob.
         $rawMedia = ltrim(trim((string) ($postRow['media_url'] ?? '')), '/'); // Normalize stored media path
         if (strpos($rawMedia, 'akwaaba/') === 0) { // Strip optional app prefix if stored
             $rawMedia = substr($rawMedia, strlen('akwaaba/')); // Keep path relative to project root
         }
-        if ($rawMedia !== '' && !filter_var($rawMedia, FILTER_VALIDATE_URL)) { // Only clean up local non-URL files
+        if (preg_match('/^feed\/media\.php\?id=(\d+)$/', $rawMedia, $mediaMatch)) { // Clean up DB-stored serverless video blob
+            try {
+                $pdo->prepare("DELETE FROM post_media WHERE id = ?")->execute([(int) $mediaMatch[1]]); // Delete orphaned post_media row
+            } catch (Throwable $mediaDelEx) {
+                // Ignore if post_media table does not exist yet.
+            }
+        } elseif ($rawMedia !== '' && !filter_var($rawMedia, FILTER_VALIDATE_URL)) { // Only clean up local non-URL files
             $uploadsRoot = realpath(__DIR__ . '/../uploads'); // Resolve canonical uploads directory boundary
             $candidatePath = realpath(__DIR__ . '/../' . $rawMedia); // Resolve canonical path of stored media file
             if ($uploadsRoot !== false && $candidatePath !== false && str_starts_with($candidatePath, $uploadsRoot . DIRECTORY_SEPARATOR) && is_file($candidatePath)) { // Enforce strict confinement inside uploads/

@@ -237,96 +237,129 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
 
                     // =================================================
-                    // VIDEO STORAGE
+                    // VIDEO STORAGE (DISK ON XAMPP / DB BLOB ON VERCEL)
                     // =================================================
 
-                    // Define the folder where uploaded videos are stored.
-                    $uploadDirectory = __DIR__ . '/../uploads/videos/';
+                    // Define the folder where uploaded videos are stored on writable local servers.
+                    $uploadDirectory = __DIR__ . '/../uploads/videos/'; // Local disk directory for uploaded videos
+                    $useDatabaseStorage = (bool) getenv('VERCEL'); // Vercel serverless /var/task/user is read-only; store video in TiDB post_media
 
-                    // Create the folder if it does not exist.
-                    if (
-                        !is_dir($uploadDirectory) &&
-                        !mkdir($uploadDirectory, 0755, true)
-                    ) {
+                    if (!$useDatabaseStorage) { // Attempt local disk folder check/creation only on non-Vercel servers
+                        if (!is_dir($uploadDirectory) && !@mkdir($uploadDirectory, 0755, true)) { // Suppress warning if host filesystem is read-only
+                            $useDatabaseStorage = true; // Fall back seamlessly to database post_media storage
+                        } elseif (!is_writable($uploadDirectory)) { // Confirm local folder is writable
+                            $useDatabaseStorage = true; // Fall back to database storage when directory is read-only
+                        }
+                    }
 
-                        $message = 'Could not create the video upload folder.';
+                    $mediaPath = ''; // Will hold either 'uploads/videos/<file>' or 'feed/media.php?id=<id>'
+                    $destinationPath = ''; // Tracks local disk path for cleanup if posts INSERT fails
+                    $createdMediaId = 0; // Tracks post_media row ID for cleanup if posts INSERT fails
 
-                    } else {
-
-                        // Generate a random filename to prevent overwriting.
-                        $fileName = bin2hex(random_bytes(16))
-                            . '.'
-                            . $allowedTypes[$mimeType];
-
-                        $destinationPath = $uploadDirectory . $fileName;
-
-                        // Move the uploaded video into permanent storage.
-                        if (
-                            move_uploaded_file(
-                                $file['tmp_name'],
-                                $destinationPath
-                            )
-                        ) {
-
-                            // Store the relative path in the database.
-                            $mediaPath = 'uploads/videos/' . $fileName;
-
-                            // =================================================
-                            // SAVE EXPERIENCE POST
-                            // =================================================
-
-                            try {
-
-                                // Get the ID of the currently logged-in tourist.
-                                $userId = (int) $_SESSION['user_id'];
-
-                                // Save the experience for administrator review.
-                                $insertPost = $pdo->prepare(
-                                    "INSERT INTO posts
-                                        (user_id, site_id, post_type, media_url, caption, status)
-                                     VALUES
-                                        (?, ?, 'video', ?, ?, 'pending')"
+                    if ($useDatabaseStorage) { // Store video binary safely inside MySQL/TiDB post_media table
+                        $binaryVideo = @file_get_contents($file['tmp_name']); // Read verified uploaded video bytes
+                        if ($binaryVideo === false || strlen($binaryVideo) === 0) { // Ensure file bytes were read cleanly
+                            $message = 'Could not read the uploaded video. Please try again.'; // Friendly read error
+                        } else {
+                            try { // Ensure post_media table exists and save binary video record
+                                $pdo->exec( // Lazily create post_media table if not yet present in TiDB/MySQL
+                                    "CREATE TABLE IF NOT EXISTS post_media (
+                                        id INT AUTO_INCREMENT PRIMARY KEY,
+                                        mime_type VARCHAR(100) NOT NULL,
+                                        file_size INT UNSIGNED NOT NULL,
+                                        data LONGBLOB NOT NULL,
+                                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                                    ) ENGINE=InnoDB"
                                 );
-
-                                $insertPost->execute([
-                                    $userId,
-                                    $selectedSiteId,
-                                    $mediaPath,
-                                    $caption
+                                $storedMime = ($mimeType === 'video/x-matroska') ? 'video/webm' : $mimeType; // Normalize Matroska WebM MIME for Safari/Chrome playback
+                                $insertMedia = $pdo->prepare( // Insert validated video binary into post_media
+                                    "INSERT INTO post_media (mime_type, file_size, data) VALUES (?, ?, ?)"
+                                );
+                                $insertMedia->execute([ // Bind MIME type, byte length, and binary video payload
+                                    $storedMime, // Validated displayable MIME type
+                                    strlen($binaryVideo), // Exact byte length
+                                    $binaryVideo // Binary video content
                                 ]);
+                                $createdMediaId = (int) $pdo->lastInsertId(); // Retrieve new media record ID
+                                $mediaPath = 'feed/media.php?id=' . $createdMediaId; // Point post media_url to Range-enabled streaming endpoint
+                            } catch (PDOException $mediaEx) { // Handle DB blob insert failures gracefully
+                                error_log('Database video storage error: ' . $mediaEx->getMessage()); // Log technical detail privately
+                                $message = 'Could not save your video to cloud storage. Please try a shorter video clip or try again.'; // Friendly feedback
+                            }
+                        }
+                    } else { // Store uploaded video directly on writable local disk (XAMPP / VPS)
+                        // Generate a random filename to prevent overwriting.
+                        $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType]; // Random unique video filename
+                        $destinationPath = $uploadDirectory . $fileName; // Full local disk destination path
 
-                                // Report successful submission.
-                                $success = true;
+                        // Move the uploaded video into permanent local storage.
+                        if (move_uploaded_file($file['tmp_name'], $destinationPath)) { // Move temp file safely
+                            $mediaPath = 'uploads/videos/' . $fileName; // Store relative disk path in database
+                        } else {
+                            $message = 'Could not save the video. Please try again.'; // Report disk write failure
+                        }
+                    }
 
-                                $message = 'Thank you! Your video has been submitted. It will appear in the Experience Feed once approved.';
+                    if ($mediaPath !== '') { // Proceed to insert experience post once video storage succeeded
 
-                                // Clear the caption after successful submission.
-                                $caption = '';
+                        // =================================================
+                        // SAVE EXPERIENCE POST
+                        // =================================================
 
-                                // Generate a fresh security token.
-                                $_SESSION['experience_upload_csrf'] = bin2hex(random_bytes(32));
+                        try {
 
-                                $csrfToken = $_SESSION['experience_upload_csrf'];
+                            // Get the ID of the currently logged-in tourist.
+                            $userId = (int) $_SESSION['user_id'];
 
-                            } catch (PDOException $exception) {
+                            // Save the experience for administrator review.
+                            $insertPost = $pdo->prepare(
+                                "INSERT INTO posts
+                                    (user_id, site_id, post_type, media_url, caption, status)
+                                 VALUES
+                                    (?, ?, 'video', ?, ?, 'pending')"
+                            );
 
-                                // Remove the stored video if the database insert fails.
-                                if (file_exists($destinationPath)) {
-                                    unlink($destinationPath);
+                            $insertPost->execute([
+                                $userId,
+                                $selectedSiteId,
+                                $mediaPath,
+                                $caption
+                            ]);
+
+                            // Report successful submission.
+                            $success = true;
+
+                            $message = 'Thank you! Your video has been submitted. It will appear in the Experience Feed once approved.';
+
+                            // Clear the caption after successful submission.
+                            $caption = '';
+
+                            // Generate a fresh security token.
+                            $_SESSION['experience_upload_csrf'] = bin2hex(random_bytes(32));
+
+                            $csrfToken = $_SESSION['experience_upload_csrf'];
+
+                        } catch (PDOException $exception) {
+
+                            // Remove stored disk file or database media blob if the post insert fails.
+                            if ($destinationPath !== '' && file_exists($destinationPath)) { // Clean up local disk file on failure
+                                @unlink($destinationPath); // Delete orphaned local upload
+                            }
+                            if ($createdMediaId > 0) { // Clean up orphaned post_media blob on failure
+                                try {
+                                    $pdo->prepare("DELETE FROM post_media WHERE id = ?")->execute([$createdMediaId]); // Remove unused DB blob
+                                } catch (Throwable $cleanupEx) {
+                                    // Ignore cleanup failure cleanly.
                                 }
-
-                                // Record the technical error for debugging.
-                                error_log(
-                                    'Experience upload database error: ' .
-                                    $exception->getMessage()
-                                );
-
-                                $message = 'Could not save your experience. Please try again.';
                             }
 
-                        } else {
+                            // Record the technical error for debugging.
+                            error_log(
+                                'Experience upload database error: ' .
+                                $exception->getMessage()
+                            );
 
-                            $message = 'Could not save the video. Please try again.';
+                            $message = 'Could not save your experience. Please try again.';
                         }
                     }
                 }

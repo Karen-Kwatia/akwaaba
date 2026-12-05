@@ -110,12 +110,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $deletePost = $pdo->prepare("DELETE FROM posts WHERE id = ?"); // Prepare permanent SQL DELETE
                 $deletePost->execute([$postId]); // Execute parameterized delete
 
-                // Safely unlink local uploaded video file if confined within uploads/.
+                // Safely unlink local uploaded video file or delete matching database post_media blob.
                 $rawMedia = ltrim(trim((string) ($targetPost['media_url'] ?? '')), '/'); // Normalize media path
                 if (strpos($rawMedia, 'akwaaba/') === 0) { // Remove optional app prefix
                     $rawMedia = substr($rawMedia, strlen('akwaaba/')); // Keep relative path
                 }
-                if ($rawMedia !== '' && !filter_var($rawMedia, FILTER_VALIDATE_URL)) { // Restrict file cleanup to local paths
+                if (preg_match('/^feed\/media\.php\?id=(\d+)$/', $rawMedia, $mediaMatch)) { // Clean up DB-stored serverless video blob
+                    try {
+                        $pdo->prepare("DELETE FROM post_media WHERE id = ?")->execute([(int) $mediaMatch[1]]); // Delete orphaned post_media row
+                    } catch (Throwable $mediaDelEx) {
+                        // Ignore cleanly if post_media table does not exist yet.
+                    }
+                } elseif ($rawMedia !== '' && !filter_var($rawMedia, FILTER_VALIDATE_URL)) { // Restrict file cleanup to local paths
                     $uploadsRoot = realpath(__DIR__ . '/../uploads'); // Canonical uploads root
                     $candidatePath = realpath(__DIR__ . '/../' . $rawMedia); // Canonical target file path
                     if ($uploadsRoot !== false && $candidatePath !== false && str_starts_with($candidatePath, $uploadsRoot . DIRECTORY_SEPARATOR) && is_file($candidatePath)) { // Verify file lies inside uploads/
@@ -849,17 +855,14 @@ require_once __DIR__ . '/../includes/header.php';
                         <!-- Video preview. -->
                         <div>
 
+                            <!-- Direct src attribute lets browser honor exact Content-Type from feed/media.php, Cloudinary, or local files (MP4/MOV/WebM). -->
                             <video
                                 class="moderation-video-preview"
+                                src="<?= moderationEscape($videoUrl) ?>"
                                 controls
                                 playsinline
                                 preload="metadata"
                             >
-                                <source
-                                    src="<?= moderationEscape($videoUrl) ?>"
-                                    type="<?= moderationEscape($videoMimeType) ?>"
-                                >
-
                                 <?php echo ak360_t('video_not_supported'); // Output translated unsupported-video fallback ?>
                             </video>
 

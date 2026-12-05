@@ -701,3 +701,12 @@ CREATE TABLE IF NOT EXISTS php_sessions ( -- Persist PHP session payloads in MyS
     updated_at INT UNSIGNED NOT NULL, -- Unix timestamp of last session write
     INDEX idx_php_sessions_updated (updated_at) -- Index supporting garbage collection
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4; -- Use InnoDB with full UTF-8 support
+
+-- Create a table storing uploaded experience videos on read-only serverless hosts (e.g. Vercel without Cloudinary).
+CREATE TABLE IF NOT EXISTS post_media ( -- Store binary video blobs served via feed/media.php on serverless hosts
+    id INT AUTO_INCREMENT PRIMARY KEY, -- Unique media blob identifier
+    mime_type VARCHAR(100) NOT NULL, -- Validated video MIME type (video/mp4, video/webm, video/quicktime)
+    file_size INT UNSIGNED NOT NULL, -- Original uploaded file size in bytes
+    data LONGBLOB NOT NULL, -- Binary video payload streamed with HTTP Range support
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP -- Upload timestamp
+) ENGINE=InnoDB; -- Use InnoDB storage engine
