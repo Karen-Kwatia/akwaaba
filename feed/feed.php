@@ -51,7 +51,7 @@ function feedMediaUrl($mediaPath)
         $mediaPath = substr($mediaPath, strlen('akwaaba/')); // Remove redundant 'akwaaba/' prefix before filesystem lookup
     }
 
-    if (!file_exists(__DIR__ . '/../' . $mediaPath)) { // Verify the referenced local media file physically exists on disk
+    if (!(getenv('VERCEL') && str_starts_with($mediaPath, 'images/')) && !file_exists(__DIR__ . '/../' . $mediaPath)) { // Verify the referenced local media file exists on CDN or disk
         return ''; // Return empty string so the feed renders a clean placeholder instead of a broken media icon
     }
 
@@ -429,18 +429,17 @@ require_once __DIR__ . '/../includes/header.php';
 
                     $siteDescription = $site['description'] ?? '';
 
-                    // Resolve cover photo from site's cover_image column first, then fallback map.
+                    // Resolve cover photo from site's cover_image column first, then fallback map (Vercel CDN-aware).
+                    $isFeedVercelCdn = (bool) getenv('VERCEL'); // Static images/ live on Vercel edge CDN
                     $dbCover = ltrim(trim((string) ($site['cover_image'] ?? '')), '/'); // Normalize DB cover_image path
-                    $coverImage = ($dbCover !== '' && file_exists(__DIR__ . '/../' . $dbCover)) // Check DB cover photo first
+                    $coverImage = ($dbCover !== '' && (($isFeedVercelCdn && str_starts_with($dbCover, 'images/')) || file_exists(__DIR__ . '/../' . $dbCover))) // Check DB cover photo first
                         ? $dbCover // Use verified database cover_image (supports all 7 sites!)
                         : ($destinationImages[$siteId] ?? null); // Fallback to legacy map
 
-                    // Check whether the photograph exists.
-                    $imageExists = (
+                    // Check whether the photograph exists on CDN or disk.
+                    $imageExists = ( // Confirm resolved image is reachable
                         $coverImage !== null &&
-                        file_exists(
-                            __DIR__ . '/../' . $coverImage
-                        )
+                        (($isFeedVercelCdn && str_starts_with($coverImage, 'images/')) || file_exists(__DIR__ . '/../' . $coverImage))
                     );
 
                     // Retrieve the approved experience count.

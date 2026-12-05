@@ -159,9 +159,10 @@ try { // Query site_panoramas table ordered by sort_order
     );
     $panoStmt->execute([$activeSiteId]); // Bind active destination ID
     $dbRows = $panoStmt->fetchAll(PDO::FETCH_ASSOC); // Fetch ordered panorama records
+    $isVercelCdn = (bool) getenv('VERCEL'); // On Vercel, static images/ panoramas are served from edge CDN
     foreach ($dbRows as $idx => $dbPano) { // Build each interactive 3D spatial viewpoint
         $relFile = ltrim(trim((string) $dbPano['image_path']), '/'); // Normalize relative image path
-        if ($relFile === '' || !file_exists(__DIR__ . '/' . $relFile)) { // Verify file exists physically
+        if ($relFile === '' || (!( $isVercelCdn && str_starts_with($relFile, 'images/')) && !file_exists(__DIR__ . '/' . $relFile))) { // Verify file exists on CDN or disk
             continue; // Skip missing panorama asset
         }
 
@@ -201,9 +202,10 @@ try { // Query site_panoramas table ordered by sort_order
 // Resolve a real destination photograph from site_images to preview the Live Google Street View 360° card.
 $streetViewThumb = $walkthroughScenes[0]['src'] ?? ''; // Fallback preview thumbnail if gallery is empty
 try { // Query site_images for the active destination's primary gallery photograph
+    $isVercelThumbCdn = (bool) getenv('VERCEL'); // Static images/ are served by Vercel edge CDN
     foreach (getSiteImages($activeSiteId) as $galleryImg) { // Inspect each gallery image row in order
         $galPath = ltrim(trim((string) ($galleryImg['image_path'] ?? '')), '/'); // Normalize relative path
-        if ($galPath !== '' && file_exists(__DIR__ . '/' . $galPath)) { // Verify image exists on disk
+        if ($galPath !== '' && (($isVercelThumbCdn && str_starts_with($galPath, 'images/')) || file_exists(__DIR__ . '/' . $galPath))) { // Verify image exists on CDN or disk
             $streetViewThumb = '/akwaaba/' . $galPath; // Use real destination photo for the Street View card
             break; // Stop after finding the primary photo
         }

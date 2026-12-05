@@ -60,6 +60,9 @@ $isRegisterNav = $headerCurrentPage === 'register.php'; // True when viewing the
     <!-- Load the shared Akwaaba 360 base stylesheet and Calm Premium design system with automatic cache-busting. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Load editorial Google Fonts asynchronously without blocking first paint. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap"></noscript>
     <link rel="stylesheet" href="/akwaaba/assets/css/style.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
     <link rel="stylesheet" href="/akwaaba/assets/css/calm.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/calm.css'); ?>">
 

@@ -23,10 +23,10 @@ if (isset($_SESSION['user_role']) && $_SESSION['user_role'] !== 'tourist') { // 
 }
 
 // Helper to resolve a verified local cover photo URL for any destination row.
-function bookingSitePhotoUrl(array $siteRow): string // Resolve existing local image URL for a site
+function bookingSitePhotoUrl(array $siteRow): string // Resolve existing local or CDN image URL for a site
 {
     $cover = ltrim(trim((string) ($siteRow['cover_image'] ?? '')), '/'); // Normalize cover_image path
-    if ($cover !== '' && file_exists(__DIR__ . '/../' . $cover)) { // Verify cover exists on disk
+    if ($cover !== '' && ((getenv('VERCEL') && str_starts_with($cover, 'images/')) || file_exists(__DIR__ . '/../' . $cover))) { // Verify cover exists on CDN or disk
         return '/akwaaba/' . $cover; // Return web-accessible cover URL
     }
     return '/akwaaba/images/home/cc_hero.jpg'; // Graceful photographic fallback

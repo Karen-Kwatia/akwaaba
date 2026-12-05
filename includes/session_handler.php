@@ -3,35 +3,37 @@
 // AKWAABA 360
 // MYSQL-BACKED PHP SESSION HANDLER (FOR VERCEL SERVERLESS)
 // Persists PHP $_SESSION data in MySQL (php_sessions)
-// when running on Vercel so logins, CSRF tokens, and
-// language selections survive across serverless requests.
+// without per-request DDL overhead or redundant writes
+// when session data has not changed during a page view.
 // =====================================================
 
 if (!class_exists('AkwaabaDbSessionHandler')) { // Declare session handler class once
     class AkwaabaDbSessionHandler implements SessionHandlerInterface // Implement PHP standard session handler
     {
         private PDO $pdo; // Active PDO database connection
+        private ?string $lastReadId = null; // Track session ID read during this request
+        private ?string $lastReadData = null; // Track session payload to skip unchanged writes
 
         public function __construct(PDO $pdo) // Accept shared PDO connection
         {
             $this->pdo = $pdo; // Store PDO handle
         }
 
-        public function open(string $path, string $name): bool // Ensure php_sessions table exists on open
+        private function ensureTableExists(): void // Lazily create php_sessions only when SQLSTATE 42S02 occurs
         {
-            try { // Auto-create php_sessions table safely if missing
-                $this->pdo->exec( // Create session table with InnoDB engine
-                    "CREATE TABLE IF NOT EXISTS php_sessions (
-                        id VARCHAR(128) NOT NULL PRIMARY KEY,
-                        data MEDIUMTEXT NOT NULL,
-                        updated_at INT UNSIGNED NOT NULL,
-                        INDEX idx_php_sessions_updated (updated_at)
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-                );
-            } catch (Throwable $e) { // Log any creation error without crashing
-                error_log('Session table init error: ' . $e->getMessage()); // Record detail privately
-            }
-            return true; // Indicate session storage opened cleanly
+            $this->pdo->exec( // Create session table with InnoDB engine
+                "CREATE TABLE IF NOT EXISTS php_sessions (
+                    id VARCHAR(128) NOT NULL PRIMARY KEY,
+                    data MEDIUMTEXT NOT NULL,
+                    updated_at INT UNSIGNED NOT NULL,
+                    INDEX idx_php_sessions_updated (updated_at)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+            );
+        }
+
+        public function open(string $path, string $name): bool // Zero-query open() to eliminate per-request DDL latency
+        {
+            return true; // Assume php_sessions exists (created lazily if missing)
         }
 
         public function close(): bool // Nothing to close on shared PDO connection
@@ -46,30 +48,70 @@ if (!class_exists('AkwaabaDbSessionHandler')) { // Declare session handler class
                 $stmt = $this->pdo->prepare("SELECT data FROM php_sessions WHERE id = ? LIMIT 1"); // Prepare read query
                 $stmt->execute([$id]); // Bind session ID
                 $row = $stmt->fetch(PDO::FETCH_ASSOC); // Fetch session row
-                return is_array($row) && isset($row['data']) ? (string) $row['data'] : ''; // Return payload or empty string
-            } catch (Throwable $e) { // Fail gracefully to empty session
-                error_log('Session read error: ' . $e->getMessage()); // Log privately
+                $payload = (is_array($row) && isset($row['data'])) ? (string) $row['data'] : ''; // Extract payload or empty string
+                $this->lastReadId = $id; // Remember session ID read
+                $this->lastReadData = $payload; // Remember initial payload to detect changes
+                return $payload; // Return serialized session string
+            } catch (PDOException $e) { // Lazily create php_sessions only if table is missing (42S02)
+                if ((string) $e->getCode() === '42S02') { // Table does not exist yet
+                    try { // Create table once and return empty session
+                        $this->ensureTableExists(); // Bootstrap php_sessions lazily
+                    } catch (Throwable $ignore) { // Ignore creation failure cleanly
+                        error_log('Session table init error: ' . $ignore->getMessage()); // Log privately
+                    }
+                } else { // Log unexpected DB read error
+                    error_log('Session read error: ' . $e->getMessage()); // Log privately
+                }
+                $this->lastReadId = $id; // Track session ID
+                $this->lastReadData = ''; // Track empty payload
                 return ''; // Return empty string
             }
         }
 
-        public function write(string $id, string $data): bool // Save or update serialized session data
+        public function write(string $id, string $data): bool // Persist session only when payload changed or is new
         {
-            try { // Upsert session row with current Unix timestamp
+            if ($this->lastReadId === $id && $this->lastReadData === $data) { // Skip redundant DB round trip on read-only clicks
+                return true; // Nothing changed — avoid unnecessary INSERT/UPDATE latency
+            }
+            if ($data === '' && $this->lastReadData === '') { // Do not write empty anonymous guest sessions to MySQL
+                return true; // Skip empty guest session write
+            }
+            try { // Upsert changed session row with current Unix timestamp
                 $stmt = $this->pdo->prepare( // Prepare atomic upsert statement
                     "INSERT INTO php_sessions (id, data, updated_at)
                      VALUES (?, ?, ?)
                      ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)"
                 );
-                return $stmt->execute([$id, $data, time()]); // Persist session data
-            } catch (Throwable $e) { // Log write error cleanly
-                error_log('Session write error: ' . $e->getMessage()); // Log privately
+                $ok = $stmt->execute([$id, $data, time()]); // Persist updated session data
+                if ($ok) { // Update cached snapshot after successful write
+                    $this->lastReadId = $id; // Sync cached ID
+                    $this->lastReadData = $data; // Sync cached payload
+                }
+                return $ok; // Return write status
+            } catch (PDOException $e) { // Auto-create table once if 42S02 occurs on first write
+                if ((string) $e->getCode() === '42S02') { // Missing php_sessions table
+                    try { // Create table and retry write once
+                        $this->ensureTableExists(); // Create php_sessions table
+                        $retry = $this->pdo->prepare( // Retry upsert statement
+                            "INSERT INTO php_sessions (id, data, updated_at)
+                             VALUES (?, ?, ?)
+                             ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)"
+                        );
+                        return $retry->execute([$id, $data, time()]); // Retry persistence
+                    } catch (Throwable $ignore) { // Log failure cleanly
+                        error_log('Session retry write error: ' . $ignore->getMessage()); // Log privately
+                    }
+                } else { // Log write failure
+                    error_log('Session write error: ' . $e->getMessage()); // Log privately
+                }
                 return false; // Signal failure
             }
         }
 
         public function destroy(string $id): bool // Delete a destroyed session row
         {
+            $this->lastReadId = null; // Clear cached session ID
+            $this->lastReadData = null; // Clear cached session data
             try { // Remove session record from MySQL
                 $stmt = $this->pdo->prepare("DELETE FROM php_sessions WHERE id = ?"); // Prepare delete statement
                 return $stmt->execute([$id]); // Execute parameterized delete

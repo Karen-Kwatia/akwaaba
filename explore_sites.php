@@ -70,14 +70,16 @@ function resolveSiteCoverImage(array $site, array $destinationImages): ?string /
 {
     $siteId = (int) ($site['id'] ?? 0); // Cast site ID to an integer for safe map and DB lookups
 
+    $isVercelCdn = (bool) getenv('VERCEL'); // On Vercel, static images/ are served from edge CDN outside the PHP Lambda bundle
+
     // 1. Check configured destination image map.
-    if (isset($destinationImages[$siteId]) && file_exists(__DIR__ . '/' . $destinationImages[$siteId])) { // Confirm mapped cover photo exists on disk
+    if (isset($destinationImages[$siteId]) && (($isVercelCdn && str_starts_with($destinationImages[$siteId], 'images/')) || file_exists(__DIR__ . '/' . $destinationImages[$siteId]))) { // Confirm mapped cover photo exists on CDN or disk
         return $destinationImages[$siteId]; // Return mapped cover image path
     }
 
-    // 2. Check the site's cover_image column if it exists on disk.
+    // 2. Check the site's cover_image column if it exists on CDN or disk.
     $cover = ltrim(trim((string) ($site['cover_image'] ?? '')), '/'); // Normalize stored cover_image path
-    if ($cover !== '' && file_exists(__DIR__ . '/' . $cover)) { // Verify cover_image file exists locally
+    if ($cover !== '' && (($isVercelCdn && str_starts_with($cover, 'images/')) || file_exists(__DIR__ . '/' . $cover))) { // Verify cover_image exists on CDN or disk
         return $cover; // Return database cover image path
     }
 
@@ -86,7 +88,7 @@ function resolveSiteCoverImage(array $site, array $destinationImages): ?string /
         $gallery = getSiteImages($siteId); // Load gallery rows for this destination
         foreach ($gallery as $img) { // Check each gallery image in sort order
             $path = ltrim(trim((string) ($img['image_path'] ?? '')), '/'); // Normalize gallery image path
-            if ($path !== '' && file_exists(__DIR__ . '/' . $path)) { // Confirm gallery photo exists on disk
+            if ($path !== '' && (($isVercelCdn && str_starts_with($path, 'images/')) || file_exists(__DIR__ . '/' . $path))) { // Confirm gallery photo exists on CDN or disk
                 return $path; // Return first valid gallery photo path
             }
         }

@@ -32,6 +32,10 @@ function destinationLocalFileExists($path) // Verify a stored relative image pat
         $clean = substr($clean, strlen('akwaaba/')); // Strip the leading 'akwaaba/' prefix for filesystem lookup
     }
 
+    if (getenv('VERCEL') && str_starts_with($clean, 'images/')) { // On Vercel CDN, static images/ are served from edge outside the PHP Lambda bundle
+        return true; // Trust verified static images/ path served by Vercel CDN
+    }
+
     return file_exists(__DIR__ . '/' . $clean); // Return true only when the file is physically present on disk
 }
 

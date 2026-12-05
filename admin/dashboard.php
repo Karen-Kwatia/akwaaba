@@ -22,11 +22,18 @@ $statUsers = 0; // Total registered users
 $statSites = 0; // Total active tourist sites
 $statBookings = 0; // Total tour reservations
 $statPendingMod = 0; // Pending Experience Feed uploads awaiting moderation
-try { // Query live counts cleanly
-    $statUsers = (int) $pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(); // Count users
-    $statSites = (int) $pdo->query("SELECT COUNT(*) FROM sites WHERE status = 'active'")->fetchColumn(); // Count active sites
-    $statBookings = (int) $pdo->query("SELECT COUNT(*) FROM bookings")->fetchColumn(); // Count bookings
-    $statPendingMod = (int) $pdo->query("SELECT COUNT(*) FROM posts WHERE status = 'pending'")->fetchColumn(); // Count pending posts
+try { // Query all 4 live platform KPIs in a single SQL round trip for speed
+    $kpiRow = $pdo->query( // Aggregate users, active sites, bookings, and pending posts in 1 query
+        "SELECT
+            (SELECT COUNT(*) FROM users) AS u_cnt,
+            (SELECT COUNT(*) FROM sites WHERE status = 'active') AS s_cnt,
+            (SELECT COUNT(*) FROM bookings) AS b_cnt,
+            (SELECT COUNT(*) FROM posts WHERE status = 'pending') AS p_cnt"
+    )->fetch(PDO::FETCH_ASSOC) ?: []; // Fetch aggregated row
+    $statUsers = (int) ($kpiRow['u_cnt'] ?? 0); // Total users count
+    $statSites = (int) ($kpiRow['s_cnt'] ?? 0); // Active sites count
+    $statBookings = (int) ($kpiRow['b_cnt'] ?? 0); // Total bookings count
+    $statPendingMod = (int) ($kpiRow['p_cnt'] ?? 0); // Pending moderation posts count
 } catch (Throwable $e) { // Keep default zeros on error
     error_log('Admin dashboard stats error: ' . $e->getMessage()); // Log privately
 }

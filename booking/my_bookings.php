@@ -23,10 +23,10 @@ $errorMessage = $_SESSION['booking_error'] ?? ''; // Error flash
 unset($_SESSION['booking_success'], $_SESSION['booking_error']); // Show once
 
 // Helper to resolve a verified destination thumbnail URL for each booking card.
-function myBookingPhotoUrl(?string $coverPath): string // Resolve verified local image path
+function myBookingPhotoUrl(?string $coverPath): string // Resolve verified local or CDN image path
 {
     $rel = ltrim(trim((string) $coverPath), '/'); // Normalize stored path
-    if ($rel !== '' && file_exists(__DIR__ . '/../' . $rel)) { // Confirm file exists locally
+    if ($rel !== '' && ((getenv('VERCEL') && str_starts_with($rel, 'images/')) || file_exists(__DIR__ . '/../' . $rel))) { // Confirm file exists on CDN or locally
         return '/akwaaba/' . $rel; // Return web-accessible photo URL
     }
     return '/akwaaba/images/home/cc_hero.jpg'; // Photographic fallback

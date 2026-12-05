@@ -41,20 +41,20 @@ $upcomingCount = 0; // Active future reservations count
 $completedCount = 0; // Completed tour count
 $stampsCount = 0; // Heritage Passport stamps earned
 $activeSitesCount = 0; // Active Ghanaian destinations count
-try { // Query live summary numbers safely
-    $st1 = $pdo->prepare("SELECT COUNT(*) FROM bookings b INNER JOIN tour_slots ts ON ts.id = b.slot_id WHERE b.user_id = ? AND b.status IN ('pending','confirmed') AND TIMESTAMP(ts.tour_date, ts.start_time) > NOW()"); // Upcoming bookings query
-    $st1->execute([$userId]); // Bind user ID
-    $upcomingCount = (int) $st1->fetchColumn(); // Read count
-
-    $st2 = $pdo->prepare("SELECT COUNT(*) FROM bookings WHERE user_id = ? AND status = 'completed'"); // Completed bookings query
-    $st2->execute([$userId]); // Bind user ID
-    $completedCount = (int) $st2->fetchColumn(); // Read count
-
-    $st3 = $pdo->prepare("SELECT COUNT(*) FROM stamps WHERE user_id = ?"); // Heritage stamps query
-    $st3->execute([$userId]); // Bind user ID
-    $stampsCount = (int) $st3->fetchColumn(); // Read count
-
-    $activeSitesCount = (int) $pdo->query("SELECT COUNT(*) FROM sites WHERE status = 'active'")->fetchColumn(); // Count active destinations
+try { // Query all 4 live summary numbers in a single SQL round trip for speed
+    $kpiStmt = $pdo->prepare( // Batch upcoming, completed, stamps, and active site counts into 1 query
+        "SELECT
+            (SELECT COUNT(*) FROM bookings b INNER JOIN tour_slots ts ON ts.id = b.slot_id WHERE b.user_id = ? AND b.status IN ('pending','confirmed') AND TIMESTAMP(ts.tour_date, ts.start_time) > NOW()) AS upcoming_cnt,
+            (SELECT COUNT(*) FROM bookings WHERE user_id = ? AND status = 'completed') AS completed_cnt,
+            (SELECT COUNT(*) FROM stamps WHERE user_id = ?) AS stamps_cnt,
+            (SELECT COUNT(*) FROM sites WHERE status = 'active') AS sites_cnt"
+    );
+    $kpiStmt->execute([$userId, $userId, $userId]); // Bind user ID for personal subqueries
+    $kpiRow = $kpiStmt->fetch(PDO::FETCH_ASSOC) ?: []; // Fetch single aggregated row
+    $upcomingCount = (int) ($kpiRow['upcoming_cnt'] ?? 0); // Read upcoming bookings count
+    $completedCount = (int) ($kpiRow['completed_cnt'] ?? 0); // Read completed bookings count
+    $stampsCount = (int) ($kpiRow['stamps_cnt'] ?? 0); // Read Heritage Passport stamps count
+    $activeSitesCount = (int) ($kpiRow['sites_cnt'] ?? 0); // Read active destinations count
 } catch (Throwable $e) { // Keep zeros gracefully on DB error
     error_log('Tourist dashboard stats error: ' . $e->getMessage()); // Log privately
 }
