@@ -1097,8 +1097,8 @@ require_once __DIR__ . '/../includes/header.php';
 })();
 </script>
 
-<!-- Load the existing Experience Feed JavaScript. -->
-<script src="/akwaaba/feed/feed.js"></script>
+<!-- Load the existing Experience Feed JavaScript with content-hash cache busting. -->
+<script src="/akwaaba/feed/feed.js?v=<?php echo substr((string) (@md5_file(__DIR__ . '/feed.js') ?: '1'), 0, 10); // Content hash for feed.js ?>"></script>
 
 <?php
 

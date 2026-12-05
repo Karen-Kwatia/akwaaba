@@ -582,7 +582,7 @@ window.AK360_VIRTUAL_TOUR = <?php echo json_encode([ // Serialize spatial tour c
 
 <!-- Load Three.js WebGL library from cdnjs and mount the Photorealistic 3D Spatial Walkthrough engine with cache-busting. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/akwaaba/assets/js/virtual-tour-3d.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/virtual-tour-3d.js'); ?>"></script>
+<script src="/akwaaba/assets/js/virtual-tour-3d.js?v=<?php echo substr((string) (@md5_file(__DIR__ . '/assets/js/virtual-tour-3d.js') ?: '1'), 0, 10); // Content hash for instant Vercel cache refresh ?>"></script>
 
 <?php
 // Load the shared website footer and close the HTML document.

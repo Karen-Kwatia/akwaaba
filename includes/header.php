@@ -63,13 +63,14 @@ $isRegisterNav = $headerCurrentPage === 'register.php'; // True when viewing the
     <!-- Load editorial Google Fonts asynchronously without blocking first paint. -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@400;500;600;700&display=swap"></noscript>
-    <link rel="stylesheet" href="/akwaaba/assets/css/style.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
-    <link rel="stylesheet" href="/akwaaba/assets/css/calm.css?v=<?php echo (int) @filemtime(__DIR__ . '/../assets/css/calm.css'); ?>">
+    <!-- Content-hash asset versioning guarantees instant cache refresh on Vercel Lambda where filemtime() stays constant. -->
+    <link rel="stylesheet" href="/akwaaba/assets/css/style.css?v=<?php echo substr((string) (@md5_file(__DIR__ . '/../assets/css/style.css') ?: '1'), 0, 10); // Content hash for style.css ?>">
+    <link rel="stylesheet" href="/akwaaba/assets/css/calm.css?v=<?php echo substr((string) (@md5_file(__DIR__ . '/../assets/css/calm.css') ?: '1'), 0, 10); // Content hash for calm.css ?>">
 
     <?php if ($isExperiencePage): ?>
 
         <!-- Load additional styles for the Experience Feed, upload, and capture pages. -->
-        <link rel="stylesheet" href="/akwaaba/feed/feed.css?v=<?php echo (int) @filemtime(__DIR__ . '/../feed/feed.css'); ?>">
+        <link rel="stylesheet" href="/akwaaba/feed/feed.css?v=<?php echo substr((string) (@md5_file(__DIR__ . '/../feed/feed.css') ?: '1'), 0, 10); // Content hash for feed.css ?>">
 
     <?php endif; ?>
 
