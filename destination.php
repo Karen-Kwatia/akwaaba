@@ -328,6 +328,32 @@ if (
         '&output=embed';
 }
 
+// Compute hero banner photograph, starting ticket price, and live average visitor rating.
+$heroCoverUrl = '/akwaaba/images/home/cc_hero.jpg'; // Default fallback photographic hero background
+if ($site && !empty($site['cover_image']) && destinationLocalFileExists($site['cover_image'])) { // Prefer verified site cover_image
+    $heroCoverUrl = destinationImageUrl($site['cover_image']); // Use site's primary cover photo
+} elseif (!empty($siteImages[0]['image_path'])) { // Fall back to first verified gallery image
+    $heroCoverUrl = destinationImageUrl($siteImages[0]['image_path']); // Use first gallery image
+}
+
+$minTicketPrice = null; // Lowest admission rate for quick-fact chip
+foreach ($sitePrices as $spRow) { // Find minimum admission price in GHS
+    $pVal = (float) ($spRow['price_ghs'] ?? 0); // Cast price to float
+    if ($minTicketPrice === null || $pVal < $minTicketPrice) { // Track lowest ticket price
+        $minTicketPrice = $pVal; // Save starting rate
+    }
+}
+
+$reviewCount = count($siteReviews); // Total visitor reviews count
+$avgRating = 0.0; // Average star rating (0 when no reviews yet)
+if ($reviewCount > 0) { // Calculate live mean rating out of 5
+    $ratingSum = 0; // Accumulate star ratings
+    foreach ($siteReviews as $rvRow) { // Sum every review rating
+        $ratingSum += (int) ($rvRow['rating'] ?? 5); // Add integer rating
+    }
+    $avgRating = round($ratingSum / $reviewCount, 1); // Round to 1 decimal place
+}
+
 // =====================================================
 // LOAD THE SHARED WEBSITE HEADER
 // =====================================================
@@ -643,6 +669,85 @@ require_once __DIR__ . '/includes/header.php';
     }
 }
 
+/* =====================================================
+   VIBRANT INTERACTIVE DESTINATION SHOWCASE ENHANCEMENTS
+   ===================================================== */
+
+/* Cinematic photographic hero banner with Ghana flag animated bottom stripe. */
+.dest-hero { position: relative; overflow: hidden; border-radius: 14px; padding: 48px 46px 42px; margin-bottom: 24px; background: linear-gradient(122deg, rgba(18, 16, 12, 0.90) 0%, rgba(20, 51, 36, 0.80) 56%, rgba(181, 72, 42, 0.66) 100%), var(--dest-hero-img) center/cover no-repeat; color: #f4ede1; box-shadow: 0 24px 52px rgba(18, 16, 12, 0.24); } /* Rich full-bleed hero */
+.dest-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: linear-gradient(90deg, #CE1126 0%, #FCD116 33%, #006B3F 66%, #CE1126 100%); background-size: 200% 100%; animation: ak360GhanaRibbonSlide 4.5s linear infinite; } /* Animated Ghana flag accent bar */
+.dest-hero-badges { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; } /* Category, region & rating badge row */
+.dest-hero-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; background: rgba(18, 16, 12, 0.72); border: 1px solid rgba(252, 209, 22, 0.52); color: #FCD116; backdrop-filter: blur(6px); } /* Gold-bordered dark glass pill */
+.dest-hero-pill--rating { background: rgba(252, 209, 22, 0.18); border-color: #FCD116; color: #ffffff; text-decoration: none; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; } /* Clickable rating badge */
+.dest-hero-pill--rating:hover { transform: translateY(-2px); background: rgba(252, 209, 22, 0.30); } /* Rating hover lift */
+.dest-hero h1 { margin: 0 0 14px; color: #ffffff; font-family: var(--f-display); font-size: clamp(36px, 5.4vw, 58px); font-weight: 400; line-height: 1.06; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); } /* Dramatic destination headline */
+.dest-hero-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin: 22px 0 26px; } /* Hero quick-facts glass strip */
+.dest-hero-fact { padding: 13px 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.18); backdrop-filter: blur(8px); } /* Individual glass fact card */
+.dest-hero-fact span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #FCD116; margin-bottom: 4px; } /* Fact label */
+.dest-hero-fact strong { display: block; font-size: 14px; font-weight: 600; color: #ffffff; line-height: 1.35; } /* Fact value */
+.dest-hero .destination-booking-action { margin-top: 8px; } /* Hero CTA spacing */
+.dest-hero .destination-booking-button { background: #FCD116; color: #12100c; border: 0; font-weight: 700; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); } /* High-contrast gold primary CTA */
+.dest-hero .destination-booking-button:hover { background: #ffffff; color: #12100c; transform: translateY(-2px); } /* Primary CTA hover */
+.dest-hero .destination-feed-button { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.42); backdrop-filter: blur(6px); } /* Glass secondary CTA */
+.dest-hero .destination-feed-button:hover { background: #006B3F; border-color: #006B3F; color: #ffffff; transform: translateY(-2px); } /* Secondary hover */
+.dest-hero .destination-experience-button { background: #CE1126; color: #ffffff; border: 0; } /* Vivid Ghana red share CTA */
+.dest-hero .destination-experience-button:hover { background: #a80d1e; transform: translateY(-2px); } /* Share hover */
+
+/* Sticky horizontal quick-jump navigation pill bar. */
+.dest-jump-nav { position: sticky; top: 76px; z-index: 40; display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; margin: 0 0 32px; border-radius: 10px; background: rgba(251, 248, 242, 0.94); border: 1px solid var(--hairline); box-shadow: 0 10px 28px rgba(18, 16, 12, 0.08); backdrop-filter: blur(10px); -webkit-overflow-scrolling: touch; } /* Sticky section nav bar */
+.dest-jump-link { flex: 0 0 auto; padding: 8px 15px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink); background: #ffffff; border: 1px solid rgba(27, 24, 19, 0.12); text-decoration: none; transition: all 0.18s ease; } /* Individual jump pill */
+.dest-jump-link:hover, .dest-jump-link.is-active { background: #006B3F; border-color: #006B3F; color: #ffffff; transform: translateY(-1px); } /* Active/hover pill */
+
+/* Elevated section card panels replacing flat transparent sections. */
+.destination-section { padding: 30px 32px; margin-bottom: 28px; border-radius: 12px; background: #ffffff; border: 1px solid var(--hairline); box-shadow: 0 12px 30px rgba(18, 16, 12, 0.05); scroll-margin-top: 145px; } /* Crisp white editorial section card */
+.destination-section h2 { display: flex; align-items: center; gap: 10px; margin-top: 0; padding-bottom: 14px; border-bottom: 2px solid #f0e7d8; position: relative; } /* Section heading with subtle underline */
+.destination-section h2::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 64px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #CE1126, #FCD116, #006B3F); } /* Ghana tricolor heading rule */
+
+/* Interactive zoomable gallery cards with hover lens pill. */
+.dest-gallery-item { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid var(--hairline); background: #12100c; cursor: zoom-in; margin: 0; box-shadow: 0 10px 24px rgba(18, 16, 12, 0.08); transition: transform 0.24s ease, box-shadow 0.24s ease; } /* Clickable gallery tile */
+.dest-gallery-item:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(18, 16, 12, 0.18); } /* Gallery hover lift */
+.dest-gallery-item img { width: 100%; height: 245px; object-fit: cover; display: block; transition: transform 0.45s ease; } /* Crisp gallery photo */
+.dest-gallery-item:hover img { transform: scale(1.06); } /* Smooth zoom on hover */
+.dest-gallery-zoom-pill { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(18, 16, 12, 0.78); border: 1px solid rgba(252, 209, 22, 0.65); color: #FCD116; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.92; transition: transform 0.2s ease; } /* Zoom badge */
+.dest-gallery-item figcaption { padding: 11px 14px; background: #fbf8f2; color: var(--ink-soft); font-size: 13px; font-weight: 500; } /* Clean caption bar */
+
+/* Full-screen Interactive Lightbox overlay. */
+.dest-lightbox { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: rgba(12, 10, 8, 0.94); backdrop-filter: blur(8px); } /* Fullscreen dark modal */
+.dest-lightbox[hidden] { display: none !important; } /* Keep hidden until opened */
+.dest-lightbox-img { max-width: min(92vw, 1080px); max-height: 74vh; border-radius: 10px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); object-fit: contain; } /* Centered large photo */
+.dest-lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(92vw, 900px); margin-top: 16px; color: #f4ede1; font-size: 14px; } /* Caption & controls strip */
+.dest-lightbox-btn { padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(252, 209, 22, 0.55); background: rgba(255, 255, 255, 0.12); color: #ffffff; font-weight: 700; cursor: pointer; } /* Lightbox nav button */
+.dest-lightbox-btn:hover { background: #FCD116; color: #12100c; } /* Gold hover */
+
+/* Interactive Ticket Price Cards + Live Trip Cost Calculator. */
+.dest-price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; } /* Ticket cards grid */
+.dest-price-card { padding: 20px; border-radius: 10px; background: linear-gradient(180deg, #ffffff 0%, #fbf7ef 100%); border: 1px solid var(--hairline); border-top: 4px solid #006B3F; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 20px rgba(18, 16, 12, 0.05); transition: transform 0.2s ease, border-color 0.2s ease; } /* Individual interactive price card */
+.dest-price-card:hover { transform: translateY(-2px); border-top-color: #d9a227; } /* Subtle hover lift */
+.dest-price-card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); } /* Ticket category label */
+.dest-price-card-amount { font-family: var(--f-display); font-size: 30px; font-weight: 600; color: #006B3F; line-height: 1.1; } /* Bold GHS price */
+.dest-stepper { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; } /* Quantity stepper row */
+.dest-step-btn { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #006B3F; background: #ffffff; color: #006B3F; font-size: 18px; font-weight: 700; cursor: pointer; display: grid; place-items: center; transition: all 0.15s ease; } /* Circular +/- button */
+.dest-step-btn:hover { background: #006B3F; color: #ffffff; } /* Hover fill */
+.dest-step-val { min-width: 26px; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink); } /* Numeric quantity display */
+.dest-calc-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; padding: 18px 24px; border-radius: 10px; background: linear-gradient(135deg, #12100c 0%, #143324 100%); border-left: 5px solid #FCD116; color: #f4ede1; } /* Live cost total banner */
+.dest-calc-total { font-family: var(--f-display); font-size: 32px; color: #FCD116; line-height: 1; } /* Vivid gold estimated GHS total */
+
+/* Vibrant Visitor Info & Guide Language Chips. */
+.destination-information-card { border-left: 4px solid #006B3F; background: linear-gradient(180deg, #ffffff 0%, #fbf7ef 100%); box-shadow: 0 8px 20px rgba(18, 16, 12, 0.05); } /* Rich info card */
+.dest-lang-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } /* Spoken language chip row */
+.dest-lang-chip { padding: 4px 10px; border-radius: 999px; background: #e5efe9; color: #143324; font-size: 11px; font-weight: 700; } /* Individual language pill */
+.dest-guide-exp-pill { display: inline-block; padding: 4px 11px; border-radius: 999px; background: rgba(217, 162, 39, 0.18); color: #7c5607; font-size: 11px; font-weight: 700; margin-bottom: 10px; } /* Guide experience badge */
+
+/* Live Visitor Rating Summary Banner. */
+.dest-rating-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; padding: 18px 22px; margin-bottom: 22px; border-radius: 10px; background: linear-gradient(135deg, #fbf7ef 0%, #f4ede1 100%); border: 1px solid rgba(217, 162, 39, 0.42); } /* Rating score box */
+.dest-rating-score { font-family: var(--f-display); font-size: 42px; font-weight: 700; color: var(--ink); line-height: 1; } /* Large numeric rating */
+
+@media (max-width: 720px) {
+    .dest-hero { padding: 32px 22px 30px; } /* Compact mobile hero */
+    .destination-section { padding: 22px 18px; } /* Compact mobile cards */
+    .dest-jump-nav { top: 66px; } /* Adjust sticky offset on phones */
+}
+
 </style>
 
 <!-- =====================================================
@@ -671,40 +776,55 @@ require_once __DIR__ . '/includes/header.php';
 
     <?php else: ?>
 
-        <!-- Destination name and location. -->
-        <section class="destination-heading">
+        <!-- Cinematic photographic hero banner with live stats & action buttons. -->
+        <section class="dest-hero" style="--dest-hero-img: url('<?php echo destinationEscape($heroCoverUrl); ?>');">
 
-            <h1>
-                <?php echo destinationEscape($site['name']); ?>
-            </h1>
-
-            <div class="destination-meta">
-
-                <?php if (!empty($site['category'])): ?>
-                    <!-- Translated destination category pill. -->
-                    <span>
+            <!-- Category, Region & Live Average Rating badges. -->
+            <div class="dest-hero-badges">
+                <?php if (!empty($site['category'])): // Translated destination category pill ?>
+                    <span class="dest-hero-pill">
                         <?php echo ak360_t_value('category', $site['category']); // Translate category label ?>
                     </span>
                 <?php endif; ?>
 
-                <span>
+                <span class="dest-hero-pill">
                     <?php
-                    // Append "Region" only when the region name does not already include it.
-                    $regionText = trim((string) ($site['region'] ?? '')); // Read and trim the destination's region string
-                    echo destinationEscape( // Safely HTML-escape the formatted region label
-                        stripos($regionText, 'region') !== false // Check case-insensitively whether "region" is already present
-                            ? $regionText // Keep the region text as-is to avoid "Central Region Region"
-                            : $regionText . ' Region' // Append " Region" suffix when not already present
-                    );
+                    // Output translated destination region name cleanly.
+                    $regionText = trim((string) ($site['region'] ?? '')); // Read destination region
+                    echo ak360_t_value('region', $regionText); // Translate region name across EN/TW/FR/ES
                     ?>
                 </span>
 
+                <?php if ($reviewCount > 0): // Clickable live star rating pill jumping to reviews ?>
+                    <a href="#visitor-reviews" class="dest-hero-pill dest-hero-pill--rating">
+                        &#9733; <?php echo number_format($avgRating, 1); ?> &middot; <?php echo $reviewCount; ?> <?php echo ak360_t('dest_nav_reviews'); ?>
+                    </a>
+                <?php endif; ?>
             </div>
 
-            <!-- =================================================
-                 DESTINATION ACTION BUTTONS
-                 ================================================= -->
+            <h1>
+                <?php echo destinationEscape($site['name']); // Destination display title ?>
+            </h1>
 
+            <!-- Glassmorphic quick-facts summary bar. -->
+            <div class="dest-hero-facts">
+                <div class="dest-hero-fact">
+                    <span><?php echo ak360_t('opening_hours'); // Opening Hours label ?></span>
+                    <strong><?php echo destinationEscape($site['opening_hours'] ?: ak360_translate('opening_hours_missing')); // Hours ?></strong>
+                </div>
+                <?php if ($minTicketPrice !== null): // Starting admission price card ?>
+                    <div class="dest-hero-fact">
+                        <span><?php echo ak360_t('admission_prices'); // Prices label ?></span>
+                        <strong><?php echo ak360_t('from_price_prefix'); ?> GHS <?php echo number_format($minTicketPrice, 2); // Starting price ?></strong>
+                    </div>
+                <?php endif; ?>
+                <div class="dest-hero-fact">
+                    <span><?php echo ak360_t('available_guides'); // Guides label ?></span>
+                    <strong><?php echo count($siteGuides); ?> <?php echo ak360_t('dest_nav_guides'); // Certified guides count ?></strong>
+                </div>
+            </div>
+
+            <!-- Primary destination action buttons. -->
             <div class="destination-booking-action">
 
                 <?php if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] === 'tourist'): ?>
@@ -713,7 +833,7 @@ require_once __DIR__ . '/includes/header.php';
                         href="/akwaaba/booking/book.php?site_id=<?php echo (int) $site['id']; ?>"
                         class="destination-booking-button"
                     >
-                        <?php echo ak360_t('book_this_destination'); ?>
+                        <?php echo ak360_t('book_this_destination'); ?> &rarr;
                     </a>
                 <?php endif; ?>
 
@@ -722,7 +842,7 @@ require_once __DIR__ . '/includes/header.php';
                     href="/akwaaba/virtual_tour.php?site_id=<?php echo (int) $site['id']; ?>"
                     class="destination-feed-button"
                 >
-                    <?php echo ak360_t('vt_launch_btn'); // Output translated Launch 3D Virtual Tour label ?>
+                    &#127760; <?php echo ak360_t('vt_launch_btn'); // Output translated Launch 3D Virtual Tour label ?>
                 </a>
 
                 <!-- View approved community experiences for this site. -->
@@ -730,26 +850,36 @@ require_once __DIR__ . '/includes/header.php';
                     href="/akwaaba/feed/feed.php?site_id=<?php echo (int) $site['id']; ?>"
                     class="destination-feed-button"
                 >
-                    <?php echo ak360_t('visitor_experiences'); ?>
+                    &#127909; <?php echo ak360_t('visitor_experiences'); ?>
                 </a>
 
                 <?php if ($isTourist): ?>
-
                     <a
                         href="/akwaaba/feed/upload.php?site_id=<?php echo (int) $site['id']; ?>"
                         class="destination-experience-button"
                     >
-                        <?php echo ak360_t('share_your_experience'); ?>
+                        + <?php echo ak360_t('share_your_experience'); ?>
                     </a>
-
                 <?php endif; ?>
 
             </div>
 
         </section>
 
+        <!-- Interactive sticky quick-jump navigation pills across destination sections. -->
+        <nav class="dest-jump-nav" aria-label="Destination sections">
+            <a href="#dest-about" class="dest-jump-link is-active"><?php echo ak360_t('dest_nav_about'); // About pill ?></a>
+            <a href="#dest-gallery" class="dest-jump-link"><?php echo ak360_t('dest_nav_gallery'); // Gallery pill ?></a>
+            <a href="#destination-videos" class="dest-jump-link"><?php echo ak360_t('dest_nav_videos'); // Videos pill ?></a>
+            <a href="#dest-pricing" class="dest-jump-link"><?php echo ak360_t('dest_nav_prices'); // Prices & Calculator pill ?></a>
+            <a href="#dest-guides" class="dest-jump-link"><?php echo ak360_t('dest_nav_guides'); // Guides pill ?></a>
+            <a href="#contact-guide" class="dest-jump-link"><?php echo ak360_t('group_excursion_title'); // Group Excursion pill ?></a>
+            <a href="#visitor-reviews" class="dest-jump-link"><?php echo ak360_t('dest_nav_reviews'); // Reviews pill ?> (<?php echo $reviewCount; ?>)</a>
+            <a href="#dest-virtual-map" class="dest-jump-link"><?php echo ak360_t('dest_nav_map'); // 360 & Map pill ?></a>
+        </nav>
+
         <!-- Destination overview. -->
-        <section class="destination-section">
+        <section class="destination-section" id="dest-about">
 
             <h2><?php echo ak360_t('about_destination'); ?></h2>
 
@@ -769,8 +899,8 @@ require_once __DIR__ . '/includes/header.php';
 
         </section>
 
-        <!-- Destination photograph gallery. -->
-        <section class="destination-section">
+        <!-- Destination interactive photograph gallery with fullscreen lightbox. -->
+        <section class="destination-section" id="dest-gallery">
 
             <h2><?php echo ak360_t('explore_the_destination'); ?></h2>
 
@@ -778,27 +908,35 @@ require_once __DIR__ . '/includes/header.php';
 
                 <div class="destination-gallery">
 
-                    <?php foreach ($siteImages as $image): ?>
+                    <?php foreach ($siteImages as $imgIdx => $image): // Render clickable photo cards opening full-screen lightbox ?>
 
                         <?php
-                        $imageUrl = destinationImageUrl($image['image_path']);
+                        $imageUrl = destinationImageUrl($image['image_path']); // Web-accessible photo URL
 
-                        $imageAlt = !empty($image['alt_text'])
+                        $imageAlt = !empty($image['alt_text']) // Descriptive caption / alt text
                             ? $image['alt_text']
                             : $site['name'] . ' photograph';
                         ?>
 
-                        <figure>
+                        <figure
+                            class="dest-gallery-item"
+                            tabindex="0"
+                            role="button"
+                            data-lightbox-index="<?php echo (int) $imgIdx; ?>"
+                            data-lightbox-src="<?php echo destinationEscape($imageUrl); ?>"
+                            data-lightbox-caption="<?php echo destinationEscape($imageAlt); ?>"
+                        >
 
                             <img
                                 src="<?php echo destinationEscape($imageUrl); ?>"
                                 alt="<?php echo destinationEscape($imageAlt); ?>"
                                 loading="lazy"
                             >
+                            <span class="dest-gallery-zoom-pill" aria-hidden="true">&#128269; <?php echo ak360_t('dest_view_photo'); // Hover zoom badge ?></span>
 
                             <?php if (!empty($image['alt_text'])): ?>
                                 <figcaption>
-                                    <?php echo destinationEscape($image['alt_text']); ?>
+                                    <?php echo destinationEscape($image['alt_text']); // Photo caption ?>
                                 </figcaption>
                             <?php endif; ?>
 
@@ -806,6 +944,22 @@ require_once __DIR__ . '/includes/header.php';
 
                     <?php endforeach; ?>
 
+                </div>
+
+                <!-- Interactive Full-Screen Photo Lightbox Modal. -->
+                <div id="dest-lightbox" class="dest-lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo gallery viewer">
+                    <img id="dest-lightbox-img" class="dest-lightbox-img" src="" alt="">
+                    <div class="dest-lightbox-bar">
+                        <button type="button" id="dest-lb-prev" class="dest-lightbox-btn">&larr;</button>
+                        <div style="text-align:center;">
+                            <div id="dest-lb-caption" style="font-weight:600;"></div>
+                            <small id="dest-lb-counter" style="color:#FCD116;"></small>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" id="dest-lb-next" class="dest-lightbox-btn">&rarr;</button>
+                            <button type="button" id="dest-lb-close" class="dest-lightbox-btn">&#10005;</button>
+                        </div>
+                    </div>
                 </div>
 
             <?php else: ?>
@@ -945,42 +1099,52 @@ require_once __DIR__ . '/includes/header.php';
 
         </section>
 
-        <!-- Destination admission prices. -->
-        <section class="destination-section">
+        <!-- Interactive Destination Admission Prices & Live Trip Cost Estimator. -->
+        <section class="destination-section" id="dest-pricing">
 
             <h2><?php echo ak360_t('admission_prices'); ?></h2>
 
-            <?php if (!empty($sitePrices)): ?>
+            <?php if (!empty($sitePrices)): // Render interactive ticket cards with live +/- cost calculator ?>
 
-                <table class="destination-price-table">
+                <p style="margin: 0 0 18px; color: var(--ink-soft); font-size: 14px;">
+                    <?php echo ak360_t('dest_calc_hint'); // Translated interactive calculator hint ?>
+                </p>
 
-                    <thead>
-                        <tr>
-                            <th><?php echo ak360_t('ticket_category'); ?></th>
-                            <th><?php echo ak360_t('admission_price'); ?></th>
-                        </tr>
-                    </thead>
+                <div class="dest-price-grid" id="dest-price-calc">
+                    <?php foreach ($sitePrices as $pIdx => $price): // One vibrant interactive card per ticket category ?>
+                        <?php $unitGhs = (float) $price['price_ghs']; // Unit ticket price in GHS ?>
+                        <div class="dest-price-card" data-unit-price="<?php echo number_format($unitGhs, 2, '.', ''); ?>">
+                            <span class="dest-price-card-label">
+                                <?php echo ak360_t_value('ticket', $price['ticket_type']); // Translated ticket category (Adult, Foreigner, Student, Child) ?>
+                            </span>
+                            <strong class="dest-price-card-amount">
+                                GHS <?php echo number_format($unitGhs, 2); // Formatted ticket price ?>
+                            </strong>
+                            <div class="dest-stepper">
+                                <button type="button" class="dest-step-btn dest-step-minus" aria-label="Decrease">&minus;</button>
+                                <span class="dest-step-val"><?php echo $pIdx === 0 ? '1' : '0'; // Pre-select 1 visitor on first card ?></span>
+                                <button type="button" class="dest-step-btn dest-step-plus" aria-label="Increase">+</button>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
 
-                    <tbody>
-
-                        <?php foreach ($sitePrices as $price): ?>
-
-                            <tr>
-                                <td>
-                                    <?php echo ak360_t_value('ticket', $price['ticket_type']); // Output translated ticket category (Adult, Foreigner, Student, Child) ?>
-                                </td>
-
-                                <td class="destination-price">
-                                    GHS
-                                    <?php echo number_format((float) $price['price_ghs'], 2); ?>
-                                </td>
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    </tbody>
-
-                </table>
+                <!-- Live Calculated Trip Total Banner. -->
+                <div class="dest-calc-bar">
+                    <div>
+                        <span style="display:block; font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#e4d9c7; margin-bottom:4px;">
+                            <?php echo ak360_t('dest_estimated_total'); // Estimated Total label ?> (<span id="dest-calc-people">1</span> <?php echo ak360_t('label_people'); ?>)
+                        </span>
+                        <strong class="dest-calc-total" id="dest-calc-total">
+                            GHS <?php echo number_format((float) ($sitePrices[0]['price_ghs'] ?? 0), 2); // Initial total ?>
+                        </strong>
+                    </div>
+                    <?php if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] === 'tourist'): // Quick Book Tour CTA for guests/tourists ?>
+                        <a href="/akwaaba/booking/book.php?site_id=<?php echo (int) $site['id']; ?>" class="btn btn-secondary">
+                            <?php echo ak360_t('book_this_destination'); ?> &rarr;
+                        </a>
+                    <?php endif; ?>
+                </div>
 
             <?php else: ?>
 
@@ -1032,7 +1196,7 @@ require_once __DIR__ . '/includes/header.php';
         </section>
 
         <!-- Destination tour guides. -->
-        <section class="destination-section">
+        <section class="destination-section" id="dest-guides">
 
             <h2><?php echo ak360_t('available_guides'); ?></h2>
 
@@ -1069,10 +1233,9 @@ require_once __DIR__ . '/includes/header.php';
                                     <?php echo destinationEscape($guide['guide_name']); ?>
                                 </h3>
 
-                                <p>
-                                    <?php echo ak360_t('experience_years'); ?>:
-                                    <?php echo (int) $guide['years_experience']; ?> <?php echo ak360_t('years_label'); ?>
-                                </p>
+                                <span class="dest-guide-exp-pill">
+                                    &#127894; <?php echo ak360_t('experience_years'); ?>: <?php echo (int) $guide['years_experience']; ?> <?php echo ak360_t('years_label'); // Experience badge ?>
+                                </span>
 
                                 <?php if (!empty($guide['bio'])): ?>
                                     <p>
@@ -1080,14 +1243,19 @@ require_once __DIR__ . '/includes/header.php';
                                     </p>
                                 <?php endif; ?>
 
-                                <p>
-                                    <?php echo ak360_t('languages_spoken_label'); ?>:
+                                <div class="dest-lang-chips" aria-label="<?php echo ak360_t('languages_spoken_label'); ?>">
                                     <?php
-                                    echo !empty($guide['languages_spoken']) // Display guide languages when available
-                                        ? destinationEscape($guide['languages_spoken']) // Output escaped list of languages spoken
-                                        : ak360_t('not_specified'); // Output translated 'Not specified' fallback
+                                    // Render each spoken language as a crisp translated green chip.
+                                    $spokenList = array_filter(array_map('trim', explode(',', (string) ($guide['languages_spoken'] ?? '')))); // Split comma-separated languages
+                                    if (!empty($spokenList)) { // Output individual language tags
+                                        foreach ($spokenList as $spLang) { // Translate each language chip
+                                            echo '<span class="dest-lang-chip">' . ak360_t_value('lang', $spLang) . '</span>'; // Translated language pill
+                                        }
+                                    } else { // Fallback when guide has no languages listed
+                                        echo '<span class="dest-lang-chip">' . ak360_t('not_specified') . '</span>'; // Translated fallback
+                                    }
                                     ?>
-                                </p>
+                                </div>
 
                                 <!-- Quick button pre-selecting this guide in the Advance Group/Excursion Contact Form below. -->
                                 <p style="margin-top: 14px;">
@@ -1202,7 +1370,21 @@ require_once __DIR__ . '/includes/header.php';
 
         <!-- Visitor Reviews & Feedback section allowing visitors to read and submit ratings/reviews. -->
         <section class="destination-section" id="visitor-reviews">
-            <h2><?php echo ak360_t('reviews_heading'); // Visitor Reviews & Feedback heading ?> (<?php echo count($siteReviews); ?>)</h2>
+            <h2><?php echo ak360_t('reviews_heading'); // Visitor Reviews & Feedback heading ?> (<?php echo $reviewCount; ?>)</h2>
+
+            <?php if ($reviewCount > 0): // Render vibrant live average rating summary bar ?>
+                <div class="dest-rating-summary">
+                    <span class="dest-rating-score"><?php echo number_format($avgRating, 1); // Live mean score ?></span>
+                    <div>
+                        <div style="color:#d9a227; font-size:22px; letter-spacing:2px; line-height:1;">
+                            <?php $roundedStars = (int) round($avgRating); echo str_repeat('&#9733;', $roundedStars) . str_repeat('&#9734;', 5 - $roundedStars); // Average star glyphs ?>
+                        </div>
+                        <small style="color:var(--ink-soft); font-weight:600; font-size:13px;">
+                            <?php echo ak360_t('dest_avg_rating'); // Visitor Rating label ?> &middot; <?php echo $reviewCount; ?> <?php echo ak360_t('dest_nav_reviews'); ?>
+                        </small>
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <?php if (!empty($siteReviews)): // Display existing visitor reviews ?>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
@@ -1312,7 +1494,7 @@ require_once __DIR__ . '/includes/header.php';
         </section>
 
         <!-- 360-degree & Interactive 3D virtual tour. -->
-        <section class="destination-section">
+        <section class="destination-section" id="dest-virtual-map">
 
             <h2><?php echo ak360_t('virtual_tour_360'); ?></h2>
 
@@ -1388,6 +1570,104 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
 </div>
+
+<!-- Interactive Photo Lightbox, Live Trip Cost Calculator, and Active Sticky Jump-Nav Logic. -->
+<script>
+(function () { // Wire interactive destination page widgets cleanly
+    // 1. Interactive Full-Screen Photo Gallery Lightbox.
+    const galleryItems = Array.from(document.querySelectorAll('.dest-gallery-item')); // All clickable photo tiles
+    const lb = document.getElementById('dest-lightbox'); // Lightbox modal overlay
+    const lbImg = document.getElementById('dest-lightbox-img'); // Lightbox image element
+    const lbCap = document.getElementById('dest-lb-caption'); // Lightbox caption text
+    const lbCnt = document.getElementById('dest-lb-counter'); // Lightbox counter text
+    const lbPrev = document.getElementById('dest-lb-prev'); // Previous photo button
+    const lbNext = document.getElementById('dest-lb-next'); // Next photo button
+    const lbClose = document.getElementById('dest-lb-close'); // Close modal button
+    let lbIndex = 0; // Active photo index
+
+    function openLightbox(idx) { // Display chosen gallery photo in fullscreen modal
+        if (!lb || !galleryItems.length) return; // Guard empty gallery
+        lbIndex = (idx + galleryItems.length) % galleryItems.length; // Wrap index cleanly
+        const item = galleryItems[lbIndex]; // Active tile
+        if (lbImg) { lbImg.src = item.dataset.lightboxSrc || ''; lbImg.alt = item.dataset.lightboxCaption || ''; } // Set image
+        if (lbCap) lbCap.textContent = item.dataset.lightboxCaption || ''; // Set caption
+        if (lbCnt) lbCnt.textContent = (lbIndex + 1) + ' / ' + galleryItems.length; // Update counter
+        lb.hidden = false; // Show modal
+        document.body.style.overflow = 'hidden'; // Lock background scroll while lightbox is open
+    }
+
+    function closeLightbox() { // Hide lightbox and restore scrolling
+        if (!lb) return; // Guard missing modal
+        lb.hidden = true; // Hide overlay
+        document.body.style.overflow = ''; // Restore scroll
+    }
+
+    galleryItems.forEach(function (tile, i) { // Open lightbox on click or Enter/Space
+        tile.addEventListener('click', function () { openLightbox(i); }); // Mouse/tap open
+        tile.addEventListener('keydown', function (e) { // Keyboard accessibility
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(i); } // Open via keyboard
+        });
+    });
+
+    if (lbPrev) lbPrev.addEventListener('click', function () { openLightbox(lbIndex - 1); }); // Previous photo
+    if (lbNext) lbNext.addEventListener('click', function () { openLightbox(lbIndex + 1); }); // Next photo
+    if (lbClose) lbClose.addEventListener('click', closeLightbox); // Close button
+    if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); }); // Backdrop click close
+    document.addEventListener('keydown', function (e) { // Keyboard navigation inside lightbox
+        if (!lb || lb.hidden) return; // Only handle when open
+        if (e.key === 'Escape') closeLightbox(); // Escape closes
+        if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1); // Left arrow previous
+        if (e.key === 'ArrowRight') openLightbox(lbIndex + 1); // Right arrow next
+    });
+
+    // 2. Live Interactive Admission Ticket Cost Calculator.
+    const priceCards = Array.from(document.querySelectorAll('.dest-price-card')); // All ticket cards
+    const totalEl = document.getElementById('dest-calc-total'); // Estimated GHS total readout
+    const peopleEl = document.getElementById('dest-calc-people'); // Total people readout
+
+    function recalcTripCost() { // Compute total visitors and total GHS cost immediately
+        let totalCost = 0; // Running GHS total
+        let totalPeople = 0; // Running visitor count
+        priceCards.forEach(function (card) { // Sum every ticket category card
+            const unit = parseFloat(card.dataset.unitPrice || '0'); // Unit price
+            const valEl = card.querySelector('.dest-step-val'); // Quantity element
+            const qty = Math.max(0, parseInt(valEl ? valEl.textContent : '0', 10) || 0); // Current quantity
+            totalCost += unit * qty; // Add category subtotal
+            totalPeople += qty; // Add people count
+        });
+        if (totalEl) totalEl.textContent = 'GHS ' + totalCost.toFixed(2); // Render formatted GHS total
+        if (peopleEl) peopleEl.textContent = String(totalPeople); // Render total headcount
+    }
+
+    priceCards.forEach(function (card) { // Wire +/- stepper buttons on each ticket card
+        const minus = card.querySelector('.dest-step-minus'); // Decrement button
+        const plus = card.querySelector('.dest-step-plus'); // Increment button
+        const valEl = card.querySelector('.dest-step-val'); // Quantity text
+        if (minus && valEl) { // Handle decrement tap
+            minus.addEventListener('click', function () { // Subtract 1 down to 0
+                const cur = Math.max(0, (parseInt(valEl.textContent, 10) || 0) - 1); // Clamp at 0
+                valEl.textContent = String(cur); // Update display
+                recalcTripCost(); // Recompute total
+            });
+        }
+        if (plus && valEl) { // Handle increment tap
+            plus.addEventListener('click', function () { // Add 1 up to 50
+                const cur = Math.min(50, (parseInt(valEl.textContent, 10) || 0) + 1); // Cap at 50 per card
+                valEl.textContent = String(cur); // Update display
+                recalcTripCost(); // Recompute total
+            });
+        }
+    });
+
+    // 3. Highlight Active Pill in Sticky Jump-Nav Bar on Click & Scroll.
+    const jumpLinks = Array.from(document.querySelectorAll('.dest-jump-link')); // All jump pills
+    jumpLinks.forEach(function (link) { // Highlight clicked section pill immediately
+        link.addEventListener('click', function () { // Sync active class on tap
+            jumpLinks.forEach(function (l) { l.classList.toggle('is-active', l === link); }); // Set active pill
+        });
+    });
+})();
+</script>
 
 <?php
 // Load the shared Akwaaba 360 footer.

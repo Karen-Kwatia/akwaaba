@@ -332,7 +332,7 @@
     function hideHotspotCard() { // Dismiss story card and stop any active speech narration
         if (cardEl) cardEl.hidden = true; // Hide floating story card
         landmarkBtns.forEach(function (btn) { btn.classList.remove('is-active'); }); // Clear landmark card highlights
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel(); // Stop narration cleanly
+        stopStoryAudio(); // Stop mobile/desktop narration and restore button state cleanly
     }
 
     // Jump straight to any of the 4 key heritage landmarks (switching viewpoints automatically if needed).
@@ -358,15 +358,146 @@
         }
     }
 
-    function speakCurrentStory() { // Read the open heritage story aloud using Web Speech API
-        if (!('speechSynthesis' in window) || !cardTitle || !cardDesc) return; // Guard browser support
-        window.speechSynthesis.cancel(); // Stop any ongoing speech
-        const utterance = new SpeechSynthesisUtterance(cardTitle.textContent + '. ' + cardDesc.textContent); // Combine title and story
-        const langMap = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', tw: 'en-GH' }; // Map site language to BCP-47 speech locale
-        utterance.lang = langMap[config.lang] || 'en-US'; // Apply active language voice
-        utterance.rate = 0.96; // Clear, unhurried documentary narration pace
-        window.speechSynthesis.speak(utterance); // Speak story aloud
+    // Mobile-safe Web Speech narration engine (fixes iOS Safari & Android Chrome silent Listen bug).
+    let activeUtterance = null; // Hold strong reference so mobile browsers never garbage-collect active speech
+    let isSpeakingStory = false; // Track active playback state for Listen / Stop Audio toggle
+    let speechKeepAliveTimer = null; // Prevent Chrome mobile from pausing narration after ~14 seconds
+    let cachedVoices = []; // Preloaded device speech voices
+    const defaultListenLabel = narrateBtn ? narrateBtn.textContent.trim() : 'Listen'; // Save original translated Listen button text
+
+    function refreshSpeechVoices() { // Load available OS voices asynchronously on phones
+        if ('speechSynthesis' in window) { // Confirm Web Speech API exists
+            const list = window.speechSynthesis.getVoices(); // Query installed voices
+            if (Array.isArray(list) && list.length > 0) { // Cache non-empty voice list
+                cachedVoices = list; // Store voice catalog
+            }
+        }
     }
+
+    if ('speechSynthesis' in window) { // Preload voices immediately and on voiceschanged event
+        refreshSpeechVoices(); // Attempt immediate synchronous voice fetch
+        window.speechSynthesis.onvoiceschanged = refreshSpeechVoices; // Populate once mobile OS voices finish loading
+    }
+
+    function pickBestMobileVoice(siteLang) { // Select an actually installed voice on the phone to prevent silent playback
+        refreshSpeechVoices(); // Refresh voices list before selecting
+        const preferredPrefixes = { // Ordered BCP-47 language prefixes per site language
+            fr: ['fr-FR', 'fr'], // French voices
+            es: ['es-ES', 'es-MX', 'es-US', 'es'], // Spanish voices
+            tw: ['en-GB', 'en-US', 'en'], // Fallback to clear English voice since mobile OSes lack Twi TTS
+            en: ['en-GB', 'en-US', 'en'] // English voices
+        }[siteLang] || ['en-US', 'en-GB', 'en']; // Default to English prefixes
+
+        for (let i = 0; i < preferredPrefixes.length; i++) { // Try each preferred locale prefix in priority order
+            const pref = preferredPrefixes[i].toLowerCase(); // Lowercase prefix for matching
+            const match = cachedVoices.find(function (v) { // Find installed voice matching prefix
+                return v && v.lang && v.lang.toLowerCase().startsWith(pref); // Prefix match
+            });
+            if (match) return match; // Return matching installed mobile voice
+        }
+        return cachedVoices.find(function (v) { return v && v.default; }) || cachedVoices[0] || null; // Fall back to device default voice
+    }
+
+    function setNarrateButtonState(speaking) { // Update Listen button visual indicator & label
+        isSpeakingStory = speaking; // Sync state flag
+        if (!narrateBtn) return; // Guard missing button
+        narrateBtn.classList.toggle('is-active', speaking); // Highlight gold while speaking
+        narrateBtn.textContent = speaking ? ('\uD83D\uDD0A ' + (i18n.stopAudio || 'Stop Audio')) : defaultListenLabel; // Toggle label
+    }
+
+    function stopStoryAudio() { // Halt narration cleanly and clear mobile keep-alive timer
+        if (speechKeepAliveTimer) { // Stop keep-alive interval if running
+            window.clearInterval(speechKeepAliveTimer); // Clear timer
+            speechKeepAliveTimer = null; // Reset handle
+        }
+        activeUtterance = null; // Release utterance reference
+        setNarrateButtonState(false); // Restore Listen button label
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) { // Cancel only when actually active
+            window.speechSynthesis.cancel(); // Stop audio cleanly
+        }
+    }
+
+    function unlockMobileAudioContext() { // Wake up mobile iOS/Android audio subsystem inside tap gesture
+        try { // Safely unlock Web Audio if supported
+            const AudioCtx = window.AudioContext || window.webkitAudioContext; // Standard or Safari AudioContext
+            if (!AudioCtx) return; // Skip if unsupported
+            const ctx = new AudioCtx(); // Create transient context inside tap
+            if (ctx.state === 'suspended') ctx.resume().catch(function () {}); // Resume suspended audio on iOS
+            const buf = ctx.createBuffer(1, 1, 22050); // 1-sample silent unlock buffer
+            const src = ctx.createBufferSource(); // Audio source node
+            src.buffer = buf; // Attach silent sample
+            src.connect(ctx.destination); // Connect to speaker output
+            src.start(0); // Play silent sample to unlock hardware audio
+            window.setTimeout(function () { ctx.close().catch(function () {}); }, 250); // Clean up context cleanly
+        } catch (e) { // Ignore audio unlock failures cleanly
+            // Proceed to speechSynthesis normally
+        }
+    }
+
+    function speakCurrentStory() { // Read the open heritage story aloud reliably on phones & desktops
+        if (!cardTitle || !cardDesc) return; // Guard missing story elements
+        if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance === 'undefined') { // Inform user when browser lacks TTS
+            window.alert(i18n.audioUnsupported || 'Audio narration is not supported on this browser.'); // Friendly translated notice
+            return; // Abort cleanly
+        }
+
+        // Toggle off cleanly if narration is already playing.
+        if (isSpeakingStory) { // Second tap acts as Stop Audio
+            stopStoryAudio(); // Stop playback immediately
+            return; // Done
+        }
+
+        const textToSpeak = (cardTitle.textContent + '. ' + cardDesc.textContent).trim(); // Build narration script
+        if (!textToSpeak) return; // Ignore empty text
+
+        unlockMobileAudioContext(); // Unlock mobile hardware audio inside direct user tap
+
+        const synth = window.speechSynthesis; // Local handle to speech engine
+        const startSpeaking = function () { // Construct and start utterance synchronously in tap or after brief cancel
+            const utterance = new SpeechSynthesisUtterance(textToSpeak); // Create new speech utterance
+            const voice = pickBestMobileVoice(config.lang || 'en'); // Pick installed device voice
+            if (voice) { // Assign explicit installed voice when found
+                utterance.voice = voice; // Bind verified phone voice
+                utterance.lang = voice.lang; // Match voice's exact locale
+            } else { // Fall back to universally supported BCP-47 locales (avoid unsupported en-GH)
+                const fallbackMap = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', tw: 'en-US' }; // Reliable mobile locales
+                utterance.lang = fallbackMap[config.lang] || 'en-US'; // Set reliable speech locale
+            }
+            utterance.volume = 1.0; // Full clarity volume
+            utterance.pitch = 1.0; // Natural documentary pitch
+            utterance.rate = 0.95; // Clear unhurried narration pace
+
+            utterance.onstart = function () { setNarrateButtonState(true); }; // Confirm speaking state
+            utterance.onend = function () { stopStoryAudio(); }; // Reset button when finished
+            utterance.onerror = function () { stopStoryAudio(); }; // Reset button on error or interrupt
+
+            activeUtterance = utterance; // Keep strong module reference against mobile GC
+            setNarrateButtonState(true); // Show immediate visual feedback on tap
+            synth.resume(); // Wake up paused mobile speech queues
+            synth.speak(utterance); // Start speaking immediately
+
+            // Keep Android/iOS Chrome speech synthesis alive for longer heritage stories.
+            if (speechKeepAliveTimer) window.clearInterval(speechKeepAliveTimer); // Clear any previous timer
+            speechKeepAliveTimer = window.setInterval(function () { // Periodic resume tick
+                if (!synth.speaking && !synth.pending) { // Stop timer once finished
+                    stopStoryAudio(); // Clean up state
+                } else { // Nudge paused mobile queue to continue
+                    synth.resume(); // Keep playback flowing
+                }
+            }, 4500); // Tick every 4.5 seconds
+        };
+
+        // Only cancel if something is actively queued (calling cancel() unconditionally silences iOS/Android!).
+        if (synth.speaking || synth.pending) { // Flush stale speech queue before starting new story
+            synth.cancel(); // Clear previous utterance
+            window.setTimeout(startSpeaking, 80); // Brief 80ms gap so mobile OS does not drop the new utterance
+        } else { // Queue is already idle — speak synchronously inside user tap gesture (best for iOS Safari!)
+            startSpeaking(); // Launch speech directly inside tap handler
+        }
+    }
+
+    // Stop speech cleanly if user navigates away or closes the browser tab.
+    window.addEventListener('beforeunload', stopStoryAudio); // Prevent orphaned narration on page exit
 
     // -------------------------------------------------
     // 5. GUIDED AUTO TOUR (MULTI-VIEWPOINT STORY WALK)

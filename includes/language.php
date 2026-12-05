@@ -656,6 +656,19 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'guide_reply_placeholder' => 'Add reply note (e.g. Custom 50-seat slot created for 10:00 AM)', // English reply input placeholder
         'approve_group_btn' => 'Approve Group', // English approve group CTA
         'save_reply_btn' => 'Save Reply', // English save reply CTA
+        'vt_speaking_btn' => 'Stop Audio', // English active speaking toggle label on 3D tour
+        'vt_audio_unsupported' => 'Audio narration is not supported on this browser. Please check device volume or try Chrome/Safari.', // English mobile audio fallback hint
+        'dest_nav_about' => 'About', // English destination sticky nav About pill
+        'dest_nav_gallery' => 'Gallery', // English destination sticky nav Gallery pill
+        'dest_nav_videos' => 'Videos', // English destination sticky nav Videos pill
+        'dest_nav_prices' => 'Prices & Calculator', // English destination sticky nav Prices pill
+        'dest_nav_guides' => 'Guides', // English destination sticky nav Guides pill
+        'dest_nav_reviews' => 'Reviews', // English destination sticky nav Reviews pill
+        'dest_nav_map' => '360° & Map', // English destination sticky nav Map pill
+        'dest_calc_hint' => 'Tap + or − on any ticket category below to estimate your total trip cost instantly.', // English ticket calculator instruction
+        'dest_estimated_total' => 'Estimated Total', // English live calculator total label
+        'dest_view_photo' => 'View Full Photo', // English gallery hover zoom badge
+        'dest_avg_rating' => 'Visitor Rating', // English average star rating label
         'role_admin' => 'Administrator' // English text for 'role admin'
     ], // End English translation dictionary
 
@@ -1296,6 +1309,19 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'guide_reply_placeholder' => 'Kyerɛw mmuae (sɛ nhwɛso: Yɛasiesie nnipa 50 kwan anɔpa 10:00)', // Twi reply input placeholder
         'approve_group_btn' => 'Pene Kuw So', // Twi approve group CTA
         'save_reply_btn' => 'Kora Mmuae', // Twi save reply CTA
+        'vt_speaking_btn' => 'Gyae Nne', // Twi active speaking toggle label on 3D tour
+        'vt_audio_unsupported' => 'Nne akenkan nni browser yi so. Hwɛ wo fon nne anaa fa Chrome/Safari.', // Twi mobile audio fallback hint
+        'dest_nav_about' => 'Ho Nsɛm', // Twi destination sticky nav About pill
+        'dest_nav_gallery' => 'Mfonini', // Twi destination sticky nav Gallery pill
+        'dest_nav_videos' => 'Video', // Twi destination sticky nav Videos pill
+        'dest_nav_prices' => 'Bo ne Nkontaabuo', // Twi destination sticky nav Prices pill
+        'dest_nav_guides' => 'Akwankyerɛfo', // Twi destination sticky nav Guides pill
+        'dest_nav_reviews' => 'Adwenkyerɛ', // Twi destination sticky nav Reviews pill
+        'dest_nav_map' => '360° ne Map', // Twi destination sticky nav Map pill
+        'dest_calc_hint' => 'Mia + anaa − wɔ tiketi biara so na hu wo akwantu bo nyinaa ntɛm.', // Twi ticket calculator instruction
+        'dest_estimated_total' => 'Bo Nyinaa', // Twi live calculator total label
+        'dest_view_photo' => 'Hwɛ Mfonini Kɛse', // Twi gallery hover zoom badge
+        'dest_avg_rating' => 'Ahɔho Ahyɛnsode', // Twi average star rating label
         'role_admin' => 'Soɛfo' // Twi text for 'role admin'
     ], // End Twi translation dictionary
 
@@ -1936,6 +1962,19 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'guide_reply_placeholder' => 'Ajouter une réponse (ex. Créneau personnalisé de 50 places à 10h00)', // French reply input placeholder
         'approve_group_btn' => 'Approuver le groupe', // French approve group CTA
         'save_reply_btn' => 'Enregistrer la réponse', // French save reply CTA
+        'vt_speaking_btn' => 'Arrêter l’audio', // French active speaking toggle label on 3D tour
+        'vt_audio_unsupported' => 'La narration vocale n’est pas prise en charge sur ce navigateur. Vérifiez le volume ou essayez Chrome/Safari.', // French mobile audio fallback hint
+        'dest_nav_about' => 'À propos', // French destination sticky nav About pill
+        'dest_nav_gallery' => 'Galerie', // French destination sticky nav Gallery pill
+        'dest_nav_videos' => 'Vidéos', // French destination sticky nav Videos pill
+        'dest_nav_prices' => 'Tarifs & Calculateur', // French destination sticky nav Prices pill
+        'dest_nav_guides' => 'Guides', // French destination sticky nav Guides pill
+        'dest_nav_reviews' => 'Avis', // French destination sticky nav Reviews pill
+        'dest_nav_map' => '360° & Carte', // French destination sticky nav Map pill
+        'dest_calc_hint' => 'Appuyez sur + ou − sur chaque tarif ci-dessous pour estimer instantanément le coût de votre visite.', // French ticket calculator instruction
+        'dest_estimated_total' => 'Total estimé', // French live calculator total label
+        'dest_view_photo' => 'Agrandir la photo', // French gallery hover zoom badge
+        'dest_avg_rating' => 'Note des visiteurs', // French average star rating label
         'role_admin' => 'Administrateur' // French text for 'role admin'
     ], // End French translation dictionary
 
@@ -2576,6 +2615,19 @@ $languageTranslations = [ // Initialize the 4-language translation dictionary ar
         'guide_reply_placeholder' => 'Añade una respuesta (ej. Sesión personalizada de 50 cupos a las 10:00 AM)', // Spanish reply input placeholder
         'approve_group_btn' => 'Aprobar grupo', // Spanish approve group CTA
         'save_reply_btn' => 'Guardar respuesta', // Spanish save reply CTA
+        'vt_speaking_btn' => 'Detener audio', // Spanish active speaking toggle label on 3D tour
+        'vt_audio_unsupported' => 'La narración de voz no es compatible con este navegador. Revisa el volumen o usa Chrome/Safari.', // Spanish mobile audio fallback hint
+        'dest_nav_about' => 'Acerca de', // Spanish destination sticky nav About pill
+        'dest_nav_gallery' => 'Galería', // Spanish destination sticky nav Gallery pill
+        'dest_nav_videos' => 'Videos', // Spanish destination sticky nav Videos pill
+        'dest_nav_prices' => 'Precios y Calculadora', // Spanish destination sticky nav Prices pill
+        'dest_nav_guides' => 'Guías', // Spanish destination sticky nav Guides pill
+        'dest_nav_reviews' => 'Reseñas', // Spanish destination sticky nav Reviews pill
+        'dest_nav_map' => '360° y Mapa', // Spanish destination sticky nav Map pill
+        'dest_calc_hint' => 'Pulsa + o − en cualquier categoría de entrada para calcular al instante el costo total de tu visita.', // Spanish ticket calculator instruction
+        'dest_estimated_total' => 'Total estimado', // Spanish live calculator total label
+        'dest_view_photo' => 'Ver foto completa', // Spanish gallery hover zoom badge
+        'dest_avg_rating' => 'Calificación de visitantes', // Spanish average star rating label
         'role_admin' => 'Administrador' // Spanish text for 'role admin'
     ] // End Spanish translation dictionary
 ]; // End array definition

@@ -520,8 +520,10 @@ window.AK360_VIRTUAL_TOUR = <?php echo json_encode([ // Serialize spatial tour c
     'lang' => $currentLanguage, // Active UI language code for voice narration
     'scenes' => $walkthroughScenes, // MySQL-backed photorealistic 360° viewpoints with 3D pins & portals
     'landmarks' => $siteLandmarks, // 4 translated heritage landmarks mapped to viewpoints & coordinates
-    'i18n' => [ // Localized micro-labels used inside 3D spatial markers
+    'i18n' => [ // Localized micro-labels used inside 3D spatial markers and audio controls
         'goTo' => ak360_translate('vt_walk_to'), // Localized "Walk to" prefix for 3D teleport portals
+        'stopAudio' => ak360_translate('vt_speaking_btn'), // Localized Stop Audio toggle label
+        'audioUnsupported' => ak360_translate('vt_audio_unsupported'), // Localized unsupported audio message
     ],
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
 
@@ -578,9 +580,9 @@ window.AK360_VIRTUAL_TOUR = <?php echo json_encode([ // Serialize spatial tour c
 })();
 </script>
 
-<!-- Load Three.js WebGL library from cdnjs and mount the Photorealistic 3D Spatial Walkthrough engine. -->
+<!-- Load Three.js WebGL library from cdnjs and mount the Photorealistic 3D Spatial Walkthrough engine with cache-busting. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/akwaaba/assets/js/virtual-tour-3d.js"></script>
+<script src="/akwaaba/assets/js/virtual-tour-3d.js?v=<?php echo (int) @filemtime(__DIR__ . '/assets/js/virtual-tour-3d.js'); ?>"></script>
 
 <?php
 // Load the shared website footer and close the HTML document.
