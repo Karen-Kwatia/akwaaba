@@ -639,7 +639,8 @@ require_once __DIR__ . '/../includes/header.php';
    ===================================================== */
 
 .users-table-panel {
-    overflow: hidden;
+    max-width: 100%; /* Constrain panel to viewport width on mobile */
+    overflow: visible; /* Allow nested horizontal table scrolling on phones without clipping */
     border: 1px solid #E3E9E4;
     border-radius: 5px;
     background: #FFFFFF;
@@ -668,7 +669,12 @@ require_once __DIR__ . '/../includes/header.php';
 }
 
 .users-table-wrapper {
-    overflow-x: auto;
+    display: block; /* Ensure block container handles horizontal scroll cleanly */
+    width: 100%; /* Span full panel width */
+    max-width: 100%; /* Never expand parent flex container beyond viewport */
+    overflow-x: auto; /* Enable horizontal swiping to reach View Details & Suspend on phones */
+    -webkit-overflow-scrolling: touch; /* Smooth momentum horizontal scroll on iOS/Android */
+    touch-action: pan-x pan-y; /* Allow both horizontal and vertical finger scrolling */
 }
 
 .users-table {
@@ -1378,6 +1384,12 @@ require_once __DIR__ . '/../includes/header.php';
                             users
 
                         </span>
+
+                        <?php
+                        // Guard pagination integers against any accidental type coercion.
+                        $currentPage = max(1, (int) $currentPage); // Ensure active page number is an integer
+                        $totalPages = max(1, (int) $totalPages); // Ensure total pages count is an integer
+                        ?>
 
                         <?php if ($totalPages > 1): ?>
 

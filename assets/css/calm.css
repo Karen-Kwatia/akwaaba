@@ -76,7 +76,7 @@ body { /* Begin rules for body */
     font-family: var(--f-body); /* Apply typeface family var(--f-body) */
     font-weight: 400; /* Set font weight to 400 */
     line-height: 1.7; /* Set line spacing ratio to 1.7 */
-    overflow-x: hidden; /* Handle horizontal overflow with hidden */
+    overflow-x: auto; /* Allow horizontal scrolling if any wide element overflows on small phones */
     -webkit-font-smoothing: antialiased; /* Enable crisp antialiased text rendering (antialiased) */
     display: flex; /* Set layout display mode to flex */
     flex-direction: column; /* Stack flex children along column axis */
@@ -86,6 +86,9 @@ body { /* Begin rules for body */
 main.container { /* Begin rules for main.container */
     flex: 1 0 auto; /* Set flex grow/shrink/basis sizing to 1 0 auto */
     width: min(92%, 1240px); /* Set element width to min(92%, 1240px) */
+    max-width: 100%; /* Prevent wide child tables from expanding main beyond viewport width */
+    min-width: 0; /* Override flex min-width:auto so nested overflow-x:auto wrappers actually scroll on mobile */
+    box-sizing: border-box; /* Include padding within width constraint */
     margin: 0 auto; /* Set outer spacing (margin) to 0 auto */
     padding: 48px 0 80px; /* Set inner spacing (padding) to 48px 0 80px */
 }
@@ -779,13 +782,36 @@ textarea:focus { /* Begin rules for textarea:focus */
     box-shadow: 0 0 0 3px rgba(217, 162, 39, 0.16); /* Apply elevation shadow (0 0 0 3px rgba(217, 162, 39, 0.16)) */
 }
 
-/* Shared Tables */
-.calm-table-wrap { /* Begin rules for .calm-table-wrap */
-    overflow-x: auto; /* Handle horizontal overflow with auto */
+/* Shared Tables — touch-scrollable horizontally on all phones & narrow screens. */
+.calm-table-wrap, /* Target shared calm table wrappers */
+.users-table-wrapper, /* Target admin users table wrapper */
+.table-responsive { /* Target generic responsive table wrappers */
+    display: block; /* Ensure container constrains width and scrolls horizontally */
+    width: 100%; /* Fill parent panel width */
+    max-width: 100%; /* Prevent container from pushing wider than mobile screen */
+    min-width: 0; /* Allow shrinking inside flex/grid parents */
+    overflow-x: auto !important; /* Enable horizontal swipe scrolling to see right-hand actions on phones */
+    -webkit-overflow-scrolling: touch; /* Smooth native momentum scrolling on mobile browsers */
+    touch-action: pan-x pan-y; /* Enable horizontal and vertical touch panning */
+}
+
+.calm-table-wrap { /* Begin visual card rules for .calm-table-wrap */
     border: 1px solid var(--hairline); /* Draw border around element (1px solid var(--hairline)) */
     border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
     background: var(--surface); /* Set background fill to var(--surface) */
     box-shadow: var(--shadow-calm); /* Apply elevation shadow (var(--shadow-calm)) */
+}
+
+/* Ensure page shells and cards never trap wide tables from scrolling on phones. */
+.content-card,
+.admin-panel,
+.guide-panel,
+.users-container,
+.admin-subcontainer,
+.guide-subcontainer { /* Constrain all dashboard & admin panels cleanly to mobile viewport */
+    max-width: 100%; /* Never exceed parent viewport width */
+    min-width: 0; /* Allow nested horizontal scroll containers to activate */
+    box-sizing: border-box; /* Include padding cleanly in width */
 }
 
 table, /* Target selector table */
@@ -795,7 +821,7 @@ table, /* Target selector table */
     margin: 0; /* Set outer spacing (margin) to 0 */
     background: var(--surface); /* Set background fill to var(--surface) */
     border-radius: var(--radius-md); /* Round element corners by var(--radius-md) */
-    overflow: hidden; /* Handle overflowing content with hidden */
+    overflow: visible; /* Never clip right-hand table action buttons on narrow screens */
 }
 
 th, td { /* Begin rules for th, td */

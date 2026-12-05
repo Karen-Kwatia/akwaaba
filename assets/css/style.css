@@ -75,7 +75,7 @@ body {
     color: var(--text-dark);
     line-height: 1.7;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: auto; /* Allow horizontal scrolling on phones when wide content extends right */
     -webkit-font-smoothing: antialiased;
 }
 

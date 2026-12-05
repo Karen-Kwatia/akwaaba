@@ -14,28 +14,28 @@ $langSwitchParams = $_GET; // Copy current URL query parameters
 unset($langSwitchParams['lang']); // Exclude any existing lang parameter so it is replaced cleanly
 $langSwitchBase = strtok($_SERVER['REQUEST_URI'] ?? '', '?') ?: '/akwaaba/index.php'; // Extract current page path without query string
 
-// Identify the current PHP script and page for active-nav states.
+// Identify the current PHP script and page for active-nav states without colliding with page pagination variables.
 $currentScript = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? ''); // Normalize script path slashes across Windows/Linux
-$currentPage = basename($currentScript); // Extract the active PHP filename
+$headerCurrentPage = basename($currentScript); // Extract the active PHP filename safely without overwriting $currentPage
 
 // Load the Experience Feed stylesheet on all Experience Feed pages.
 $isExperiencePage = in_array( // Check whether the active page belongs to the Experience Feed workflow
-    $currentPage, // Current script filename
+    $headerCurrentPage, // Current script filename
     ['feed.php', 'upload.php', 'capture.php'], // List of Experience Feed pages
     true // Use strict string comparison
 );
 
 // Helper to determine active navigation state.
 $isHomeNav = $currentScript === '/akwaaba/index.php'; // True when viewing the homepage
-$isSitesNav = in_array($currentPage, ['explore_sites.php', 'destination.php', 'virtual_tour.php'], true); // True when viewing destinations or 3D virtual tours under Explore Sites
+$isSitesNav = in_array($headerCurrentPage, ['explore_sites.php', 'destination.php', 'virtual_tour.php'], true); // True when viewing destinations or 3D virtual tours under Explore Sites
 $isFeedNav = $isExperiencePage; // True when viewing any Experience Feed page
-$isMyBookingsNav = in_array($currentPage, ['my_bookings.php', 'confirmation.php', 'reschedule.php'], true); // True when viewing tourist bookings
-$isBookNav = in_array($currentPage, ['book.php', 'details.php', 'pay.php'], true); // True when inside the tour booking flow
+$isMyBookingsNav = in_array($headerCurrentPage, ['my_bookings.php', 'confirmation.php', 'reschedule.php'], true); // True when viewing tourist bookings
+$isBookNav = in_array($headerCurrentPage, ['book.php', 'details.php', 'pay.php'], true); // True when inside the tour booking flow
 $isTouristDashNav = str_ends_with($currentScript, '/auth/dashboard.php'); // True when viewing the tourist dashboard
 $isGuideDashNav = str_contains($currentScript, '/guide/'); // True when inside the guide section
 $isAdminDashNav = str_contains($currentScript, '/admin/'); // True when inside the admin section
-$isLoginNav = $currentPage === 'login.php'; // True when viewing the login page
-$isRegisterNav = $currentPage === 'register.php'; // True when viewing the registration page
+$isLoginNav = $headerCurrentPage === 'login.php'; // True when viewing the login page
+$isRegisterNav = $headerCurrentPage === 'register.php'; // True when viewing the registration page
 ?>
 
 <!DOCTYPE html>
